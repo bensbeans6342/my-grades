@@ -172,11 +172,13 @@ body.incog .inhost:not(.peek){position:relative}
 body.incog .inhost:not(.peek) input{color:transparent!important}
 body.incog .inhost:not(.peek)::after{content:attr(data-fake);position:absolute;inset:0;padding:inherit;display:flex;align-items:center;justify-content:flex-end;white-space:nowrap;overflow:hidden;color:var(--muted);filter:blur(4px);pointer-events:none}
 .profile{position:relative}
-#profileBtn{width:36px;height:36px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);position:relative}
+#profileBtn{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:10px;color:var(--ink);font-weight:600;position:relative}
+#profileBtn svg{color:var(--muted)}
 #profileBtn[aria-expanded=true]{color:var(--ink);border-color:var(--muted)}
 body.incog #profileBtn::after{content:'';position:absolute;right:-1px;top:-1px;width:11px;height:11px;border-radius:50%;background:var(--wi);border:2px solid var(--card)}
 .pmenu{position:absolute;right:0;top:calc(100% + 6px);min-width:210px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(16,24,40,.14);padding:6px;z-index:30;display:flex;flex-direction:column}
 .pmenu[hidden]{display:none}
+.pmenu::before{content:'';position:absolute;left:0;right:0;top:-8px;height:8px}
 .pmenu button,.pmenu a{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 10px;border-radius:8px;color:var(--ink);font-size:14px;text-align:left;text-decoration:none;font-weight:500}
 .pmenu button:hover,.pmenu a:hover,.pmenu button:focus-visible,.pmenu a:focus-visible{background:var(--bg)}
 .pmenu svg{color:var(--muted);flex:none}
@@ -304,7 +306,7 @@ body.demo #dataBox{display:none}
   <span style="flex:1"></span>
   <span class="small muted" id="pullMsg"></span>
   <div class="profile">
-    <button id="profileBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="profileMenu" title="Menu" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button>
+    <button id="profileBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="profileMenu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
     <div class="pmenu" id="profileMenu" role="menu" hidden>
       <button role="menuitemcheckbox" id="incogBtn" aria-pressed="false" aria-checked="false" title="Incognito: hide all grades (click a grade to show it)"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.2 4.6c.3-.9 1.3-1.4 2.2-1.1l1.5.5c.7.2 1.5.2 2.2 0l1.5-.5c.9-.3 1.9.2 2.2 1.1L18.7 10H5.3z"/><rect x="2" y="10.6" width="20" height="2" rx="1"/><path d="M6.5 14.2a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm0 1.6a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM17.5 14.2a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm0 1.6a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z" fill-rule="evenodd"/><path d="M9.6 16.6c1.5-.8 3.3-.8 4.8 0l-.4 1.1a4 4 0 0 0-4 0z"/></svg><span>Incognito</span><span class="pmstate" id="incogState">Off</span></button>
       <button role="menuitem" id="openSettings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
@@ -2442,7 +2444,7 @@ const TOUR = [
   { sel: '#wiToggle', parent: '.controls', title: 'What-if mode', text: 'Click "Turn on what-if" (red means it\'s off, green means it\'s on) to change scores or add pretend assignments and see how your grade would move. Your real grade doesn\'t change. Turning it off clears them.' },
   { sel: '#needTarget', parent: '.card', title: 'What do I need?', text: 'Enter the grade you want, and this tells you what you need on the next assignment to get there.' },
   { sel: '#classlist li[data-id="__gpa"]', alt: '#classlist', title: 'GPA calculator', text: 'Shows your ranking GPA (weighted, core classes only) and cumulative GPA (unweighted, all classes) from your period and exam grades. Change any grade to see how it would affect them.' },
-  { sel: '#profileBtn', title: 'Your menu', text: 'Click this icon for Incognito (hides every grade behind a blurred fake number when someone\'s looking over your shoulder), Settings (automatic checks, grade level, grading scale, backups and more), this tutorial and the source code.' },
+  { sel: '#profileBtn', title: 'Menu', text: 'Point at or click Menu for Incognito (hides every grade behind a blurred fake number when someone\'s looking over your shoulder), Settings (automatic checks, grade level, grading scale, backups and more), this tutorial and the source code.' },
   { title: 'You\'re all set', text: 'Click the ? button at the top any time to see this tour again.' },
 ];
 let tourEls = null;
@@ -2526,12 +2528,18 @@ function startTour() {
 $('#helpBtn').addEventListener('click', startTour);
 
 // ---------- profile menu: incognito, settings, tutorial, source code ----------
-function setMenu(open) {
+function setMenu(open, focusFirst = true) {
+  clearTimeout(menuTimer);
   $('#profileMenu').hidden = !open;
   $('#profileBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
-  if (open) $('#profileMenu').querySelector('button, a')?.focus();
+  if (open && focusFirst) $('#profileMenu').querySelector('button, a')?.focus();
 }
-$('#profileBtn').addEventListener('click', e => { e.stopPropagation(); setMenu($('#profileMenu').hidden); });
+// Opens when the mouse is over "Menu" and closes shortly after it leaves; click still works (touch).
+let menuTimer = null;
+const hoverable = matchMedia('(hover: hover)').matches;
+$('.profile').addEventListener('mouseenter', () => { if (hoverable) setMenu(true, false); });
+$('.profile').addEventListener('mouseleave', () => { if (hoverable) { clearTimeout(menuTimer); menuTimer = setTimeout(() => setMenu(false), 250); } });
+$('#profileBtn').addEventListener('click', e => { e.stopPropagation(); setMenu(hoverable ? true : $('#profileMenu').hidden, e.detail === 0); });
 $('#profileMenu').addEventListener('click', e => { if (e.target.closest('button, a')) setMenu(false); });
 document.addEventListener('click', e => { if (!e.target.closest('.profile')) setMenu(false); });
 document.addEventListener('keydown', e => {
