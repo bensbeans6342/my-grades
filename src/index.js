@@ -4,7 +4,8 @@ import { signInAndOpenGrades, fetchDetails } from './direct.js';
 
 // Serves your grade page (from /public) and does one thing on request:
 // POST /api/pull with your ClassLink login -> signs in, reads Skyward, returns your grades.
-// Nothing is stored here: no passwords, no grades, no logs of what you send.
+// No passwords or grades are stored here, and nothing you send is logged. The only thing kept is
+// each user's GPA level and Core choice per class (in D1), under a one-way hash of their username.
 
 export default {
   async fetch(request, env) {
@@ -16,7 +17,20 @@ export default {
       if (origin && origin !== url.origin) return json({ ok: false, error: 'Not allowed.' }, 403);
       let body;
       try { body = await request.json(); } catch { return json({ ok: false, error: 'Bad request.' }, 400); }
-      return json(await doPull(env, withDefaults(env, body)));
+      const input = withDefaults(env, body);
+      const result = await doPull(env, input);
+      if (result.ok && input?.capture !== true) {
+        try { result.user = await loadUser(env, input.username); } catch (_) { /* levels are optional */ }
+      }
+      return json(result);
+    }
+    if (url.pathname === '/api/levels') {
+      if (request.method !== 'POST') return json({ ok: false, error: 'Use POST.' }, 405);
+      const origin = request.headers.get('Origin');
+      if (origin && origin !== url.origin) return json({ ok: false, error: 'Not allowed.' }, 403);
+      let body;
+      try { body = await request.json(); } catch { return json({ ok: false, error: 'Bad request.' }, 400); }
+      return json(await saveLevels(env, body));
     }
     if (url.pathname === '/api/details') {
       if (request.method !== 'POST') return json({ ok: false, error: 'Use POST.' }, 405);
@@ -44,6 +58,62 @@ function withDefaults(env, body) {
   const d = districtDefaults(env), out = { ...body };
   for (const k of Object.keys(d)) if (!out[k] && d[k]) out[k] = d[k];
   return out;
+}
+
+// ---------------------------------------------------------------- class levels (D1)
+// Users are told apart by an HMAC-SHA-256 of their ClassLink username (lowercased, without any
+// @domain), keyed with the USER_HASH_SECRET Worker secret. The username itself is never stored.
+const LEVELS_SQL = `CREATE TABLE IF NOT EXISTS class_levels (user_hash TEXT NOT NULL, class_key TEXT NOT NULL,
+  level INTEGER, core INTEGER, updated_at INTEGER NOT NULL, PRIMARY KEY (user_hash, class_key))`;
+let tableReady = false;
+async function ensureTable(env) {
+  if (tableReady) return;
+  await env.DB.prepare(LEVELS_SQL).run();
+  tableReady = true;
+}
+async function userHash(env, username) {
+  const name = String(username || '').trim().toLowerCase().replace(/@.*$/, '');
+  if (!name) return null;
+  const secret = typeof env.USER_HASH_SECRET === 'string' && env.USER_HASH_SECRET ? env.USER_HASH_SECRET : 'my-grades';
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(name));
+  return [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function loadUser(env, username) {
+  if (!env.DB) return null;
+  const id = await userHash(env, username);
+  if (!id) return null;
+  await ensureTable(env);
+  const { results } = await env.DB.prepare('SELECT class_key, level, core FROM class_levels WHERE user_hash = ?').bind(id).all();
+  const levels = {};
+  for (const r of results || []) levels[r.class_key] = { level: r.level, core: r.core == null ? null : !!r.core };
+  return { id, levels };
+}
+async function saveLevels(env, body) {
+  if (!env.DB) return { ok: false, error: 'No database is connected.' };
+  const id = typeof body?.id === 'string' ? body.id : '';
+  if (!/^[0-9a-f]{64}$/.test(id)) return { ok: false, error: 'Bad request.' };
+  const entries = body?.levels && typeof body.levels === 'object' ? Object.entries(body.levels).slice(0, 40) : [];
+  const stmts = [];
+  const now = Date.now();
+  for (const [k, v] of entries) {
+    const key = String(k).trim().toLowerCase().slice(0, 150);
+    if (!key || !v || typeof v !== 'object') continue;
+    const level = [0, 1, 2, 3].includes(v.level) ? v.level : null;
+    const core = typeof v.core === 'boolean' ? (v.core ? 1 : 0) : null;
+    if (level == null && core == null) {
+      stmts.push(env.DB.prepare('DELETE FROM class_levels WHERE user_hash = ? AND class_key = ?').bind(id, key));
+    } else {
+      stmts.push(env.DB.prepare(`INSERT INTO class_levels (user_hash, class_key, level, core, updated_at) VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT (user_hash, class_key) DO UPDATE SET level = excluded.level, core = excluded.core, updated_at = excluded.updated_at`)
+        .bind(id, key, level, core, now));
+    }
+  }
+  if (!stmts.length) return { ok: true, saved: 0 };
+  await ensureTable(env);
+  await env.DB.batch(stmts);
+  return { ok: true, saved: stmts.length };
 }
 
 function checkInput(b) {

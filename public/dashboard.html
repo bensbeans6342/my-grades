@@ -236,7 +236,7 @@ body.demo #dataBox{display:none}
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
       <div>
         <h3>Your data stays on this device</h3>
-        <p>Your grades and settings are stored only in this browser's local storage and nowhere else. There's no account, no database and no copy on our server. Your ClassLink password is passed through only to sign in for the pull you start, then dropped; it's never saved on the server. <a href="/privacy">Read the privacy policy</a>.</p>
+        <p>Your grades are stored only in this browser's local storage, with no copy on our server. The only thing saved there is the GPA level you pick for each class, under a scrambled code made from your username. Your ClassLink password is passed through only to sign in for the pull you start, then dropped; it's never saved on the server. <a href="/privacy">Read the privacy policy</a>.</p>
       </div>
     </div>
     <div class="features">
@@ -254,7 +254,7 @@ body.demo #dataBox{display:none}
 </div>
 <header>
   <h1><a href="/" style="color:inherit;text-decoration:none">My Grades</a></h1>
-  <span class="note" id="hdrNote">Runs in your browser. No server. Your data stays on this device.</span>
+  <span class="note" id="hdrNote">Your grades stay on this device.</span>
   <span style="flex:1"></span>
   <a class="srclink" href="https://github.com/bensbeans6342/my-grades/" target="_blank" rel="noopener" title="See exactly what this page does with your login"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>Source code</span></a>
   <span class="small muted" id="pullMsg"></span>
@@ -301,7 +301,7 @@ body.demo #dataBox{display:none}
 
     <details id="dataBox">
       <summary>Backup &amp; data</summary>
-      <p class="small muted">Grades are saved only in this browser's local storage, nowhere else. Export a backup file to move them to another device.</p>
+      <p class="small muted">Grades are saved only in this browser's local storage. Class GPA levels are also saved on the server after you pull, so they follow you. Export a backup file to move grades to another device.</p>
       <div class="row">
         <button id="exportBtn">Export backup</button>
         <button id="importBtn">Import backup</button>
@@ -345,7 +345,11 @@ function load() {
   return { classes: [], scale: DEFAULT_SCALE.map(x => ({...x})) };
 }
 // Advisory (e.g. "ADVISORY 9", "ADVISORY 10") has no grades and doesn't count, so it's never shown.
-function isHiddenClass(c) { return /\badvisory\b/i.test((c && c.name) || ''); }
+function isHiddenClass(c) { return /\badvisory\b/i.test(((c && (c.skyName || c.name)) || '')); }
+// A class's name in Skyward. It stays the same when you rename the class here, so pulls
+// update the class you renamed instead of adding a second copy of it.
+const srcName = c => c.skyName || c.name;
+const classKey = c => String(srcName(c) || '').trim().toLowerCase();
 function normalize(s) {
   s.classes = (s.classes || []).filter(c => !isHiddenClass(c));
   // One-time fix for classes pulled when category grades were mistaken for weights.
@@ -359,6 +363,8 @@ function normalize(s) {
   s.classes.forEach(c => {
     c.id = c.id || uid();
     c.name = c.name || 'Class';
+    // Classes pulled before renaming was tracked: their name is still Skyward's.
+    if (!c.skyName && (c.skywardGrade || c.term || (c.termGrades || []).length)) c.skyName = c.name;
     c.mode = c.mode === 'points' ? 'points' : 'weighted';
     c.categories = Array.isArray(c.categories) ? c.categories : [];
     c.assignments = Array.isArray(c.assignments) ? c.assignments : [];
@@ -548,7 +554,7 @@ function courseInfo(name) {
   courseCache.set(name, info);
   return info;
 }
-const levelOf = c => (c.gpa && c.gpa.level != null ? c.gpa.level : (courseInfo(c.name)?.level ?? guessLevel(c.name)));
+const levelOf = c => (c.gpa && c.gpa.level != null ? c.gpa.level : (courseInfo(srcName(c))?.level ?? guessLevel(srcName(c))));
 function gpaPoints(grade, level) {
   if (grade == null || !level) return null;
   const g = Math.round(grade);
@@ -586,7 +592,7 @@ const CORE_RE = [
   /\b(english|literature|language arts|composition|rhetoric|ela|eng|lit)\b/i,
 ];
 const guessCore = name => !/computer science/i.test(name || '') && CORE_RE.some(re => re.test(normCourse(name)));
-const coreDefault = c => { const i = courseInfo(c.name); return i ? i.rank : guessCore(c.name); };
+const coreDefault = c => { const i = courseInfo(srcName(c)); return i ? i.rank : guessCore(srcName(c)); };
 const isCore = c => (c.gpa && typeof c.gpa.core === 'boolean' ? c.gpa.core : coreDefault(c));
 // ---------- grade level and which year's rules apply ----------
 const STUDENT_OK = st => !!(st && (st.gradeLevel || st.gradYear));
@@ -624,7 +630,7 @@ function gpaSummary() {
     const core = isCore(c);
     SEMS.forEach((sem, i) => {
       const g = semGrade(c, sem); if (!g) return;
-      if (!(rule && rule.notCum && rule.notCum.test(c.name))) {
+      if (!(rule && rule.notCum && rule.notCum.test(srcName(c)))) {
         cum[i].pts += gpaPoints(g.avg, 1); cum[i].n++;
         cumMax[i].pts += gpaPoints(100, 1); cumMax[i].n++;
         wcum[i].pts += gpaPoints(g.avg, lv); wcum[i].n++;
@@ -654,7 +660,7 @@ function renderGPA() {
     <table class="gpatable">
       <thead><tr><th>Class</th><th>GPA level</th><th title="Core classes (math, science, history, English) count toward the ranking GPA">Core</th>${sem.parts.map(([l, n]) => `<th class="num">${n}<br><span class="muted">${l}</span></th>`).join('')}<th class="num">Semester</th><th class="num" title="Weighted points, core classes only">Ranking pts</th><th class="num" title="Unweighted points (4.0 scale)">Cumulative pts</th></tr></thead>
       <tbody>${classes.map(c => `<tr data-gcid="${c.id}">
-        <td>${esc(c.name)}${courseInfo(c.name) ? '' : ' <span class="tag" title="Not found in the Plano ISD course guide, so its level and core status are guessed from the name. Check them.">guessed</span>'}</td>
+        <td>${esc(c.name)}${courseInfo(srcName(c)) ? '' : ' <span class="tag" title="Not found in the Plano ISD course guide, so its level and core status are guessed from the name. Check them.">guessed</span>'}</td>
         <td><select data-glevel aria-label="Level">${[3, 2, 1, 0].map(v => `<option value="${v}" ${levelOf(c) === v ? 'selected' : ''}>${LEVELS[v]}</option>`).join('')}</select></td>
         <td><input type="checkbox" data-gcore ${isCore(c) ? 'checked' : ''} aria-label="${esc(c.name)} is a core class"></td>
         ${sem.parts.map(([l]) => {
@@ -750,7 +756,7 @@ function refreshGPA() {
       cell.className = 'num pct ' + tone(g.avg);
       pts.textContent = lv && isCore(c) ? gpaPoints(g.avg, lv).toFixed(1) : '—';
       pts.title = !lv ? "Doesn't count" : isCore(c) ? '' : 'Not a core class, so not in the ranking GPA';
-      const rule = RULES[studentInfo().rules], outCum = !!(rule && rule.notCum && rule.notCum.test(c.name));
+      const rule = RULES[studentInfo().rules], outCum = !!(rule && rule.notCum && rule.notCum.test(srcName(c)));
       cum.textContent = lv && !outCum ? gpaPoints(g.avg, 1).toFixed(1) : '—';
       cum.title = outCum ? "Online and eSchool courses don't count toward the cumulative GPA under these rules" : '';
     });
@@ -1199,12 +1205,14 @@ main.addEventListener('change', e => {
       const c = state.classes.find(x => x.id === tr.dataset.gcid); if (!c) return;
       c.gpa = c.gpa || {};
       if (t.checked === coreDefault(c)) delete c.gpa.core; else c.gpa.core = t.checked;
+      saveLevels([c]);
       document.querySelectorAll(`tr[data-gcid="${c.id}"] input[data-gcore]`).forEach(x => { x.checked = t.checked; });
       save(); refreshGPA(); return;
     }
     if (!tr || !t.hasAttribute('data-glevel')) return;
     const c = state.classes.find(x => x.id === tr.dataset.gcid); if (!c) return;
     c.gpa = c.gpa || {}; c.gpa.level = +t.value;
+    saveLevels([c]);
     document.querySelectorAll(`tr[data-gcid="${c.id}"] select[data-glevel]`).forEach(s => { s.value = t.value; });
     save(); refreshGPA(); return;
   }
@@ -1308,14 +1316,55 @@ function importPending() {
 let sky = window.SKYWARD_DATA;
 const serverMode = !!(sky && sky.server);
 const fmtTime = iso => { try { return new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return iso; } };
+// ---------- class levels saved in the database ----------
+// Each user's GPA level (5.0 / 4.5 / 4.0) and Core choice per class are saved in the Worker's D1
+// database under a one-way hash of their ClassLink username, so they follow them to other devices.
+let levelsUploaded = false;
+function levelEntry(c) {
+  const g = c.gpa || {};
+  return { level: g.level != null ? g.level : null, core: typeof g.core === 'boolean' ? g.core : null };
+}
+// Server copy wins for classes it has; classes it doesn't have yet are uploaded once.
+function applySavedLevels() {
+  if (!state.userId || demo) return;
+  const saved = state.savedLevels || {}, upload = [];
+  state.classes.forEach(c => {
+    const v = saved[classKey(c)];
+    if (v) {
+      c.gpa = c.gpa || {};
+      if (v.level != null) c.gpa.level = v.level; else delete c.gpa.level;
+      if (typeof v.core === 'boolean') c.gpa.core = v.core; else delete c.gpa.core;
+    } else if (!levelsUploaded) {
+      const e = levelEntry(c);
+      if (e.level != null || e.core != null) upload.push(c);
+    }
+  });
+  levelsUploaded = true;
+  if (upload.length) saveLevels(upload);
+}
+function saveLevels(classes) {
+  if (!state.userId || demo || !classes.length) return;
+  const levels = {};
+  classes.forEach(c => { const e = levelEntry(c); levels[classKey(c)] = e; (state.savedLevels = state.savedLevels || {})[classKey(c)] = e; });
+  save();
+  fetch('/api/levels', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: state.userId, levels }) }).catch(() => {});
+}
+
 function applySkyward() {
   sky.classes = sky.classes.filter(sc => !isHiddenClass(sc));
   sky.classes.forEach(sc => {
     const fresh = normalize({ classes: [JSON.parse(JSON.stringify(sc))] }).classes[0];
-    const i = state.classes.findIndex(c => c.name.trim().toLowerCase() === fresh.name.trim().toLowerCase());
-    if (i >= 0) { fresh.id = state.classes[i].id; if (state.classes[i].gpa) fresh.gpa = state.classes[i].gpa; state.classes[i] = fresh; }
-    else state.classes.push(fresh);
+    fresh.skyName = sc.name;
+    const i = state.classes.findIndex(c => classKey(c) === classKey(fresh));
+    if (i >= 0) {
+      // Same Skyward class: keep its id, the name you gave it, and its GPA settings.
+      const old = state.classes[i];
+      fresh.id = old.id; fresh.name = old.name;
+      if (old.gpa) fresh.gpa = old.gpa;
+      state.classes[i] = fresh;
+    } else state.classes.push(fresh);
   });
+  applySavedLevels();
   state.lastPulled = sky.pulledAt;
   if (STUDENT_OK(sky.student)) state.student = { gradeLevel: sky.student.gradeLevel || null, gradYear: sky.student.gradYear || null, at: sky.pulledAt };
   if (!cur() && currentId !== GPA_ID) currentId = state.classes[0]?.id ?? null;
@@ -1334,7 +1383,7 @@ function showSync() {
   } else b.hidden = true;
 }
 
-// ---------- Cloudflare mode: sign in from this page; nothing is stored on the server ----------
+// ---------- Cloudflare mode: sign in from this page; no login or grades are stored on the server ----------
 const LOGIN_KEY = 'mygrades.login';
 const loadLogin = () => { try { return JSON.parse(localStorage.getItem(LOGIN_KEY)) || {}; } catch (e) { return {}; } };
 const saveLogin = o => { try { localStorage.setItem(LOGIN_KEY, JSON.stringify(o)); } catch (e) {} };
@@ -1463,7 +1512,14 @@ async function callPull(login, quick, capture) {
   }
   // Only the browser fallback uses Cloudflare's daily browser time; the fast path doesn't.
   if (!j.offline) addUsage(j.browserMs != null ? j.browserMs : (j.elapsedMs || Date.now() - t0));
+  const user = j.ok ? j.user : null;
   if (j.ok && j.mode === 'direct') j = await finishDirect(j, login, quick);
+  // Your saved class levels (from the database), applied when the pulled classes are.
+  if (j.ok && user && /^[0-9a-f]{64}$/.test(user.id || '') && !demo) {
+    if (state.userId !== user.id) levelsUploaded = false;
+    state.userId = user.id;
+    state.savedLevels = user.levels && typeof user.levels === 'object' ? user.levels : {};
+  }
   if (j.fastNote) j.notes = [j.fastNote, ...(j.notes || [])];
   return j;
 }
@@ -1724,9 +1780,10 @@ function scheduleAuto(firstDelayMs) {
 function diffGrades(newClasses) {
   const changes = [];
   const key = n => String(n || '').trim().toLowerCase();
-  for (const nc of newClasses) {
-    const oc = state.classes.find(c => key(c.name) === key(nc.name));
+  for (let nc of newClasses) {
+    const oc = state.classes.find(c => key(srcName(c)) === key(nc.name));
     if (!oc) { changes.push(`${nc.name}: new class`); continue; }
+    nc = { ...nc, name: oc.name };   // report it under the name you gave it
     const old = new Map((oc.termGrades || []).map(t => [t.label, t.grade]));
     for (const t of nc.termGrades || []) {
       if (old.get(t.label) !== t.grade) changes.push(`${nc.name} ${t.label}: ${old.has(t.label) ? old.get(t.label) : '—'} → ${t.grade}`);
@@ -1746,10 +1803,11 @@ function applyQuick(data) {
   const key = n => String(n || '').trim().toLowerCase();
   for (const nc of data.classes) {
     if (isHiddenClass(nc)) continue;
-    const oc = state.classes.find(c => key(c.name) === key(nc.name));
-    if (oc) Object.assign(oc, { termGrades: nc.termGrades, skywardGrade: nc.skywardGrade, term: nc.term, missing: nc.missing, period: nc.period || oc.period });
-    else state.classes.push(normalize({ classes: [JSON.parse(JSON.stringify(nc))] }).classes[0]);
+    const oc = state.classes.find(c => key(srcName(c)) === key(nc.name));
+    if (oc) Object.assign(oc, { skyName: nc.name, termGrades: nc.termGrades, skywardGrade: nc.skywardGrade, term: nc.term, missing: nc.missing, period: nc.period || oc.period });
+    else { const fresh = normalize({ classes: [JSON.parse(JSON.stringify(nc))] }).classes[0]; fresh.skyName = nc.name; state.classes.push(fresh); }
   }
+  applySavedLevels();
   state.lastPulled = data.pulledAt;
   if (STUDENT_OK(data.student)) state.student = { gradeLevel: data.student.gradeLevel || null, gradYear: data.student.gradYear || null, at: data.pulledAt };
   save(); renderAll(); showSync();

@@ -4,8 +4,10 @@ Your own grade page, running on Cloudflare's free plan. Click **Pull from Skywar
 sign in with your ClassLink login, and it reads your Skyward grades and shows them
 with what-if scores and a **what do I need?** calculator.
 
-**Nothing is stored on Cloudflare.** Your ClassLink login is sent to your Worker only
-for the pull you start, and your grades are saved in your own browser. You can tick
+**No logins or grades are stored on Cloudflare.** Your ClassLink login is sent to your Worker only
+for the pull you start, and your grades are saved in your own browser. The only thing stored
+is each user's GPA level and Core choice per class, in a D1 database, under an HMAC of their
+username. You can tick
 **Remember my login on this device** to skip typing it next time. That saves it
 unencrypted in that browser, so only use it on a device that's yours.
 
@@ -23,7 +25,17 @@ unencrypted in that browser, so only use it on a device that's yours.
 Your page's address is shown when it's done, something like
 `https://my-grades.YOUR-NAME.workers.dev`. Bookmark it.
 
-There are no secrets, variables or storage to set up.
+Two more things to set up:
+
+- **D1 database:** `wrangler.jsonc` binds a D1 database named `my-grades` as `DB` (put your
+  own database's id there if you deploy a copy). The Worker creates its one table,
+  `class_levels`, by itself.
+- **`USER_HASH_SECRET`** (Worker secret): any long random string. It keys the hash of each
+  username, so nobody can work out someone's user code from their username. Set it once and
+  don't change it, or everyone's saved levels are lost. Without it a fixed key is used.
+
+Renaming a class on the dashboard keeps its Skyward name behind the scenes, so pulls update
+the renamed class instead of adding a second copy.
 
 ## Using it
 

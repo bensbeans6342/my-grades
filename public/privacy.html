@@ -14,7 +14,7 @@
 <h1>Privacy policy</h1>
 <p class="meta">Effective December 2, 2026</p>
 
-<div class="callout"><b>The short version:</b> your grades and settings are stored only in your own browser's local storage and nowhere else. There's no account, no database and no tracking. Your ClassLink password is used only to sign in for the pull you start, and it's never saved on the server.</div>
+<div class="callout"><b>The short version:</b> your grades are stored only in your own browser's local storage. The one thing saved on the server is the GPA level (5.0 / 4.5 / 4.0) and Core choice you pick for each class, filed under a scrambled code made from your username, never the username itself. There's no account and no tracking. Your ClassLink password is used only to sign in for the pull you start, and it's never saved on the server.</div>
 
 <h2>What this policy covers</h2>
 <p>This policy covers the whole site at <code>grades.bensbeans.app</code>: the home page (<code>/</code>), the grades dashboard (<code>/dashboard</code>), and these policy pages.</p>
@@ -23,7 +23,7 @@
 <p>My Grades is a small personal project, not a company. It isn't made by or affiliated with Skyward, ClassLink or any school district. All of its code is public on <a href="https://github.com/bensbeans6342/my-grades/">GitHub</a>, so you can check everything this page says.</p>
 
 <h2>What's stored, and where</h2>
-<p>Everything is kept in your browser's <b>local storage</b> on the device you're using. Nothing is stored on our server or anywhere else. That includes:</p>
+<p>Almost everything is kept in your browser's <b>local storage</b> on the device you're using. That includes:</p>
 <ul>
   <li><b>Your grades:</b> classes, assignments, scores, category weights, what-if scores and GPA settings, plus the student's grade level and graduation year if Skyward shows them (used to pick the right year's GPA rules).</li>
   <li><b>Your sign-in settings:</b> your district's ClassLink address and related options, so you don't have to type them each time.</li>
@@ -31,12 +31,21 @@
   <li><b>Page preferences:</b> whether you've seen the tutorial, whether incognito mode is on, whether automatic checks are on, and how much of the free daily browser time the troubleshooting tool has used.</li>
 </ul>
 <p>The <b>sample student</b> is made up and is never saved.</p>
+
+<h2 id="database">What's saved on the server: class levels</h2>
+<p>So your GPA settings follow you to other devices, the site saves, in a Cloudflare D1 database:</p>
+<ul>
+  <li>For each class: the <b>GPA level</b> you picked (5.0 Distinguished, 4.5 Honors, 4.0 Regular or doesn't count) and whether it's marked <b>Core</b>, plus the class's name as Skyward shows it and when it was last changed.</li>
+  <li>A <b>user code</b>: a one-way, keyed hash (HMAC-SHA-256) of your ClassLink username. It's made on the server each time you pull, and the username itself is never saved. The code can't be turned back into your username.</li>
+</ul>
+<p>Nothing else is in the database: no username, no password, no grades, no assignments and no names you give classes. It's saved only after you sign in and pull; the sample student and grades typed in by hand aren't saved. If you change a class's level or Core setting, the new choice is sent to the server. If you set it back to the default, it's deleted.</p>
 <p>The <b>home page</b> only checks whether grades are already saved in this browser, so it can show an <b>Open your dashboard</b> button. That check happens on your device; nothing is sent anywhere.</p>
 
 <h2>What happens when you pull your grades</h2>
 <p>When you click <b>Sign in</b> or <b>Pull from Skyward</b>, your browser sends your ClassLink username, password and sign-in settings over an encrypted (HTTPS) connection to this site's server, a Cloudflare Worker. The Worker uses them to sign in to ClassLink and Skyward on your behalf, the same way your browser would, and sends the grades back to your browser. The Worker then forgets everything:</p>
 <ul>
   <li>It doesn't save your login, your grades or the Skyward session anywhere.</li>
+  <li>It makes your user code from your username and sends back any class levels saved under it (see above).</li>
   <li>Its request logging is turned off, so what you send isn't written to logs.</li>
   <li>It only signs in to <code>classlink.com</code> addresses and the Skyward site that ClassLink opens.</li>
 </ul>
@@ -66,7 +75,8 @@
 <ul>
   <li><b>Sign out</b> (top right of the dashboard) forgets your login, erases your grades from this browser and takes you back to the home page.</li>
   <li><b>Backup &amp; data</b> &gt; <b>Erase everything</b> removes your grades. <b>Forget it</b> under <b>Update from Skyward</b> removes a saved login.</li>
-  <li>Clearing your browser's site data for this page removes everything.</li>
+  <li>Clearing your browser's site data for this page removes everything on your device.</li>
+  <li>To remove a class level from the server, set the class back to its default level and Core setting in the GPA calculator. To have all your saved class levels deleted, open an issue on the GitHub project (below) and ask; you don't need to share your username in public.</li>
 </ul>
 <p>Exported backup files are saved wherever you put them on your device. Delete them like any other file.</p>
 
