@@ -1,0 +1,4 @@
+# Always check for a fresh copy of the site's pages and scripts, so a new deploy shows up right
+# away instead of an old cached copy. (Files are small; unchanged ones come back as 304s.)
+/*
+  Cache-Control: no-cache
