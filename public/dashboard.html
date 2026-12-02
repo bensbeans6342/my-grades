@@ -83,6 +83,19 @@ table.atable{table-layout:fixed}
 col.c-pct{width:80px}col.c-acts{width:44px}
 .tag{white-space:nowrap}
 .catgroup+.catgroup{margin-top:18px}
+.ctabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 14px;overflow-x:auto}
+.ctabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:8px 12px;color:var(--muted);font-weight:600;white-space:nowrap;margin-bottom:-1px}
+.ctabs button:hover{color:var(--ink)}
+.ctabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.tfield{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.tfield input,.tfield textarea{font-weight:400;font-size:15px;color:var(--ink)}
+#classSummary[hidden],.cpane[hidden]{display:none!important}
+.tfield textarea{font:inherit;resize:vertical}
+.tactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tactions:empty{display:none}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px}
+a.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 .gpamax{font-size:14px;color:var(--ink);margin:2px 0 4px;font-variant-numeric:tabular-nums}
 .cathead{display:flex;align-items:baseline;gap:10px;padding:0 6px 4px}
 .cathead h4{margin:0;font-size:15px;font-weight:650}
@@ -966,13 +979,36 @@ function renderMain() {
       <td class="acts"></td>
     </tr>`).join('');
 
+  const T = teacherOf(c);
+  const tField = (f, label, type, ph) => `<label class="tfield">${label}
+      <input data-tf="${f}" type="${type}" value="${esc(T[f] || '')}" placeholder="${ph}" autocomplete="off"></label>`;
+  const teacherPane = `
+  <section class="card">
+    <h3>Teacher contact information</h3>
+    ${T.fromSky ? '<p class="small muted" style="margin:-4px 0 12px">Filled in from Skyward where it was shown. You can change anything here; your changes are kept when you pull again.</p>'
+      : '<p class="small muted" style="margin:-4px 0 12px">Skyward\'s grades page didn\'t show a teacher for this class, so type it in. It\'s saved in this browser and kept when you pull again.</p>'}
+    <div class="tgrid">
+      ${tField('name', 'Teacher', 'text', 'e.g. Ms. Smith')}
+      ${tField('email', 'Email', 'email', 'name@school.org')}
+      ${tField('phone', 'Phone', 'tel', 'Optional')}
+      ${tField('room', 'Room', 'text', 'Optional')}
+    </div>
+    <label class="tfield" style="margin-top:10px">Notes
+      <textarea data-tf="notes" rows="3" placeholder="Office hours, tutoring times, how they like to be contacted…">${esc(T.notes || '')}</textarea></label>
+    <div class="tactions" id="teacherActions"></div>
+  </section>`;
+  const tab = CLASS_TABS.some(x => x[0] === classTab) ? classTab : 'grades';
+
   m.innerHTML = `
   <div class="titlerow">
     <input class="title" data-f="name" value="${esc(c.name)}" aria-label="Class name">
     <button class="ghost danger" data-act="delClass">Delete class</button>
   </div>
+  <nav class="ctabs" role="tablist" aria-label="Class pages">
+    ${CLASS_TABS.map(([k, l]) => `<button role="tab" data-ctab="${k}" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}">${l}</button>`).join('')}
+  </nav>
 
-  <section class="card summary">
+  <section class="card summary" id="classSummary" ${tab === 'teacher' ? 'hidden' : ''}>
     <div class="big"><div class="lbl">Current grade</div><div class="num" id="sumActual"></div>${skywardLine(c)}</div>
     <div class="big wi" id="wiBox"><div class="lbl">What-if grade</div><div class="num" id="sumWi"></div></div>
     <div class="controls">
@@ -981,6 +1017,7 @@ function renderMain() {
     </div>
   </section>
 
+  <div class="cpane" data-pane="grades" ${tab === 'grades' ? '' : 'hidden'}>
   ${c.mode === 'weighted' ? `
   <section class="card">
     <h3>Categories</h3>
@@ -991,15 +1028,9 @@ function renderMain() {
     </table>
     <p class="small muted" style="margin:8px 2px 0">Set by the district: Major 60%, Daily/Minor 40%. These can't be changed.</p>
     <div class="warnline" id="weightWarn"></div>
-  </section>` : ''}
-
-  <section class="card assign-card">
-    <h3>Assignments</h3>
-    <div class="banner">What-if mode: score changes and new assignments here are only hypothetical and won't change your real grade. Use "Reset what-if" to clear them.</div>
-    ${assignBody}
-  </section>
-
-  <section class="card">
+  </section>` : `
+  <section class="card"><h3>Categories</h3><p class="small muted" style="margin:0">This class isn't split into categories, so every assignment counts by its points. See the <b>Assignments</b> page.</p></section>`}
+<section class="card">
     <h3>What do I need?</h3>
     <div class="grid2">
       <label>Target grade %<input id="needTarget" inputmode="decimal" value="${esc(sortedScale()[0]?.min ?? 90)}"></label>
@@ -1010,6 +1041,16 @@ function renderMain() {
     <div class="result" id="needOut"></div>
     <div class="muted small" style="margin-top:6px">Counts any what-if scores you've entered.</div>
   </section>
+  </div>
+
+  <div class="cpane" data-pane="assignments" ${tab === 'assignments' ? '' : 'hidden'}>
+  <section class="card assign-card">
+    <h3>Assignments</h3>
+    <div class="banner">What-if mode: score changes and new assignments here are only hypothetical and won't change your real grade. Use "Reset what-if" to clear them.</div>
+    ${assignBody}
+  </section>
+
+
 
   <details class="card" id="importBox" ${pending ? 'open' : ''}>
     <summary>Paste from Skyward</summary>
@@ -1024,9 +1065,42 @@ function renderMain() {
       <span class="small muted">Only adds new assignments. Ones already in this class are skipped and can't be changed.</span>
     </div>
     <div id="previewOut"></div>
-  </details>`;
+  </details>
+  </div>
+
+  <div class="cpane" data-pane="teacher" ${tab === 'teacher' ? '' : 'hidden'}>${teacherPane}</div>`;
+  renderTeacherActions(c);
   renderPreview();
   refreshNumbers();
+}
+
+// ---------- class pages (tabs) and teacher contact ----------
+const CLASS_TABS = [['grades', 'Grades & categories'], ['assignments', 'Assignments'], ['teacher', 'Teacher contact']];
+let classTab = 'grades';
+// What you typed wins; otherwise whatever Skyward showed.
+function teacherOf(c) {
+  const mine = c.teacher || {}, sky = c.skyTeacher || {}, out = {};
+  ['name', 'email', 'phone', 'room', 'notes'].forEach(f => { out[f] = mine[f] != null ? mine[f] : (sky[f] || ''); });
+  out.fromSky = !!(sky.name || sky.email || sky.room);
+  return out;
+}
+const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+function renderTeacherActions(c) {
+  const box = $('#teacherActions'); if (!box) return;
+  const T = teacherOf(c), acts = [];
+  if (EMAIL_RE.test(T.email)) {
+    const subj = encodeURIComponent(c.name);
+    acts.push(`<a class="btn primary" href="mailto:${esc(T.email)}?subject=${subj}">Email ${esc(T.name || 'teacher')}</a>`);
+    acts.push(`<button data-act="copyEmail">Copy email</button>`);
+  }
+  if (T.phone && /\d{3}/.test(T.phone)) acts.push(`<a class="btn" href="tel:${esc(T.phone.replace(/[^\d+]/g, ''))}">Call</a>`);
+  box.innerHTML = acts.join('');
+}
+function switchClassTab(k) {
+  classTab = k;
+  document.querySelectorAll('[data-ctab]').forEach(b => { const on = b.dataset.ctab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  document.querySelectorAll('.cpane').forEach(p => { p.hidden = p.dataset.pane !== k; });
+  const sum = $('#classSummary'); if (sum) sum.hidden = k === 'teacher';
 }
 
 function renderPreview() {
@@ -1175,7 +1249,15 @@ main.addEventListener('input', e => {
   }
   const t = e.target, c = cur();
   if (!c || t.tagName === 'SELECT' || t.type === 'checkbox') return;
+  if (t.tagName === 'TEXTAREA' && !t.dataset.tf) return;
   if (t.dataset.f === 'name') { c.name = t.value; save(); renderSidebar(); return; }
+  if (t.dataset.tf) {
+    const f = t.dataset.tf, v = t.value.trim();
+    c.teacher = c.teacher || {};
+    if (v === ((c.skyTeacher || {})[f] || '')) delete c.teacher[f]; else c.teacher[f] = v;
+    if (!Object.keys(c.teacher).length) delete c.teacher;
+    save(); renderTeacherActions(c); return;
+  }
   const tr = t.closest('tr[data-aid]');
   if (tr && t.dataset.af) {
     const a = c.assignments.find(x => x.id === tr.dataset.aid); if (!a) return;
@@ -1235,9 +1317,12 @@ main.addEventListener('keydown', e => {
   if (['needTarget', 'needN'].includes(e.target.id)) calcNeed();
 });
 main.addEventListener('click', e => {
+  const tb = e.target.closest('[data-ctab]');
+  if (tb) { switchClassTab(tb.dataset.ctab); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, c = cur();
   if (act === 'sample') return enterDemo();
+  if (act === 'copyEmail') { const T = cur() && teacherOf(cur()); if (T && T.email) { navigator.clipboard?.writeText(T.email).then(() => { b.textContent = 'Copied'; setTimeout(() => { if (b.isConnected) b.textContent = 'Copy email'; }, 1500); }).catch(() => {}); } return; }
   if (act === 'wiToggle') { whatIf = !whatIf; renderMain(); $('#wiToggle')?.focus({ preventScroll: true }); return; }
   if (act === 'gpaReset') { state.classes.forEach(x => { if (x.gpa) delete x.gpa.ov; }); save(); renderGPA(); return; }
   if (!c) return;
@@ -1361,6 +1446,8 @@ function applySkyward() {
       const old = state.classes[i];
       fresh.id = old.id; fresh.name = old.name;
       if (old.gpa) fresh.gpa = old.gpa;
+      if (old.teacher) fresh.teacher = old.teacher;
+      if (!fresh.skyTeacher && old.skyTeacher) fresh.skyTeacher = old.skyTeacher;
       state.classes[i] = fresh;
     } else state.classes.push(fresh);
   });
@@ -1540,6 +1627,29 @@ function pickTermLabel(terms, grades, pref) {
 }
 
 // Skyward's Student Grades table → classes with every term's grade and the details link for each.
+// The class cell usually lists the course, period, times and teacher. Reads the teacher's name,
+// email (from a mailto: link) and room when they're there; returns null if nothing is found.
+function teacherFromCell(cell, name, period) {
+  const out = {};
+  const mail = cell.querySelector('a[href^="mailto:" i]');
+  if (mail) { const e = decodeURIComponent(mail.getAttribute('href').slice(7).split('?')[0]).trim(); if (EMAIL_RE.test(e)) out.email = e; }
+  const attrEl = cell.querySelector('[data-teachername],[data-teacher],[data-staffname],[data-instructor]');
+  if (attrEl) out.name = ['data-teachername', 'data-teacher', 'data-staffname', 'data-instructor'].map(a => attrEl.getAttribute(a)).find(Boolean) || '';
+  const texts = [...cell.querySelectorAll('span, a, div')].filter(e => !e.children.length).map(cellText).filter(Boolean);
+  const room = texts.find(x => /^(room|rm\.?)\s*\S+/i.test(x));
+  if (room) out.room = room.replace(/^(room|rm\.?)\s*/i, '').trim();
+  if (!out.name && mail && !EMAIL_RE.test(cellText(mail))) out.name = cellText(mail);
+  if (!out.name) {
+    const skip = x => x === name || x === period || /^period\b/i.test(x) || /\d{1,2}:\d{2}/.test(x) || /^(room|rm\.?)\b/i.test(x)
+      || /opens|details|panel|missing|^\(|\)$|^\d/i.test(x) || x.length > 50 || !/[a-z]/i.test(x);
+    // "SMITH, JOHN" or "Mr. Smith" style text.
+    const cand = texts.filter(x => !skip(x)).find(x => /^[A-Za-z'.-]+,\s*[A-Za-z'.-]+/.test(x) || /^(mr|mrs|ms|miss|dr|coach)\.?\s/i.test(x));
+    if (cand) out.name = cand;
+  }
+  if (out.name) out.name = out.name.replace(/\s+/g, ' ').trim();
+  return out.name || out.email || out.room ? out : null;
+}
+
 function parseSkywardGrid(html) {
   const doc = parseHTML(html);
   const hdr = doc.querySelector('tr.unlockedHeaderTableRow');
@@ -1567,7 +1677,7 @@ function parseSkywardGrid(html) {
       try { postdata = anchor ? JSON.parse(anchor.getAttribute('data-postdata')) : null; } catch (e) {}
       grades[h.label] = { text, postdata };
     });
-    if (name) rows.push({ name, period, missing, grades });
+    if (name) rows.push({ name, period, missing, grades, teacher: teacherFromCell(cells[0], name, period) });
   }
   return { terms, rows };
 }
@@ -1626,6 +1736,7 @@ async function finishDirect(j, login, quick) {
       if (isHiddenClass(r)) continue;
       const c = {
         id: uid(), name: r.name, period: r.period, missing: r.missing, mode: 'points', categories: [], assignments: [],
+        ...(r.teacher ? { skyTeacher: r.teacher } : {}),
         skywardGrade: label ? r.grades[label].text : '', term: label || '',
         termGrades: g.terms.filter(t => r.grades[t.label]).map(t => ({ label: t.label, grade: r.grades[t.label].text, current: t.hl })),
       };
@@ -1804,7 +1915,7 @@ function applyQuick(data) {
   for (const nc of data.classes) {
     if (isHiddenClass(nc)) continue;
     const oc = state.classes.find(c => key(srcName(c)) === key(nc.name));
-    if (oc) Object.assign(oc, { skyName: nc.name, termGrades: nc.termGrades, skywardGrade: nc.skywardGrade, term: nc.term, missing: nc.missing, period: nc.period || oc.period });
+    if (oc) Object.assign(oc, nc.skyTeacher ? { skyTeacher: nc.skyTeacher } : {}, { skyName: nc.name, termGrades: nc.termGrades, skywardGrade: nc.skywardGrade, term: nc.term, missing: nc.missing, period: nc.period || oc.period });
     else { const fresh = normalize({ classes: [JSON.parse(JSON.stringify(nc))] }).classes[0]; fresh.skyName = nc.name; state.classes.push(fresh); }
   }
   applySavedLevels();
