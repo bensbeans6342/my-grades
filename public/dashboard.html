@@ -14,8 +14,6 @@ body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-seri
 header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
 header h1{font-size:18px;margin:0;font-weight:650;letter-spacing:-.01em}
 header .note{color:var(--muted);font-size:13px}
-a.srclink{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px}
-a.srclink:hover{color:var(--ink);border-color:var(--muted)}
 .layout{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:calc(100vh - 54px)}
 aside{border-right:1px solid var(--line);padding:16px;background:var(--card)}
 main{padding:20px 24px 60px;max-width:1080px;width:100%}
@@ -84,9 +82,6 @@ col.c-pct{width:80px}col.c-acts{width:44px}
 .tag{white-space:nowrap}
 .catgroup+.catgroup{margin-top:18px}
 #settingsView[hidden],#main[hidden]{display:none!important}
-.setlink{display:flex;align-items:center;gap:8px;width:100%;margin-top:14px;padding:8px 10px;border:1px solid transparent;background:none;color:var(--muted);font-weight:600;border-radius:10px;text-align:left}
-.setlink:hover{color:var(--ink);background:var(--bg)}
-.setlink.active{color:var(--accent);background:var(--chip)}
 .setcheck{display:flex;gap:10px;align-items:flex-start;font-size:14px}
 .setcheck input{margin-top:3px}
 .syncbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px;background:var(--bg)}
@@ -172,8 +167,17 @@ body.incog .mask:not(.peek) .fakeov,body.incog .mask:not(.peek) .fakeov *{color:
 body.incog .inhost:not(.peek){position:relative}
 body.incog .inhost:not(.peek) input{color:transparent!important}
 body.incog .inhost:not(.peek)::after{content:attr(data-fake);position:absolute;inset:0;padding:inherit;display:flex;align-items:center;justify-content:flex-end;white-space:nowrap;overflow:hidden;color:var(--muted);filter:blur(4px);pointer-events:none}
-#incogBtn{display:inline-flex;align-items:center;justify-content:center;padding:4px 8px;color:var(--muted)}
-#incogBtn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card);font-weight:600}
+.profile{position:relative}
+#profileBtn{width:36px;height:36px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);position:relative}
+#profileBtn[aria-expanded=true]{color:var(--ink);border-color:var(--muted)}
+body.incog #profileBtn::after{content:'';position:absolute;right:-1px;top:-1px;width:11px;height:11px;border-radius:50%;background:var(--wi);border:2px solid var(--card)}
+.pmenu{position:absolute;right:0;top:calc(100% + 6px);min-width:210px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(16,24,40,.14);padding:6px;z-index:30;display:flex;flex-direction:column}
+.pmenu[hidden]{display:none}
+.pmenu button,.pmenu a{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 10px;border-radius:8px;color:var(--ink);font-size:14px;text-align:left;text-decoration:none;font-weight:500}
+.pmenu button:hover,.pmenu a:hover,.pmenu button:focus-visible,.pmenu a:focus-visible{background:var(--bg)}
+.pmenu svg{color:var(--muted);flex:none}
+.pmenu .pmstate{margin-left:auto;font-size:12px;color:var(--muted);font-weight:600}
+#incogBtn[aria-pressed=true] .pmstate{color:var(--wi)}
 .tour-dim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40}
 .tour-spot{position:fixed;z-index:41;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.5),0 0 0 3px var(--accent);pointer-events:none}
 .tour-card{position:fixed;z-index:42;width:min(360px,calc(100vw - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
@@ -181,7 +185,6 @@ body.incog .inhost:not(.peek)::after{content:attr(data-fake);position:absolute;i
 .tour-card p{margin:0 0 12px;font-size:14px;line-height:1.5;color:var(--ink)}
 .tour-card .tour-foot{display:flex;align-items:center;gap:8px}
 .tour-card .tour-count{font-size:12px;color:var(--muted);margin-right:auto}
-#helpBtn{padding:4px 10px;font-weight:700;color:var(--muted)}
 /* Home screen (shown when nobody is signed in on this device) */
 body.home>header,body.home>.layout,body.home>.sync{display:none!important}
 #home{min-height:100vh;display:flex;flex-direction:column}
@@ -232,7 +235,7 @@ body.demo #dataBox{display:none}
   header .note{display:none}
   header{gap:8px;padding:12px 14px}
   header h1,header button{white-space:nowrap}
-  a.srclink span,#pullBtn .wide{display:none}
+  #pullBtn .wide{display:none}
   .card{overflow-x:auto;padding:14px}
   .card table{min-width:600px}
   .preview table{min-width:0}
@@ -295,10 +298,16 @@ body.demo #dataBox{display:none}
   <h1><a href="/" style="color:inherit;text-decoration:none">My Grades</a></h1>
   <span class="note" id="hdrNote">Your grades stay on this device.</span>
   <span style="flex:1"></span>
-  <a class="srclink" href="https://github.com/bensbeans6342/my-grades/" target="_blank" rel="noopener" title="See exactly what this page does with your login"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>Source code</span></a>
   <span class="small muted" id="pullMsg"></span>
-  <button id="helpBtn" title="Show the tutorial" aria-label="Show the tutorial">?</button>
-  <button id="incogBtn" aria-pressed="false" aria-label="Incognito mode" title="Incognito: hide all grades (click a grade to show it)"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.2 4.6c.3-.9 1.3-1.4 2.2-1.1l1.5.5c.7.2 1.5.2 2.2 0l1.5-.5c.9-.3 1.9.2 2.2 1.1L18.7 10H5.3z"/><rect x="2" y="10.6" width="20" height="2" rx="1"/><path d="M6.5 14.2a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm0 1.6a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM17.5 14.2a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm0 1.6a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z" fill-rule="evenodd"/><path d="M9.6 16.6c1.5-.8 3.3-.8 4.8 0l-.4 1.1a4 4 0 0 0-4 0z"/></svg></button>
+  <div class="profile">
+    <button id="profileBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="profileMenu" title="Menu" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button>
+    <div class="pmenu" id="profileMenu" role="menu" hidden>
+      <button role="menuitemcheckbox" id="incogBtn" aria-pressed="false" aria-checked="false" title="Incognito: hide all grades (click a grade to show it)"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.2 4.6c.3-.9 1.3-1.4 2.2-1.1l1.5.5c.7.2 1.5.2 2.2 0l1.5-.5c.9-.3 1.9.2 2.2 1.1L18.7 10H5.3z"/><rect x="2" y="10.6" width="20" height="2" rx="1"/><path d="M6.5 14.2a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm0 1.6a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM17.5 14.2a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm0 1.6a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z" fill-rule="evenodd"/><path d="M9.6 16.6c1.5-.8 3.3-.8 4.8 0l-.4 1.1a4 4 0 0 0-4 0z"/></svg><span>Incognito</span><span class="pmstate" id="incogState">Off</span></button>
+      <button role="menuitem" id="openSettings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
+      <button role="menuitem" id="helpBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span>Tutorial</span></button>
+      <a role="menuitem" href="https://github.com/bensbeans6342/my-grades/" target="_blank" rel="noopener" title="See exactly what this page does with your login"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>Source code</span></a>
+    </div>
+  </div>
   <button class="primary" id="pullBtn" hidden>Pull<span class="wide"> from Skyward</span></button>
   <button class="ghost" id="signOutBtn" title="Forget your login and erase your grades from this browser">Sign out</button>
 </header>
@@ -329,7 +338,6 @@ body.demo #dataBox{display:none}
       <p class="small muted" id="localNote">Needs Python 3 on your computer. See README.txt.</p>
     </details>
 
-    <button class="setlink" id="openSettings" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</button>
     <p class="legal small"><a href="/privacy">Privacy</a><span class="muted">·</span><a href="/terms">Terms</a></p>
   </aside>
   <main id="main"></main>
@@ -360,7 +368,7 @@ body.demo #dataBox{display:none}
 
     <section class="card">
       <h3>Display</h3>
-      <label class="check setcheck"><input type="checkbox" id="setIncog"> <span><b>Incognito mode</b><br><span class="small muted">Hide every grade behind a blurred fake number. Click a grade to see it. Same as the button at the top.</span></span></label>
+      <label class="check setcheck"><input type="checkbox" id="setIncog"> <span><b>Incognito mode</b><br><span class="small muted">Hide every grade behind a blurred fake number. Click a grade to see it. Same as Incognito in the menu at the top right.</span></span></label>
       <div class="row" style="margin-top:12px"><button id="setTour">Show the tutorial again</button></div>
     </section>
 
@@ -971,7 +979,6 @@ function renderMain() {
   if (updateChrome()) return;
   const onSettings = currentId === SETTINGS_ID;
   $('#main').hidden = onSettings; $('#settingsView').hidden = !onSettings;
-  $('#openSettings')?.classList.toggle('active', onSettings);
   if (onSettings) { document.body.classList.remove('wimode'); return renderSettings(); }
   document.body.classList.toggle('wimode', whatIf && currentId !== GPA_ID);
   if (currentId === GPA_ID) return renderGPA();
@@ -2382,6 +2389,8 @@ new MutationObserver(scanMasks).observe(document.body, { childList: true, subtre
 function setIncog(on) {
   document.body.classList.toggle('incog', on);
   $('#incogBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
+  $('#incogBtn').setAttribute('aria-checked', on ? 'true' : 'false');
+  $('#incogState').textContent = on ? 'On' : 'Off';
   const si = $('#setIncog'); if (si) si.checked = on;
   $('#incogBtn').title = on ? 'Incognito is on: click to show all grades' : 'Incognito: hide all grades (click a grade to show it)';
   document.querySelectorAll('.peek').forEach(el => el.classList.remove('peek'));
@@ -2418,8 +2427,7 @@ const TOUR = [
   { sel: '#wiToggle', parent: '.controls', title: 'What-if mode', text: 'Click "Turn on what-if" (red means it\'s off, green means it\'s on) to change scores or add pretend assignments and see how your grade would move. Your real grade doesn\'t change. Turning it off clears them.' },
   { sel: '#needTarget', parent: '.card', title: 'What do I need?', text: 'Enter the grade you want, and this tells you what you need on the next assignment to get there.' },
   { sel: '#classlist li[data-id="__gpa"]', alt: '#classlist', title: 'GPA calculator', text: 'Shows your ranking GPA (weighted, core classes only) and cumulative GPA (unweighted, all classes) from your period and exam grades. Change any grade to see how it would affect them.' },
-  { sel: '#incogBtn', title: 'Incognito', text: 'Click this to hide every grade behind a blurred fake number, handy when someone\'s looking over your shoulder. Click any grade to see the real one.' },
-  { sel: '#openSettings', title: 'Settings', text: 'Automatic checks, your grade level, the grading scale, backups and more are all on the Settings page.' },
+  { sel: '#profileBtn', title: 'Your menu', text: 'Click this icon for Incognito (hides every grade behind a blurred fake number when someone\'s looking over your shoulder), Settings (automatic checks, grade level, grading scale, backups and more), this tutorial and the source code.' },
   { title: 'You\'re all set', text: 'Click the ? button at the top any time to see this tour again.' },
 ];
 let tourEls = null;
@@ -2501,6 +2509,23 @@ function startTour() {
   showTourStep(0);
 }
 $('#helpBtn').addEventListener('click', startTour);
+
+// ---------- profile menu: incognito, settings, tutorial, source code ----------
+function setMenu(open) {
+  $('#profileMenu').hidden = !open;
+  $('#profileBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) $('#profileMenu').querySelector('button, a')?.focus();
+}
+$('#profileBtn').addEventListener('click', e => { e.stopPropagation(); setMenu($('#profileMenu').hidden); });
+$('#profileMenu').addEventListener('click', e => { if (e.target.closest('button, a')) setMenu(false); });
+document.addEventListener('click', e => { if (!e.target.closest('.profile')) setMenu(false); });
+document.addEventListener('keydown', e => {
+  if ($('#profileMenu').hidden) return;
+  const items = [...$('#profileMenu').querySelectorAll('button, a')], i = items.indexOf(document.activeElement);
+  if (e.key === 'Escape') { setMenu(false); $('#profileBtn').focus(); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+});
 $('#setTour').addEventListener('click', () => { currentId = state.classes[0]?.id ?? null; renderSidebar(); renderMain(); startTour(); });
 // The tour starts by itself once, the first time someone gets past the home screen.
 let tourChecked = false;
