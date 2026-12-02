@@ -79,6 +79,13 @@ td.pct{width:70px;font-weight:600}
 td.acts{white-space:nowrap;width:1%;text-align:right}
 col.c-score,col.c-max{width:84px}
 col.c-cat{width:170px}
+table.atable{table-layout:fixed}
+col.c-pct{width:80px}col.c-acts{width:44px}
+.tag{white-space:nowrap}
+.catgroup+.catgroup{margin-top:18px}
+.cathead{display:flex;align-items:baseline;gap:10px;padding:0 6px 4px}
+.cathead h4{margin:0;font-size:15px;font-weight:650}
+.cathead .catgrade{margin-left:auto;font-weight:650;font-variant-numeric:tabular-nums}
 tr.excl td:not(.acts){opacity:.45;text-decoration:line-through}
 tr.changed td input[data-af=score]{color:var(--wi);font-weight:700}
 tr.hypo td{background:var(--wi-bg)}
@@ -851,12 +858,13 @@ function renderMain() {
   const catOpts = sel => c.categories.map(k => `<option value="${k.id}" ${k.id === sel ? 'selected' : ''}>${esc(k.name)}</option>`).join('');
   const shown = c.assignments.filter(a => whatIf || !a.hypo);
   const catName = id => esc(c.categories.find(k => k.id === id)?.name || '—');
-  const rows = shown.map(a => {
+  // showCat: only the "No category" group needs a category column (so a what-if row can be moved into one).
+  const rowHTML = (a, showCat) => {
     if (a.hypo) {
       // What-if assignments the student added: fully editable.
       return `<tr data-aid="${a.id}" class="hypo ${whatIf ? 'changed' : ''}">
       <td><div class="row" style="flex-wrap:nowrap"><input data-af="name" value="${esc(a.name)}" aria-label="Assignment name"><span class="tag">what-if</span></div></td>
-      ${cats ? `<td><select data-af="cat" aria-label="Category"><option value="">—</option>${catOpts(a.cat)}</select></td>` : ''}
+      ${showCat ? `<td><select data-af="cat" aria-label="Category"><option value="">—</option>${catOpts(a.cat)}</select></td>` : ''}
       <td class="num"><input data-af="score" inputmode="decimal" value="${esc(a.score ?? '')}" placeholder="—" aria-label="Score"></td>
       <td class="num"><input data-af="max" inputmode="decimal" value="${esc(a.max ?? '')}" aria-label="Points possible"></td>
       <td class="num pct" data-pct="${a.id}"></td>
@@ -870,13 +878,51 @@ function renderMain() {
       : `<span class="ro rscore">${esc(a.score ?? '—')}</span>`;
     return `<tr data-aid="${a.id}" class="${whatIf && a.wi != null ? 'changed' : ''}">
       <td><span class="ro">${esc(a.name)}</span></td>
-      ${cats ? `<td><span class="ro lockedcat">${catName(a.cat)}</span></td>` : ''}
+      ${showCat ? `<td><span class="ro lockedcat">${catName(a.cat)}</span></td>` : ''}
       <td class="num">${score}</td>
       <td class="num"><span class="ro">${esc(a.max ?? '—')}</span></td>
       <td class="num pct" data-pct="${a.id}"></td>
       <td class="acts"></td>
     </tr>`;
-  }).join('');
+  };
+  // What-if add row; catId fixes the new assignment's category (the table it's in).
+  const addRow = (catId, showCat, label) => !whatIf ? '' : `<tr class="addrow" data-addcat="${catId || ''}">
+          <td><input data-na="name" placeholder="${label}"></td>
+          ${showCat ? `<td><select data-na="cat"><option value="">—</option>${catOpts(c.categories[0]?.id)}</select></td>` : ''}
+          <td class="num"><input data-na="score" inputmode="decimal" placeholder="Score"></td>
+          <td class="num"><input data-na="max" inputmode="decimal" placeholder="Out of"></td>
+          <td colspan="2" class="acts"><button class="primary" data-act="addA">Add</button></td>
+        </tr>`;
+  const table = (items, showCat, empty, add) => `<table class="atable">
+      <colgroup><col>${showCat ? '<col class="c-cat">' : ''}<col class="c-score"><col class="c-max"><col class="c-pct"><col class="c-acts"></colgroup>
+      <thead><tr><th>Assignment</th>${showCat ? '<th>Category</th>' : ''}<th class="num">Score</th><th class="num">Out of</th><th class="num">%</th><th></th></tr></thead>
+      <tbody>
+        ${items.map(a => rowHTML(a, showCat)).join('') || `<tr><td colspan="${showCat ? 6 : 5}" class="muted small">${empty}</td></tr>`}
+        ${add}
+      </tbody>
+    </table>`;
+  // Weighted classes: Major grades and Daily/Minor grades each get their own table.
+  const catRank = k => /major/i.test(k.name || '') ? 0 : /minor|daily/i.test(k.name || '') ? 1 : 2;
+  let assignBody;
+  if (cats) {
+    const groups = [...c.categories].sort((x, y) => catRank(x) - catRank(y)).map(k => {
+      const items = shown.filter(a => a.cat === k.id);
+      const label = /major/i.test(k.name || '') ? 'Major grades' : /minor|daily/i.test(k.name || '') ? 'Minor grades' : esc(k.name);
+      return `<div class="catgroup">
+        <div class="cathead"><h4>${label}</h4><span class="muted small">${esc(k.weight ?? '—')}% of grade</span><span class="catgrade pct" data-catpct="${k.id}"></span></div>
+        ${table(items, false, `No ${label.toLowerCase()} yet.`, addRow(k.id, false, `Hypothetical ${/major|minor|daily/i.test(k.name || '') ? label.toLowerCase().replace(/s$/, '') : 'assignment'}`))}
+      </div>`;
+    });
+    const loose = shown.filter(a => !c.categories.some(k => k.id === a.cat));
+    if (loose.length) groups.push(`<div class="catgroup">
+        <div class="cathead"><h4>No category</h4><span class="muted small">doesn't count</span></div>
+        ${table(loose, true, '', '')}
+      </div>`);
+    assignBody = groups.join('') + (whatIf ? '' : `<p class="muted small" style="margin:8px 2px 0">Assignments already put in can't be changed. Turn on what-if to try different scores or add a hypothetical assignment.</p>`);
+  } else {
+    assignBody = table(shown, false, 'No assignments yet. Add one below or paste from Skyward.',
+      addRow(null, false, 'Hypothetical assignment') || `<tr class="addrow"><td colspan="5" class="muted small">Assignments already put in can't be changed. Turn on what-if to try different scores or add a hypothetical assignment.</td></tr>`);
+  }
 
   const catRows = c.categories.map(k => `<tr data-cid="${k.id}">
       <td><span class="ro">${esc(k.name)}</span></td>
@@ -915,20 +961,7 @@ function renderMain() {
   <section class="card assign-card">
     <h3>Assignments</h3>
     <div class="banner">What-if mode: score changes and new assignments here are only hypothetical and won't change your real grade. Use "Reset what-if" to clear them.</div>
-    <table>
-      <colgroup><col>${cats ? '<col class="c-cat">' : ''}<col class="c-score"><col class="c-max"><col><col></colgroup>
-      <thead><tr><th>Assignment</th>${cats ? '<th>Category</th>' : ''}<th class="num">Score</th><th class="num">Out of</th><th class="num">%</th><th></th></tr></thead>
-      <tbody>
-        ${rows || `<tr><td colspan="${cats ? 6 : 5}" class="muted small">No assignments yet. Add one below or paste from Skyward.</td></tr>`}
-        ${!whatIf ? `<tr class="addrow"><td colspan="${cats ? 6 : 5}" class="muted small">Assignments already put in can't be changed. Turn on what-if to try different scores or add a hypothetical assignment.</td></tr>` : `<tr class="addrow">
-          <td><input id="naName" placeholder="Hypothetical assignment"></td>
-          ${cats ? `<td><select id="naCat"><option value="">—</option>${catOpts(c.categories[0]?.id)}</select></td>` : ''}
-          <td class="num"><input id="naScore" inputmode="decimal" placeholder="Score"></td>
-          <td class="num"><input id="naMax" inputmode="decimal" placeholder="Out of"></td>
-          <td colspan="2" class="acts"><button class="primary" data-act="addA">Add</button></td>
-        </tr>`}
-      </tbody>
-    </table>
+    ${assignBody}
   </section>
 
   <section class="card">
@@ -1007,11 +1040,11 @@ function refreshNumbers() {
   });
   const R = whatIf ? P : A;
   c.categories.forEach(k => {
-    const el = document.querySelector(`[data-catpct="${k.id}"]`);
-    if (!el) return;
     const p = R.cats[k.id]?.pct ?? null;
-    el.textContent = p == null ? '—' : p.toFixed(2) + '%';
-    el.className = 'num pct ' + tone(p);
+    document.querySelectorAll(`[data-catpct="${k.id}"]`).forEach(el => {
+      el.textContent = p == null ? '—' : p.toFixed(2) + '%';
+      el.className = (el.tagName === 'TD' ? 'num pct ' : 'catgrade pct ') + tone(p);
+    });
   });
   const ww = $('#weightWarn');
   if (ww) {
@@ -1150,7 +1183,7 @@ main.addEventListener('change', e => {
   if (t.dataset.af === 'cat') {
     const tr = t.closest('tr[data-aid]');
     const a = c.assignments.find(x => x.id === tr.dataset.aid);
-    if (a && a.hypo) { a.cat = t.value || null; save(); refreshNumbers(); }
+    if (a && a.hypo) { a.cat = t.value || null; save(); renderMain(); }
     return;
   }
   if (t.dataset.pi != null && pending) {
@@ -1161,7 +1194,7 @@ main.addEventListener('change', e => {
 });
 main.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
-  if (['naName', 'naScore', 'naMax'].includes(e.target.id)) addAssignment();
+  if (e.target.dataset.na) addAssignment(e.target.closest('tr.addrow'));
   if (['needTarget', 'needN'].includes(e.target.id)) calcNeed();
 });
 main.addEventListener('click', e => {
@@ -1184,7 +1217,7 @@ main.addEventListener('click', e => {
       c.assignments.forEach(x => delete x.wi);
       save(); renderMain(); return;
     case 'delA': if (a && a.hypo) { c.assignments = c.assignments.filter(x => x !== a); save(); renderMain(); } return;
-    case 'addA': return addAssignment();
+    case 'addA': return addAssignment(b.closest('tr.addrow'));
     case 'need': return calcNeed();
     case 'parse': {
       const text = $('#pasteBox').value;
@@ -1196,16 +1229,18 @@ main.addEventListener('click', e => {
   }
 });
 
-function addAssignment() {
-  const c = cur(); if (!c || !whatIf) return;
-  const name = $('#naName').value.trim();
-  const max = num($('#naMax').value);
-  if (!name) { $('#naName').focus(); return; }
-  if (!(max > 0)) { $('#naMax').focus(); return; }
-  const a = { id: uid(), name, score: num($('#naScore').value), max, cat: $('#naCat')?.value || null, hypo: true };
+function addAssignment(row) {
+  const c = cur(); if (!c || !whatIf || !row) return;
+  const f = k => row.querySelector(`[data-na="${k}"]`);
+  const name = f('name').value.trim();
+  const max = num(f('max').value);
+  if (!name) { f('name').focus(); return; }
+  if (!(max > 0)) { f('max').focus(); return; }
+  const cat = row.dataset.addcat || f('cat')?.value || null;
+  const a = { id: uid(), name, score: num(f('score').value), max, cat, hypo: true };
   c.assignments.push(a);
   save(); renderMain();
-  $('#naName')?.focus();
+  main.querySelector(`tr.addrow[data-addcat="${cat || ''}"] [data-na="name"]`)?.focus();
 }
 function calcNeed() {
   const c = cur(); if (!c) return;
@@ -1810,8 +1845,8 @@ $('#signOutBtn').addEventListener('click', () => {
 // ---------- incognito mode ----------
 // Each hidden grade is covered by a blurred, made-up number; the real one shows only when you click it.
 const INCOG_KEY = 'mygrades.incog';
-const MASKED = '.pill, .big .num, td.pct, .skyline, .result, .rscore';
-const MASKED_INPUTS = 'input[data-af=score], input[data-gterm], #naScore';
+const MASKED = '.pill, .big .num, td.pct, .catgrade, .skyline, .result, .rscore';
+const MASKED_INPUTS = 'input[data-af=score], input[data-gterm], input[data-na=score]';
 const incogOn = () => document.body.classList.contains('incog');
 const rnd = n => Math.floor(Math.random() * n);
 const fakeNum = m => {
