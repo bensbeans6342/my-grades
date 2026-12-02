@@ -83,6 +83,7 @@ table.atable{table-layout:fixed}
 col.c-pct{width:80px}col.c-acts{width:44px}
 .tag{white-space:nowrap}
 .catgroup+.catgroup{margin-top:18px}
+.gpamax{font-size:14px;color:var(--ink);margin:2px 0 4px;font-variant-numeric:tabular-nums}
 .cathead{display:flex;align-items:baseline;gap:10px;padding:0 6px 4px}
 .cathead h4{margin:0;font-size:15px;font-weight:650}
 .cathead .catgrade{margin-left:auto;font-weight:650;font-variant-numeric:tabular-nums}
@@ -613,14 +614,26 @@ const RULES = {
 function gpaSummary() {
   const blank = () => SEMS.map(() => ({ pts: 0, n: 0 }));
   const rank = blank(), cum = blank();
+  // Max GPA: the same classes and semesters, if every semester grade were 100.
+  const rankMax = blank(), cumMax = blank();
+  // Weighted cumulative: every class that counts toward cumulative, but on its level's column.
+  const wcum = blank(), wcumMax = blank();
   const rule = RULES[studentInfo().rules];
   state.classes.forEach(c => {
     const lv = levelOf(c); if (!lv) return;
     const core = isCore(c);
     SEMS.forEach((sem, i) => {
       const g = semGrade(c, sem); if (!g) return;
-      if (!(rule && rule.notCum && rule.notCum.test(c.name))) { cum[i].pts += gpaPoints(g.avg, 1); cum[i].n++; }
-      if (core) { rank[i].pts += gpaPoints(g.avg, lv); rank[i].n++; }
+      if (!(rule && rule.notCum && rule.notCum.test(c.name))) {
+        cum[i].pts += gpaPoints(g.avg, 1); cum[i].n++;
+        cumMax[i].pts += gpaPoints(100, 1); cumMax[i].n++;
+        wcum[i].pts += gpaPoints(g.avg, lv); wcum[i].n++;
+        wcumMax[i].pts += gpaPoints(100, lv); wcumMax[i].n++;
+      }
+      if (core) {
+        rank[i].pts += gpaPoints(g.avg, lv); rank[i].n++;
+        rankMax[i].pts += gpaPoints(100, lv); rankMax[i].n++;
+      }
     });
   });
   const avg = x => (x.n ? x.pts / x.n : null);
@@ -628,7 +641,7 @@ function gpaSummary() {
     const all = per.reduce((a, x) => ({ pts: a.pts + x.pts, n: a.n + x.n }), { pts: 0, n: 0 });
     return { sems: per.map(avg), counts: per.map(x => x.n), overall: avg(all) };
   };
-  return { rank: done(rank), cum: done(cum) };
+  return { rank: done(rank), cum: done(cum), rankMax: done(rankMax), cumMax: done(cumMax), wcum: done(wcum), wcumMax: done(wcumMax) };
 }
 const fmtGpa = g => (g == null ? '—' : g.toFixed(2));
 
@@ -656,8 +669,9 @@ function renderGPA() {
   m.innerHTML = `
   <div class="titlerow"><input class="title" value="GPA calculator" readonly tabindex="-1" aria-label="GPA calculator"><button class="ghost" data-act="gpaReset" id="gpaReset">Reset to Skyward grades</button></div>
   <section class="card summary">
-    <div class="big"><div class="lbl">Ranking GPA <span class="small">(weighted, core classes)</span></div><div class="num" id="gpaRank"></div><div class="skyline" id="gpaRankSems"></div></div>
-    <div class="big"><div class="lbl">Cumulative GPA <span class="small">(unweighted, all classes)</span></div><div class="num" id="gpaCum"></div><div class="skyline" id="gpaCumSems"></div></div>
+    <div class="big"><div class="lbl">Ranking GPA <span class="small">(weighted, core classes)</span></div><div class="num" id="gpaRank"></div><div class="gpamax" id="gpaRankMax"></div><div class="skyline" id="gpaRankSems"></div></div>
+    <div class="big"><div class="lbl">Cumulative GPA <span class="small">(unweighted, all classes)</span></div><div class="num" id="gpaCum"></div><div class="gpamax" id="gpaCumMax"></div><div class="skyline" id="gpaCumSems"></div></div>
+    <div class="big"><div class="lbl">Weighted cumulative GPA <span class="small">(weighted, all classes)</span></div><div class="num" id="gpaWcum"></div><div class="gpamax" id="gpaWcumMax"></div><div class="skyline" id="gpaWcumSems"></div></div>
   </section>
   <section class="card" id="studentBox"></section>
   <p class="small muted" style="margin:-6px 2px 14px">Grades are filled in from Skyward. If you've tried what-if scores in a class, its current period uses that what-if grade instead. Change any of them to see what happens. Changed ones are purple.</p>
@@ -673,6 +687,8 @@ function renderGPA() {
       <li><b>Cumulative GPA</b> is unweighted: every class that counts gets points from the 4.0 Regular column, whatever its level, then they're averaged.</li>
       <li>Each class's level and whether it counts toward the ranking GPA come from Plano ISD's Academic Planning Guide (classes of 2030 &amp; 2031): ranking GPA counts the English, math, social studies and science courses the guide marks "Rank". A few other courses count too, such as AP Computer Science A, PLTW engineering, Food Science, Forensic Science and Accounting II Honors.</li>
       <li>Classes marked <span class="tag">guessed</span> aren't in the guide under that name, so their level and core status are guessed from the name. Change the level or tick <b>Core</b> to fix them.</li>
+      <li><b>Weighted cumulative GPA</b> isn't a district GPA; it's shown for reference. It uses every class the cumulative GPA counts, but each gets points from its level's column (5.0, 4.5 or 4.0), like the ranking GPA.</li>
+      <li><b>Max possible</b> is what each GPA would be if every semester grade so far were 100: the top of each class's level column (5.0, 4.5 or 4.0) for ranking and weighted cumulative, and 4.0 for cumulative.</li>
       <li>Levels: 3 = 5.0 Distinguished, 2 = 4.5 Honors, 1 = 4.0 Regular. Classes the guide doesn't count (like Student Senate) and Advisory don't count.</li>
     </ul>
     <table class="gpatable small">
@@ -706,11 +722,21 @@ function refreshGPA() {
   const semLine = r => SEMS.map((sem, i) => `${sem.name}: ${fmtGpa(r.sems[i])}`).join(' · ');
   $('#gpaRank').textContent = fmtGpa(sum.rank.overall);
   $('#gpaCum').textContent = fmtGpa(sum.cum.overall);
+  const maxLine = (r, mx) => mx.overall == null ? '' : `Max possible: <b>${fmtGpa(mx.overall)}</b>`
+    + (r.overall != null ? ` <span class="muted">(${(mx.overall - r.overall).toFixed(2)} below)</span>` : '');
+  $('#gpaRankMax').innerHTML = maxLine(sum.rank, sum.rankMax);
+  $('#gpaCumMax').innerHTML = maxLine(sum.cum, sum.cumMax);
+  $('#gpaWcum').textContent = fmtGpa(sum.wcum.overall);
+  $('#gpaWcumMax').innerHTML = maxLine(sum.wcum, sum.wcumMax);
+  $('#gpaWcumMax').title = 'Your weighted cumulative GPA if every class you have so far had a 100, given each class\'s level';
+  $('#gpaWcumSems').textContent = semLine(sum.wcum);
+  $('#gpaRankMax').title = 'Your ranking GPA if every core class you have so far had a 100, given each class\'s level';
+  $('#gpaCumMax').title = 'Your cumulative GPA if every class you have so far had a 100';
   $('#gpaRankSems').textContent = semLine(sum.rank);
   $('#gpaCumSems').textContent = semLine(sum.cum);
   SEMS.forEach((sem, si) => {
     const lab = $('#gpaSem' + si);
-    if (lab) lab.textContent = sum.cum.counts[si] ? `· Ranking ${fmtGpa(sum.rank.sems[si])} · Cumulative ${fmtGpa(sum.cum.sems[si])}` : '';
+    if (lab) lab.textContent = sum.cum.counts[si] ? `· Ranking ${fmtGpa(sum.rank.sems[si])} · Cumulative ${fmtGpa(sum.cum.sems[si])} · Weighted cumulative ${fmtGpa(sum.wcum.sems[si])}` : '';
   });
   document.querySelectorAll('tr[data-gcid]').forEach(tr => {
     const c = state.classes.find(x => x.id === tr.dataset.gcid); if (!c) return;
@@ -1852,7 +1878,7 @@ $('#signOutBtn').addEventListener('click', () => {
 // ---------- incognito mode ----------
 // Each hidden grade is covered by a blurred, made-up number; the real one shows only when you click it.
 const INCOG_KEY = 'mygrades.incog';
-const MASKED = '.pill, .big .num, td.pct, .catgrade, .skyline, .result, .rscore';
+const MASKED = '.pill, .big .num, td.pct, .catgrade, .gpamax, .skyline, .result, .rscore';
 const MASKED_INPUTS = 'input[data-af=score], input[data-gterm], input[data-na=score]';
 const incogOn = () => document.body.classList.contains('incog');
 const rnd = n => Math.floor(Math.random() * n);
