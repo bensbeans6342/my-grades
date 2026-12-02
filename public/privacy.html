@@ -14,7 +14,7 @@
 <h1>Privacy policy</h1>
 <p class="meta">Effective December 2, 2026</p>
 
-<div class="callout"><b>The short version:</b> your grades are stored only in your own browser's local storage. The one thing saved on the server is the GPA level (5.0 / 4.5 / 4.0) and Core choice you pick for each class, filed under a scrambled code made from your username, never the username itself. There's no account and no tracking. Your ClassLink password is used only to sign in for the pull you start, and it's never saved on the server.</div>
+<div class="callout"><b>The short version:</b> your grades are stored only in your own browser's local storage. The only things saved on the server are the GPA level (5.0 / 4.5 / 4.0) and Core choice you pick for each class, and the grade level you pick, if any, filed under a scrambled code made from your username, never the username itself. You can turn that off and delete it on the Settings page. There's no account and no tracking. Your ClassLink password is used only to sign in for the pull you start, and it's never saved on the server.</div>
 
 <h2>What this policy covers</h2>
 <p>This policy covers the whole site at <code>grades.bensbeans.app</code>: the home page (<code>/</code>), the grades dashboard (<code>/dashboard</code>), and these policy pages.</p>
@@ -25,37 +25,42 @@
 <h2>What's stored, and where</h2>
 <p>Almost everything is kept in your browser's <b>local storage</b> on the device you're using. That includes:</p>
 <ul>
-  <li><b>Your grades:</b> classes, assignments, scores, category weights, what-if scores, GPA settings, and each class's teacher contact details (from Skyward or typed in by you), plus the student's grade level and graduation year if Skyward shows them (used to pick the right year's GPA rules).</li>
+  <li><b>Your grades:</b> classes (including names you give them), assignments, scores, major and minor categories, what-if scores and GPA settings, plus the student's grade level and graduation year if Skyward shows them (used to pick the right year's GPA rules).</li>
+  <li><b>Teacher contact and class information:</b> each class's teacher name, email and room, and its building, period, section, course days and dates, as Skyward shows them in its class popup, plus anything you type on a class's <b>Teacher contact</b> page.</li>
   <li><b>Your sign-in settings:</b> your district's ClassLink address and related options, so you don't have to type them each time.</li>
   <li><b>Your login, only if you choose it:</b> if you tick <b>Remember my login on this device</b>, your ClassLink username and password are saved in local storage, <b>unencrypted</b>. Anyone who can use that browser could find them, so only do this on a device that's yours.</li>
-  <li><b>Page preferences:</b> whether you've seen the tutorial, whether incognito mode is on, whether automatic checks are on, and how much of the free daily browser time the troubleshooting tool has used.</li>
+  <li><b>Page preferences:</b> your grading scale, whether you've seen the tutorial, whether incognito mode is on, whether automatic checks are on, whether you've turned off saving to your account, and how much of the free daily browser time the troubleshooting tool has used.</li>
+  <li><b>An account check:</b> after a pull, a yes/no note of whether this is the site owner's account, used only to show the troubleshooting tool. The username isn't saved for this.</li>
 </ul>
-<p>The <b>sample student</b> is made up and is never saved.</p>
+<p>The <b>sample student</b> is made up and is never saved. Advisory and E-School classes are left out and aren't stored.</p>
 
-<h2 id="database">What's saved on the server: class levels</h2>
+<h2 id="database">What's saved on the server: class levels and grade level</h2>
 <p>So your GPA settings follow you to other devices, the site saves, in a Cloudflare D1 database:</p>
 <ul>
   <li>For each class: the <b>GPA level</b> you picked (5.0 Distinguished, 4.5 Honors, 4.0 Regular or doesn't count) and whether it's marked <b>Core</b>, plus the class's name as Skyward shows it and when it was last changed.</li>
+  <li>The <b>grade level</b> (9 to 12) you pick on the GPA calculator or Settings page, if you pick one instead of using Skyward's.</li>
   <li>A <b>user code</b>: a one-way, keyed hash (HMAC-SHA-256) of your ClassLink username. It's made on the server each time you pull, and the username itself is never saved. The code can't be turned back into your username.</li>
 </ul>
-<p>Nothing else is in the database: no username, no password, no grades, no assignments and no names you give classes. It's saved only after you sign in and pull; the sample student and grades typed in by hand aren't saved. If you change a class's level or Core setting, the new choice is sent to the server. If you set it back to the default, it's deleted.</p>
+<p>Nothing else is in the database: no username, no password, no grades, no assignments, no teacher details and no names you give classes. It's saved only after you sign in and pull, and only if <b>Save my class levels and grade level to my account</b> is on (it is unless you turn it off); the sample student and grades typed in by hand aren't saved. If you change a class's level or Core setting, the new choice is sent to the server. If you set it back to the default (or set the grade level back to Skyward's), it's deleted.</p>
+<p><b>Opting out:</b> on the <b>Settings</b> page, under <b>Skyward account</b>, untick <b>Save my class levels and grade level to my account</b>. That deletes what's saved for you and stops saving it. While it's off, the dashboard tells the Worker not to look anything up for you, and nothing is sent to the database from that device. <b>Delete my saved data from the server</b> on the same page deletes it without turning saving off.</p>
 <p>The <b>home page</b> only checks whether grades are already saved in this browser, so it can show an <b>Open your dashboard</b> button. That check happens on your device; nothing is sent anywhere.</p>
 
 <h2>What happens when you pull your grades</h2>
-<p>When you click <b>Sign in</b> or <b>Pull from Skyward</b>, your browser sends your ClassLink username, password and sign-in settings over an encrypted (HTTPS) connection to this site's server, a Cloudflare Worker. The Worker uses them to sign in to ClassLink and Skyward on your behalf, the same way your browser would, and sends the grades back to your browser. The Worker then forgets everything:</p>
+<p>When you click <b>Sign in</b> or <b>Pull from Skyward</b>, your browser sends your ClassLink username, password and sign-in settings over an encrypted (HTTPS) connection to this site's server, a Cloudflare Worker. The Worker uses them to sign in to ClassLink and Skyward on your behalf, the same way your browser would. It reads the grades table, each class's assignments and each class's popup (teacher, email, room, schedule), and sends them back to your browser. The Worker then forgets everything:</p>
 <ul>
   <li>It doesn't save your login, your grades or the Skyward session anywhere.</li>
-  <li>It makes your user code from your username and sends back any class levels saved under it (see above).</li>
+  <li>Unless you've opted out, it makes your user code from your username and sends back the class levels and grade level saved under it (see above).</li>
   <li>Its request logging is turned off, so what you send isn't written to logs.</li>
   <li>It only signs in to <code>classlink.com</code> addresses and the Skyward site that ClassLink opens.</li>
 </ul>
 <p>While a pull is running, the Skyward sign-in session is passed between your browser and the Worker so it can read each class's assignments. It's kept only in the open page's memory and is gone when you close or reload the page.</p>
+<p>The <b>quick checks</b> used by automatic checks read only the grades table.</p>
 
 <h2>Automatic checks</h2>
 <p>If you turn on <b>Check for new grades every 15 to 20 minutes</b>, the open page does a pull on a timer using your saved login. It only runs while the page is open in your browser. If you allow notifications, your browser shows one when a grade changes; that notification is created on your device.</p>
 
 <h2>Troubleshooting capture</h2>
-<p>The <b>Capture sign-in</b> button records one sign-in so a broken sign-in can be fixed. Your password, username, cookies and sign-in tokens are removed, and the file is downloaded to your device. It isn't sent anywhere. It does contain grades, so look it over before you share it with anyone.</p>
+<p>The <b>Capture sign-in</b> tool records one sign-in so a broken sign-in can be fixed. It's only available to the site owner's account, because it uses Cloudflare's limited browser time; the Worker checks this against a hash of the username. It also opens two class popups. Your password, username, cookies and sign-in tokens are removed, and the file is downloaded to your device. It isn't sent anywhere. It does contain grades and teacher names, so look it over before you share it with anyone.</p>
 
 <h2 id="cookies">Cookies</h2>
 <p><b>This site doesn't use cookies.</b> It doesn't set any cookies of its own, and there are no analytics, ads, trackers or third-party scripts. Instead, it uses your browser's local storage, described above, only to make the page work. Because nothing is used for tracking, there's no cookie banner to accept.</p>
@@ -69,14 +74,17 @@
 <p>Nothing is sold or shared with anyone else.</p>
 
 <h2>Students and parents</h2>
-<p>This tool is meant for students and their parents or guardians to look at the student's own grades. It doesn't collect any information for itself. Everything stays on the device being used, so a parent or guardian can see exactly what's stored and remove it at any time.</p>
+<p>This tool is meant for students and their parents or guardians to look at the student's own grades. It doesn't collect any information for itself. Grades stay on the device being used, and the only thing on the server is the class levels and grade level described above, so a parent or guardian can see exactly what's stored and remove it at any time from the Settings page.</p>
 
 <h2>Removing your data</h2>
 <ul>
   <li><b>Sign out</b> (top right of the dashboard) forgets your login, erases your grades from this browser and takes you back to the home page.</li>
-  <li><b>Backup &amp; data</b> &gt; <b>Erase everything</b> removes your grades. <b>Forget it</b> under <b>Update from Skyward</b> removes a saved login.</li>
+  <li><b>Settings</b> &gt; <b>Backup &amp; data</b> &gt; <b>Erase everything</b> removes your grades. <b>Forget it</b> under <b>Settings</b> &gt; <b>Skyward account</b> removes a saved login.</li>
+  <li>Signing out and erasing only affect this device. To remove what's on the server, use the delete button below.</li>
   <li>Clearing your browser's site data for this page removes everything on your device.</li>
-  <li>To remove a class level from the server, set the class back to its default level and Core setting in the GPA calculator. To have all your saved class levels deleted, open an issue on the GitHub project (below) and ask; you don't need to share your username in public.</li>
+  <li><b>Settings</b> &gt; <b>Skyward account</b> &gt; <b>Delete my saved data from the server</b> deletes your class levels and grade level from the server right away.</li>
+  <li>Unticking <b>Save my class levels and grade level to my account</b> on the same page opts out: it deletes what's saved and nothing more is saved or looked up for you on that device.</li>
+  <li>To remove one class's level, set the class back to its default level and Core setting in the GPA calculator.</li>
 </ul>
 <p>Exported backup files are saved wherever you put them on your device. Delete them like any other file.</p>
 

@@ -90,6 +90,7 @@ col.c-pct{width:80px}col.c-acts{width:44px}
 .setlink.active{color:var(--accent);background:var(--chip)}
 .setcheck{display:flex;gap:10px;align-items:flex-start;font-size:14px}
 .setcheck input{margin-top:3px}
+.syncbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px;background:var(--bg)}
 #settingsView .autobox{margin-top:12px}
 #settingsView #scale{max-width:380px}
 #settingsView a{color:var(--accent)}
@@ -346,7 +347,7 @@ body.demo #dataBox{display:none}
     <section class="card">
       <h3>Student</h3>
       <label class="small muted row" style="gap:8px">Grade level <select id="setGradeSel" aria-label="Grade level"></select></label>
-      <p class="small muted" id="setGradeNote" style="margin:8px 0 0">Picks which year's GPA rules are used. Skyward usually fills this in.</p>
+      <p class="small muted" id="setGradeNote" style="margin:8px 0 0">Picks which year's GPA rules are used. Skyward usually fills this in. A grade level you pick is saved to your account after you pull.</p>
     </section>
 
     <section class="card">
@@ -1203,11 +1204,34 @@ function renderAccount() {
     ? `<p style="margin:0 0 6px">Login saved on this device${saved.username ? ` for <b>${esc(saved.username)}</b>` : ''}. <button class="ghost" id="forgetLogin">Forget it</button></p>`
     : `<p style="margin:0 0 6px">Your login isn't saved on this device, so you sign in each time you pull. Tick <b>Remember my login</b> when signing in to save it.</p>`);
   lines.push(`<p class="small muted" style="margin:0 0 10px">${state.lastPulled ? `Last pulled from Skyward: ${esc(fmtTime(state.lastPulled))}.` : 'Not pulled from Skyward yet.'}${state.userId ? ' Class GPA levels are saved to your account, so they follow you to other devices.' : ''}</p>`);
+  lines.push(`<div class="syncbox">
+    <label class="check setcheck"><input type="checkbox" id="setSync" ${syncOff() ? '' : 'checked'}> <span><b>Save my class levels and grade level to my account</b><br>
+    <span class="small muted">Saved on the server under a scrambled code made from your username (never the username itself), so they follow you to other devices. <a href="/privacy#database">What's saved</a></span></span></label>
+    <div class="row" style="margin-top:8px"><button class="ghost danger" id="setDelData" ${state.userId ? '' : 'disabled'}>Delete my saved data from the server</button>
+    <span class="small muted" id="delDataMsg">${state.userId ? '' : 'Pull from Skyward once first so this device knows which account to delete.'}</span></div>
+  </div>`);
   lines.push(`<div class="row"><button class="primary" id="setPull">Pull from Skyward</button><button class="ghost danger" id="setSignOut" title="Forget your login and erase your grades from this browser">Sign out</button></div>`);
   box.innerHTML = lines.join('');
   const fl = $('#forgetLogin');
   if (fl) fl.onclick = () => { const s = loadLogin(); delete s.password; delete s.username; saveLogin(s); setAuto(false); showServerStatus(); };
   $('#setPull').disabled = pulling;
+  $('#setSync').onchange = async e => {
+    if (e.target.checked) {
+      try { localStorage.removeItem(NOSYNC_KEY); } catch (_) {}
+      levelsUploaded = false;
+      $('#delDataMsg').textContent = 'Turned on. Your choices are saved to your account on the next pull.';
+      return;
+    }
+    if (!confirm('Stop saving to your account and delete what\'s already saved on the server? Your grades and the levels on this device stay.')) { e.target.checked = true; return; }
+    try { localStorage.setItem(NOSYNC_KEY, '1'); } catch (_) {}
+    const n = await deleteServerData();
+    $('#delDataMsg').textContent = n == null ? 'Turned off. Nothing more will be saved.' : `Turned off, and deleted ${n} saved item${n === 1 ? '' : 's'} from the server.`;
+  };
+  $('#setDelData').onclick = async () => {
+    if (!confirm('Delete your saved class levels and grade level from the server? They stay on this device.')) return;
+    const n = await deleteServerData();
+    $('#delDataMsg').textContent = n == null ? "Couldn't reach the server. Try again." : `Deleted ${n} saved item${n === 1 ? '' : 's'} from the server.`;
+  };
   $('#setPull').onclick = () => pullNow();
   let armed = false;
   $('#setSignOut').onclick = e => {
@@ -1215,6 +1239,17 @@ function renderAccount() {
     if (!armed) { armed = true; b.textContent = 'Click again: erases grades on this device'; setTimeout(() => { armed = false; if (b.isConnected) b.textContent = 'Sign out'; }, 4000); return; }
     signOut();
   };
+}
+// Deletes everything saved under this account's user code. Returns how many rows went, or null.
+async function deleteServerData() {
+  if (!state.userId) return null;
+  try {
+    const r = await fetch('/api/levels', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: state.userId, deleteAll: true }) });
+    const j = await r.json();
+    if (!j.ok) return null;
+    state.savedLevels = {}; save();
+    return j.deleted || 0;
+  } catch (e) { return null; }
 }
 function renderSettings() {
   // Grade level
@@ -1229,7 +1264,7 @@ function renderSettings() {
 }
 $('#settingsView').addEventListener('change', e => {
   const t = e.target;
-  if (t.id === 'setGradeSel') { if (t.value) state.studentOv = { gradeLevel: +t.value }; else delete state.studentOv; save(); renderSidebar(); renderSettings(); }
+  if (t.id === 'setGradeSel') { if (t.value) state.studentOv = { gradeLevel: +t.value }; else delete state.studentOv; save(); saveGradeLevel(); renderSidebar(); renderSettings(); }
   else if (t.id === 'setIncog') setIncog(t.checked);
 });
 $('#settingsBtn').addEventListener('click', openSettingsPage);
@@ -1413,7 +1448,7 @@ main.addEventListener('change', e => {
     const t = e.target, tr = t.closest('tr[data-gcid]');
     if (t.id === 'gradeSel') {
       if (t.value) state.studentOv = { gradeLevel: +t.value }; else delete state.studentOv;
-      save(); refreshGPA(); return;
+      save(); saveGradeLevel(); refreshGPA(); return;
     }
     if (tr && t.hasAttribute('data-gcore')) {
       const c = state.classes.find(x => x.id === tr.dataset.gcid); if (!c) return;
@@ -1537,13 +1572,16 @@ const fmtTime = iso => { try { return new Date(iso).toLocaleString([], { dateSty
 // Each user's GPA level (5.0 / 4.5 / 4.0) and Core choice per class are saved in the Worker's D1
 // database under a one-way hash of their ClassLink username, so they follow them to other devices.
 let levelsUploaded = false;
+// Opted out of saving to the account: nothing is sent to or read from the database.
+const NOSYNC_KEY = 'mygrades.nosync';
+const syncOff = () => { try { return localStorage.getItem(NOSYNC_KEY) === '1'; } catch (e) { return false; } };
 function levelEntry(c) {
   const g = c.gpa || {};
   return { level: g.level != null ? g.level : null, core: typeof g.core === 'boolean' ? g.core : null };
 }
 // Server copy wins for classes it has; classes it doesn't have yet are uploaded once.
 function applySavedLevels() {
-  if (!state.userId || demo) return;
+  if (!state.userId || demo || syncOff()) return;
   const saved = state.savedLevels || {}, upload = [];
   state.classes.forEach(c => {
     const v = saved[classKey(c)];
@@ -1559,8 +1597,13 @@ function applySavedLevels() {
   levelsUploaded = true;
   if (upload.length) saveLevels(upload);
 }
+function saveGradeLevel() {
+  if (!state.userId || demo || syncOff()) return;
+  fetch('/api/levels', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: state.userId, gradeLevel: state.studentOv?.gradeLevel ?? null }) }).catch(() => {});
+}
 function saveLevels(classes) {
-  if (!state.userId || demo || !classes.length) return;
+  if (!state.userId || demo || syncOff() || !classes.length) return;
   const levels = {};
   classes.forEach(c => { const e = levelEntry(c); levels[classKey(c)] = e; (state.savedLevels = state.savedLevels || {})[classKey(c)] = e; });
   save();
@@ -1730,7 +1773,7 @@ async function callPull(login, quick, capture) {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ classlinkUrl: login.classlinkUrl, gradesUrl: login.gradesUrl || '', term: login.term || '',
                              launchUrl: login.launchUrl || '', tenantCode: login.tenantCode || '', userDomain: login.userDomain || '',
-                             username: login.username, password: login.password, quick: !!quick, capture: !!capture }),
+                             username: login.username, password: login.password, quick: !!quick, capture: !!capture, noSync: syncOff() }),
     });
     j = await r.json().catch(() => ({ ok: false, error: `Server error (${r.status}).` }));
   } catch (e) {
@@ -1742,10 +1785,13 @@ async function callPull(login, quick, capture) {
   const user = j.ok ? j.user : null;
   if (j.ok && j.mode === 'direct') j = await finishDirect(j, login, quick);
   // Your saved class levels (from the database), applied when the pulled classes are.
-  if (j.ok && user && /^[0-9a-f]{64}$/.test(user.id || '') && !demo) {
+  if (j.ok && user && /^[0-9a-f]{64}$/.test(user.id || '') && !demo && !syncOff()) {
     if (state.userId !== user.id) levelsUploaded = false;
     state.userId = user.id;
     state.savedLevels = user.levels && typeof user.levels === 'object' ? user.levels : {};
+    // Grade level saved to the account wins; one picked here before signing in is uploaded.
+    if ([9, 10, 11, 12].includes(user.gradeLevel)) state.studentOv = { gradeLevel: user.gradeLevel };
+    else if (state.studentOv?.gradeLevel) saveGradeLevel();
   }
   if (j.fastNote) j.notes = [j.fastNote, ...(j.notes || [])];
   return j;

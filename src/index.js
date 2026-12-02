@@ -23,7 +23,7 @@ export default {
         return json({ ok: false, error: "Capture sign-in isn't available for this account." }, 403);
       }
       const result = await doPull(env, input);
-      if (result.ok && input?.capture !== true) {
+      if (result.ok && input?.capture !== true && input?.noSync !== true) {
         try { result.user = await loadUser(env, input.username); } catch (_) { /* levels are optional */ }
       }
       return json(result);
@@ -95,9 +95,10 @@ async function canCapture(env, username) {
 const LEVELS_SQL = `CREATE TABLE IF NOT EXISTS class_levels (user_hash TEXT NOT NULL, class_key TEXT NOT NULL,
   level INTEGER, core INTEGER, updated_at INTEGER NOT NULL, PRIMARY KEY (user_hash, class_key))`;
 let tableReady = false;
+const SETTINGS_SQL = `CREATE TABLE IF NOT EXISTS user_settings (user_hash TEXT PRIMARY KEY, grade_level INTEGER, updated_at INTEGER NOT NULL)`;
 async function ensureTable(env) {
   if (tableReady) return;
-  await env.DB.prepare(LEVELS_SQL).run();
+  await env.DB.batch([env.DB.prepare(LEVELS_SQL), env.DB.prepare(SETTINGS_SQL)]);
   tableReady = true;
 }
 async function userHash(env, username) {
@@ -117,15 +118,33 @@ async function loadUser(env, username) {
   const { results } = await env.DB.prepare('SELECT class_key, level, core FROM class_levels WHERE user_hash = ?').bind(id).all();
   const levels = {};
   for (const r of results || []) levels[r.class_key] = { level: r.level, core: r.core == null ? null : !!r.core };
-  return { id, levels };
+  const st = await env.DB.prepare('SELECT grade_level FROM user_settings WHERE user_hash = ?').bind(id).first();
+  return { id, levels, gradeLevel: st && st.grade_level != null ? st.grade_level : null };
 }
 async function saveLevels(env, body) {
   if (!env.DB) return { ok: false, error: 'No database is connected.' };
   const id = typeof body?.id === 'string' ? body.id : '';
   if (!/^[0-9a-f]{64}$/.test(id)) return { ok: false, error: 'Bad request.' };
+  // Opt out: delete everything saved under this user code.
+  if (body?.deleteAll === true) {
+    await ensureTable(env);
+    const res = await env.DB.batch([
+      env.DB.prepare('DELETE FROM class_levels WHERE user_hash = ?').bind(id),
+      env.DB.prepare('DELETE FROM user_settings WHERE user_hash = ?').bind(id),
+    ]);
+    return { ok: true, deleted: res.reduce((n, r) => n + (r.meta?.changes || 0), 0) };
+  }
   const entries = body?.levels && typeof body.levels === 'object' ? Object.entries(body.levels).slice(0, 40) : [];
   const stmts = [];
   const now = Date.now();
+  // The grade level you picked (9-12), or null to go back to Skyward's.
+  if (body && 'gradeLevel' in body) {
+    const g = [9, 10, 11, 12].includes(body.gradeLevel) ? body.gradeLevel : null;
+    stmts.push(g == null
+      ? env.DB.prepare('DELETE FROM user_settings WHERE user_hash = ?').bind(id)
+      : env.DB.prepare(`INSERT INTO user_settings (user_hash, grade_level, updated_at) VALUES (?, ?, ?)
+          ON CONFLICT (user_hash) DO UPDATE SET grade_level = excluded.grade_level, updated_at = excluded.updated_at`).bind(id, g, now));
+  }
   for (const [k, v] of entries) {
     const key = String(k).trim().toLowerCase().slice(0, 150);
     if (!key || !v || typeof v !== 'object') continue;

@@ -6,8 +6,8 @@ with what-if scores and a **what do I need?** calculator.
 
 **No logins or grades are stored on Cloudflare.** Your ClassLink login is sent to your Worker only
 for the pull you start, and your grades are saved in your own browser. The only thing stored
-is each user's GPA level and Core choice per class, in a D1 database, under an HMAC of their
-username. You can tick
+is each user's GPA level and Core choice per class and their chosen grade level, in a D1
+database, under an HMAC of their username. Users can opt out or delete it on the Settings page. You can tick
 **Remember my login on this device** to skip typing it next time. That saves it
 unencrypted in that browser, so only use it on a device that's yours.
 
