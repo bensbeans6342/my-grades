@@ -4,6 +4,7 @@
 
 const SECRET_KEY = /pass|pwd|token|code|session|saml|ticket|auth|csrf|xsrf|secret|sig|nonce|state|key|cookie|jwt|bearer|otp|relay/i;
 const SECRET_HEADER = /^(cookie|set-cookie|authorization|proxy-authorization|x-csrf|csrf|x-xsrf|xsrf|x-auth|x-api-key|x-session)/i;
+const SAVE_SCRIPT = /skyward[^?]*\/(familyAccessAttendance|linkPanelButton)\.js/i;
 const STATIC = /\.(png|jpe?g|gif|svg|ico|webp|woff2?|ttf|otf|eot|css|map|mp4|mp3)(\?|$)/i;
 const MAX_BODY = 20000, MAX_TOTAL = 6_000_000, MAX_PAGE = 900_000;
 // Pages/data saved in full (secrets removed): the district sign-in, ClassLink's hand-off, and Skyward.
@@ -140,6 +141,11 @@ export function startCapture(context, secrets) {
       const ct = (entry.responseHeaders['content-type'] || '').toLowerCase();
       const isStatic = STATIC.test(u) || /^(image|font|stylesheet|media)$/.test(entry.type);
       const isScript = entry.type === 'script' || ct.includes('javascript');
+      // Skyward's own scripts for the class popup: public code, saved so its request can be rebuilt.
+      if (isScript && SAVE_SCRIPT.test(u) && resp.status() < 300) {
+        const body = await resp.text().catch(() => null);
+        if (body) { entry.scriptText = body.slice(0, 400000); total += Math.min(body.length, 400000); }
+      }
       if (!isStatic && !isScript && resp.status() < 300 && total < MAX_TOTAL) {
         const body = await resp.text().catch(() => null);
         const full = FULL_HOST.test(u);

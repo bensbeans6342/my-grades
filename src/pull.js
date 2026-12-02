@@ -312,8 +312,19 @@ export async function pullGrades(browser, cfg) {
 // for the class popup (teacher, email, room, ...) and what comes back. Never breaks the pull.
 async function captureClassPopups(page, frame, capture, log) {
   try {
+    // Skyward's class-name links: wait for the grades table to load them.
+    for (let k = 0; k < 30; k++) {
+      if (await frame.locator('a[data-click-action*="ClassSummary"]').count().catch(() => 0)) break;
+      await new Promise(r => setTimeout(r, 500));
+    }
     const names = await frame.evaluate(() => {
       const T = e => e.textContent.replace(/\s+/g, ' ').trim();
+      const sky = [...document.querySelectorAll('a[data-click-action*="ClassSummary"]')]
+        .filter(a => !/advisory/i.test(a.getAttribute('data-coursedescription') || T(a))).slice(0, 2);
+      if (sky.length) {
+        sky.forEach((a, i) => a.setAttribute('data-mgcls', String(i)));
+        return sky.map(a => a.getAttribute('data-coursedescription') || T(a));
+      }
       const leaves = [...document.querySelectorAll('a, [role="link"], span, div')].filter(e => !e.children.length && e.offsetParent);
       const found = leaves.filter(e => {
         const t = T(e);
@@ -330,7 +341,9 @@ async function captureClassPopups(page, frame, capture, log) {
     log(`Capture: opening ${names.length} class popup${names.length === 1 ? '' : 's'}`);
     for (let i = 0; i < names.length; i++) {
       try {
-        await frame.locator(`[data-mgcls="${i}"]`).first().click({ timeout: 8000 });
+        // A script click: the link is a role="button" with tabindex -1 that a normal click can miss.
+        const ok = await frame.evaluate(i => { const e = document.querySelector(`[data-mgcls="${i}"]`); if (!e) return false; (e.closest('a') || e).click(); return true; }, i);
+        if (!ok) await frame.locator(`[data-mgcls="${i}"]`).first().click({ timeout: 8000 });
         let html = null;
         for (let k = 0; k < 20 && !html; k++) {
           await new Promise(r => setTimeout(r, 500));

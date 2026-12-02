@@ -152,6 +152,19 @@ function objectAfter(s, key, from = 0) {
 const scalarAfter = (s, key) => { const m = s.match(new RegExp(`[{,\\s]${key}:\\s*(?:"([^"]*)"|'([^']*)'|(true|false|null|undefined|-?\\d+))`)); return m ? (m[1] ?? m[2] ?? m[3]) : undefined; };
 
 // Read a `skyward.browse.browseList['<id>'] = { ... }` setup block.
+// The school a grades table belongs to: the school name shown in that section's header, the last
+// line of text between the previous table and this one (e.g. "... | E-School | 2026-2027 | Grades").
+export function schoolOfSection(html, id) {
+  const at = html.indexOf(`id="${id}-viewMoreWrapper"`);
+  if (at < 0) return '';
+  const prev = html.lastIndexOf('-viewMoreWrapper"', at - 1);
+  const seg = html.slice(prev > 0 ? prev : Math.max(0, at - 20000), at).replace(/<script[\s\S]*?<\/script>/gi, ' ');
+  const parts = seg.replace(/<[^>]+>/g, '\n').split('\n').map(x => x.replace(/&amp;/g, '&').trim()).filter(Boolean);
+  const k = parts.lastIndexOf('School Year Filter (Other Tabs)');
+  const after = k >= 0 ? parts.slice(k + 1) : parts;
+  return after.find(x => !/^\d{4}\s*-\s*\d{4}$/.test(x) && !/^(grades|earned credits|current year|all years)$/i.test(x)) || '';
+}
+
 export function browseConfigs(html, idPrefix) {
   const out = [];
   const re = new RegExp(`skyward\\.browse\\.browseList\\[['"](${idPrefix}[^'"]*)['"]\\]\\s*=\\s*\\{`, 'g');
@@ -315,8 +328,13 @@ export async function signInAndOpenGrades({ url, username, password, tenantCode 
   const grades = await s.go('POST', `${base}/Grading/StudentSection/StudentAccess?w=${sky.w}&p=${sky.p}`, { form: { sgh: sky.sessionGuidHash }, referer: page.url });
   const gu = new URL(grades.url);
   sky.p = gu.searchParams.get('p') || sky.p; sky.w = gu.searchParams.get('w') || sky.w; sky.gradesUrl = grades.url;
-  const configs = browseConfigs(grades.text, 'StudentGrades-');
-  if (!configs.length) throw new DirectError("Opened Student Grades, but couldn't find its grades table.", { step: 'grades-page' });
+  const allConfigs = browseConfigs(grades.text, 'StudentGrades-');
+  if (!allConfigs.length) throw new DirectError("Opened Student Grades, but couldn't find its grades table.", { step: 'grades-page' });
+  // The page has one section per school (e.g. "Jasper High", "E-School"), each with its own table.
+  // E-School classes are left out entirely.
+  const configs = allConfigs.filter(c => !/^e[\s-]?school\b/i.test(schoolOfSection(grades.text, c.id)));
+  if (configs.length < allConfigs.length) log(`Skipped ${allConfigs.length - configs.length} E-School section${allConfigs.length - configs.length === 1 ? '' : 's'}`);
+  if (!configs.length) throw new DirectError('Only E-School classes were found on the grades page.', { step: 'grades-page' });
   log('Opened the grades page');
 
   // The grades table(s)
