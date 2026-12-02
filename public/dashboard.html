@@ -1600,6 +1600,7 @@ async function callPull(login, quick, capture) {
   }
   // Only the browser fallback uses Cloudflare's daily browser time; the fast path doesn't.
   if (!j.offline) addUsage(j.browserMs != null ? j.browserMs : (j.elapsedMs || Date.now() - t0));
+  if (j.ok && !demo) checkCapture(login.username);
   const user = j.ok ? j.user : null;
   if (j.ok && j.mode === 'direct') j = await finishDirect(j, login, quick);
   // Your saved class levels (from the database), applied when the pulled classes are.
@@ -1842,17 +1843,21 @@ async function doPull(login) {
 // ---------- one-time capture of the sign-in requests (to build the no-browser version) ----------
 // Only shown for the site owner's account (the Worker checks this too), since it uses browser time.
 const CAPTURE_HASHES = ['fa60456e87c0f080079fefbe92dc8d7419439791244b77eff7e922543996e3db'];
-let captureOk = false, captureFor = null;
+// After a pull, remember only whether it was the owner's account (not the username), so the
+// button shows even when the login isn't saved on this device.
+const CAPOK_KEY = 'mygrades.capok';
+let captureOk = (() => { try { return localStorage.getItem(CAPOK_KEY) === '1'; } catch (e) { return false; } })();
+let captureFor = null;
 function checkCapture(username) {
   const name = String(username || '').trim().toLowerCase().replace(/@.*$/, '');
-  if (name === captureFor) return;
-  captureFor = name; captureOk = false;
-  if (!name || !crypto.subtle) return;
+  if (!name || name === captureFor || !crypto.subtle) return;
+  captureFor = name;
   crypto.subtle.digest('SHA-256', new TextEncoder().encode(name)).then(d => {
     const hex = [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
     if (captureFor !== name) return;
-    captureOk = CAPTURE_HASHES.includes(hex);
-    if (captureOk) showServerStatus();
+    const ok = CAPTURE_HASHES.includes(hex);
+    try { if (ok) localStorage.setItem(CAPOK_KEY, '1'); else localStorage.removeItem(CAPOK_KEY); } catch (e) {}
+    if (ok !== captureOk) { captureOk = ok; showServerStatus(); }
   }).catch(() => {});
 }
 function captureNow() {
@@ -2054,7 +2059,7 @@ $('#signOutBtn').addEventListener('click', () => {
   signOutArmed = false; b.textContent = 'Sign out';
   setAuto(false);
   // Forget the login and the grades. Display preferences (tutorial seen, incognito) stay.
-  [KEY, LOGIN_KEY, AUTO_KEY, USE_KEY].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  [KEY, LOGIN_KEY, AUTO_KEY, USE_KEY, CAPOK_KEY].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
   state = load(); currentId = null; pending = null; whatIf = false; manual = false; lastFailure = null; lastNotes = null;
   $('#pullMsg').textContent = ''; homeNote('');
   location.href = '/';
