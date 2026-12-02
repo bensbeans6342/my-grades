@@ -1102,8 +1102,7 @@ function renderMain() {
     <div class="big"><div class="lbl">Current grade</div><div class="num" id="sumActual"></div>${skywardLine(c)}</div>
     <div class="big wi" id="wiBox"><div class="lbl">What-if grade</div><div class="num" id="sumWi"></div></div>
     <div class="controls">
-      <button id="wiToggle" data-act="wiToggle" class="wibtn ${whatIf ? 'on' : 'off'}" aria-pressed="${whatIf}">${whatIf ? 'Turn off what-if' : 'Turn on what-if'}</button>
-      <button data-act="resetWi" id="resetWi">Reset what-if</button>
+      <button id="wiToggle" data-act="wiToggle" class="wibtn ${whatIf ? 'on' : 'off'}" aria-pressed="${whatIf}" title="${whatIf ? 'Turning what-if off clears your what-if scores and pretend assignments' : 'Try different scores without changing your real grade'}">${whatIf ? 'Turn off what-if' : 'Turn on what-if'}</button>
     </div>
   </section>
 
@@ -1136,7 +1135,7 @@ function renderMain() {
   <div class="cpane" data-pane="assignments" ${tab === 'assignments' ? '' : 'hidden'}>
   <section class="card assign-card">
     <h3>Assignments</h3>
-    <div class="banner">What-if mode: score changes and new assignments here are only hypothetical and won't change your real grade. Use "Reset what-if" to clear them.</div>
+    <div class="banner">What-if mode: score changes and new assignments here are only hypothetical and won't change your real grade. Turning what-if off clears them.</div>
     ${assignBody}
   </section>
 
@@ -1270,6 +1269,13 @@ $('#settingsView').addEventListener('change', e => {
 $('#settingsBtn').addEventListener('click', openSettingsPage);
 $('#openSettings').addEventListener('click', openSettingsPage);
 
+function clearWhatIf() {
+  state.classes.forEach(k => {
+    k.assignments = (k.assignments || []).filter(x => !x.hypo);
+    k.assignments.forEach(x => delete x.wi);
+  });
+}
+
 function renderPreview() {
   const box = $('#previewOut');
   if (!box) return;
@@ -1305,7 +1311,6 @@ function refreshNumbers() {
     diff = `<span class="diff ${d > 0 ? 'good' : 'bad'}">${d > 0 ? '+' : ''}${d.toFixed(2)}</span>`;
   }
   $('#sumWi').innerHTML = gradeHTML(P.pct) + diff;
-  $('#resetWi').disabled = !hasWi;
   c.assignments.forEach(a => {
     const el = document.querySelector(`[data-pct="${a.id}"]`);
     if (!el) return;
@@ -1490,7 +1495,12 @@ main.addEventListener('click', e => {
   const act = b.dataset.act, c = cur();
   if (act === 'sample') return enterDemo();
   if (act === 'copyEmail') { const T = cur() && teacherOf(cur()); if (T && T.email) { navigator.clipboard?.writeText(T.email).then(() => { b.textContent = 'Copied'; setTimeout(() => { if (b.isConnected) b.textContent = 'Copy email'; }, 1500); }).catch(() => {}); } return; }
-  if (act === 'wiToggle') { whatIf = !whatIf; renderMain(); $('#wiToggle')?.focus({ preventScroll: true }); return; }
+  if (act === 'wiToggle') {
+    // One button: turning what-if off also clears every what-if score and pretend assignment.
+    whatIf = !whatIf;
+    if (!whatIf) { clearWhatIf(); save(); renderSidebar(); }
+    renderMain(); $('#wiToggle')?.focus({ preventScroll: true }); return;
+  }
   if (act === 'gpaReset') { state.classes.forEach(x => { if (x.gpa) delete x.gpa.ov; }); save(); renderGPA(); return; }
   if (!c) return;
   const tr = b.closest('tr[data-aid]');
@@ -1501,10 +1511,6 @@ main.addEventListener('click', e => {
       state.classes = state.classes.filter(x => x.id !== c.id);
       currentId = state.classes[0]?.id ?? null; pending = null; save(); renderSidebar(); renderMain(); return;
     }
-    case 'resetWi':
-      c.assignments = c.assignments.filter(x => !x.hypo);
-      c.assignments.forEach(x => delete x.wi);
-      save(); renderMain(); return;
     case 'delA': if (a && a.hypo) { c.assignments = c.assignments.filter(x => x !== a); save(); renderMain(); } return;
     case 'addA': return addAssignment(b.closest('tr.addrow'));
     case 'need': return calcNeed();
@@ -2412,7 +2418,7 @@ const TOUR = [
   { title: 'Welcome to My Grades', text: 'This page shows your Skyward grades, lets you try "what-if" scores, and works out your GPA. Here\'s a quick tour. You can skip it any time.' },
   { sel: '#pullBtn', title: 'Pull from Skyward', text: 'Click here and sign in with your ClassLink username and password. The district settings are already filled in. Your password only goes to this site\'s own Worker for the pull and isn\'t stored there.' },
   { sel: '#classlist', title: 'Your classes', text: 'After a pull, every class shows up here with its grade. Click a class to see its assignments. You can also add a class by hand below.' },
-  { sel: '#wiToggle', parent: '.controls', title: 'What-if mode', text: 'Click "Turn on what-if" (red means it\'s off, green means it\'s on) to change scores or add pretend assignments and see how your grade would move. Your real grade doesn\'t change. "Reset what-if" clears them.' },
+  { sel: '#wiToggle', parent: '.controls', title: 'What-if mode', text: 'Click "Turn on what-if" (red means it\'s off, green means it\'s on) to change scores or add pretend assignments and see how your grade would move. Your real grade doesn\'t change. Turning it off clears them.' },
   { sel: '#needTarget', parent: '.card', title: 'What do I need?', text: 'Enter the grade you want, and this tells you what you need on the next assignment to get there.' },
   { sel: '#classlist li[data-id="__gpa"]', alt: '#classlist', title: 'GPA calculator', text: 'Shows your ranking GPA (weighted, core classes only) and cumulative GPA (unweighted, all classes) from your period and exam grades. Change any grade to see how it would affect them.' },
   { sel: '#incogBtn', title: 'Incognito', text: 'Click this to hide every grade behind a blurred fake number, handy when someone\'s looking over your shoulder. Click any grade to see the real one.' },
