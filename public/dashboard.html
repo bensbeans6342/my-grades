@@ -83,6 +83,16 @@ table.atable{table-layout:fixed}
 col.c-pct{width:80px}col.c-acts{width:44px}
 .tag{white-space:nowrap}
 .catgroup+.catgroup{margin-top:18px}
+#settingsView[hidden],#main[hidden]{display:none!important}
+#settingsBtn{padding:4px 8px;color:var(--muted);display:inline-flex;align-items:center}
+.setlink{display:flex;align-items:center;gap:8px;width:100%;margin-top:14px;padding:8px 10px;border:1px solid transparent;background:none;color:var(--muted);font-weight:600;border-radius:10px;text-align:left}
+.setlink:hover{color:var(--ink);background:var(--bg)}
+.setlink.active{color:var(--accent);background:var(--chip)}
+.setcheck{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.setcheck input{margin-top:3px}
+#settingsView .autobox{margin-top:12px}
+#settingsView #scale{max-width:380px}
+#settingsView a{color:var(--accent)}
 .ctabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 14px;overflow-x:auto}
 .ctabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:8px 12px;color:var(--muted);font-weight:600;white-space:nowrap;margin-bottom:-1px}
 .ctabs button:hover{color:var(--ink)}
@@ -275,6 +285,7 @@ body.demo #dataBox{display:none}
   <a class="srclink" href="https://github.com/bensbeans6342/my-grades/" target="_blank" rel="noopener" title="See exactly what this page does with your login"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>Source code</span></a>
   <span class="small muted" id="pullMsg"></span>
   <button id="helpBtn" title="Show the tutorial" aria-label="Show the tutorial">?</button>
+  <button id="settingsBtn" title="Settings" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   <button id="incogBtn" aria-pressed="false" aria-label="Incognito mode" title="Incognito: hide all grades (click a grade to show it)"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.2 4.6c.3-.9 1.3-1.4 2.2-1.1l1.5.5c.7.2 1.5.2 2.2 0l1.5-.5c.9-.3 1.9.2 2.2 1.1L18.7 10H5.3z"/><rect x="2" y="10.6" width="20" height="2" rx="1"/><path d="M6.5 14.2a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm0 1.6a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM17.5 14.2a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm0 1.6a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z" fill-rule="evenodd"/><path d="M9.6 16.6c1.5-.8 3.3-.8 4.8 0l-.4 1.1a4 4 0 0 0-4 0z"/></svg></button>
   <button class="primary" id="pullBtn" hidden>Pull<span class="wide"> from Skyward</span></button>
   <button class="ghost" id="signOutBtn" title="Forget your login and erase your grades from this browser">Sign out</button>
@@ -306,17 +317,43 @@ body.demo #dataBox{display:none}
       <p class="small muted" id="localNote">Needs Python 3 on your computer. See README.txt.</p>
     </details>
 
-    <details>
-      <summary>Grading scale</summary>
+    <button class="setlink" id="openSettings" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</button>
+    <p class="legal small"><a href="/privacy">Privacy</a><span class="muted">·</span><a href="/terms">Terms</a></p>
+  </aside>
+  <main id="main"></main>
+  <main id="settingsView" hidden>
+    <div class="titlerow"><input class="title" value="Settings" readonly tabindex="-1" aria-label="Settings"></div>
+
+    <section class="card" id="setAccountCard">
+      <h3>Skyward account</h3>
+      <div id="acctSettings"></div>
+      <div id="syncSettings"></div>
+    </section>
+
+    <section class="card">
+      <h3>Student</h3>
+      <label class="small muted row" style="gap:8px">Grade level <select id="setGradeSel" aria-label="Grade level"></select></label>
+      <p class="small muted" id="setGradeNote" style="margin:8px 0 0">Picks which year's GPA rules are used. Skyward usually fills this in.</p>
+    </section>
+
+    <section class="card">
+      <h3>Grading scale</h3>
+      <p class="small muted" style="margin:-4px 0 10px">The lowest percent for each letter grade, used for the letters next to every grade.</p>
       <div id="scale"></div>
       <div class="row" style="margin-top:8px">
         <button id="addGrade">+ Add letter</button>
         <button class="ghost" id="resetScale">Reset to A/B/C/D/F</button>
       </div>
-    </details>
+    </section>
 
-    <details id="dataBox">
-      <summary>Backup &amp; data</summary>
+    <section class="card">
+      <h3>Display</h3>
+      <label class="check setcheck"><input type="checkbox" id="setIncog"> <span><b>Incognito mode</b><br><span class="small muted">Hide every grade behind a blurred fake number. Click a grade to see it. Same as the button at the top.</span></span></label>
+      <div class="row" style="margin-top:12px"><button id="setTour">Show the tutorial again</button></div>
+    </section>
+
+    <section class="card" id="dataBox">
+      <h3>Backup &amp; data</h3>
       <p class="small muted">Grades are saved only in this browser's local storage. Class GPA levels are also saved on the server after you pull, so they follow you. Export a backup file to move grades to another device.</p>
       <div class="row">
         <button id="exportBtn">Export backup</button>
@@ -326,10 +363,18 @@ body.demo #dataBox{display:none}
       <div class="row" style="margin-top:8px">
         <button class="danger" id="eraseBtn">Erase everything</button>
       </div>
-    </details>
-    <p class="legal small"><a href="/privacy">Privacy</a><span class="muted">·</span><a href="/terms">Terms</a></p>
-  </aside>
-  <main id="main"></main>
+    </section>
+
+    <section class="card" id="troubleCard" hidden>
+      <h3>Troubleshooting</h3>
+      <div id="troubleSettings"></div>
+    </section>
+
+    <section class="card">
+      <h3>About</h3>
+      <p class="small" style="margin:0"><a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of service</a> · <a href="https://github.com/bensbeans6342/my-grades/" target="_blank" rel="noopener">Source code</a> · <a href="/">Home page</a></p>
+    </section>
+  </main>
 </div>
 
 <script src="/grades-data.js"></script>
@@ -497,7 +542,7 @@ function parsePaste(text, c) {
 function titleCase(s) { return s === s.toUpperCase() ? s.toLowerCase().replace(/\b\w/g, ch => ch.toUpperCase()) : s; }
 
 // ---------- GPA ----------
-const GPA_ID = '__gpa';
+const GPA_ID = '__gpa', SETTINGS_ID = '__settings';
 // Semester grade = Period 1 x 40% + Period 2 x 40% + Semester exam x 20%
 const SEMS = [
   { name: 'Semester 1', parts: [['NW1', 'Period 1', 0.4], ['NW2', 'Period 2', 0.4], ['SE1', 'Exam', 0.2]], sky: 'S1' },
@@ -894,6 +939,10 @@ function sampleState() {
 
 function renderMain() {
   if (updateChrome()) return;
+  const onSettings = currentId === SETTINGS_ID;
+  $('#main').hidden = onSettings; $('#settingsView').hidden = !onSettings;
+  $('#openSettings')?.classList.toggle('active', onSettings);
+  if (onSettings) { document.body.classList.remove('wimode'); return renderSettings(); }
   document.body.classList.toggle('wimode', whatIf && currentId !== GPA_ID);
   if (currentId === GPA_ID) return renderGPA();
   const m = $('#main'), c = cur();
@@ -1111,6 +1160,49 @@ function switchClassTab(k) {
   document.querySelectorAll('.cpane').forEach(p => { p.hidden = p.dataset.pane !== k; });
   const sum = $('#classSummary'); if (sum) sum.hidden = k === 'teacher';
 }
+
+// ---------- settings page ----------
+function openSettingsPage() { currentId = SETTINGS_ID; pending = null; renderSidebar(); renderMain(); window.scrollTo(0, 0); }
+function renderAccount() {
+  const box = $('#acctSettings'); if (!box) return;
+  if (!serverMode) { box.innerHTML = '<p class="small muted">Grades on this page come from the local update script, not a sign-in.</p>'; return; }
+  const saved = loadLogin();
+  const lines = [];
+  lines.push(saved.password
+    ? `<p style="margin:0 0 6px">Login saved on this device${saved.username ? ` for <b>${esc(saved.username)}</b>` : ''}. <button class="ghost" id="forgetLogin">Forget it</button></p>`
+    : `<p style="margin:0 0 6px">Your login isn't saved on this device, so you sign in each time you pull. Tick <b>Remember my login</b> when signing in to save it.</p>`);
+  lines.push(`<p class="small muted" style="margin:0 0 10px">${state.lastPulled ? `Last pulled from Skyward: ${esc(fmtTime(state.lastPulled))}.` : 'Not pulled from Skyward yet.'}${state.userId ? ' Class GPA levels are saved to your account, so they follow you to other devices.' : ''}</p>`);
+  lines.push(`<div class="row"><button class="primary" id="setPull">Pull from Skyward</button><button class="ghost danger" id="setSignOut" title="Forget your login and erase your grades from this browser">Sign out</button></div>`);
+  box.innerHTML = lines.join('');
+  const fl = $('#forgetLogin');
+  if (fl) fl.onclick = () => { const s = loadLogin(); delete s.password; delete s.username; saveLogin(s); setAuto(false); showServerStatus(); };
+  $('#setPull').disabled = pulling;
+  $('#setPull').onclick = () => pullNow();
+  let armed = false;
+  $('#setSignOut').onclick = e => {
+    const b = e.currentTarget;
+    if (!armed) { armed = true; b.textContent = 'Click again: erases grades on this device'; setTimeout(() => { armed = false; if (b.isConnected) b.textContent = 'Sign out'; }, 4000); return; }
+    signOut();
+  };
+}
+function renderSettings() {
+  // Grade level
+  const st = studentInfo(), sk = state.student || {};
+  const auto = sk.gradeLevel ? `From Skyward (grade ${sk.gradeLevel})` : sk.gradYear ? `From Skyward (class of ${sk.gradYear})` : 'Not set';
+  $('#setGradeSel').innerHTML = [`<option value="">${esc(auto)}</option>`, ...[9, 10, 11, 12].map(g => `<option value="${g}" ${state.studentOv?.gradeLevel === g ? 'selected' : ''}>Grade ${g}</option>`)].join('');
+  $('#setGradeNote').textContent = st.rules ? `Using the GPA rules for the ${RULES[st.rules].name}.` : "Picks which year's GPA rules are used. Skyward usually fills this in.";
+  $('#setIncog').checked = incogOn();
+  $('#setAccountCard').hidden = demo;
+  renderScale();
+  if (serverMode) showServerStatus(); else renderAccount();
+}
+$('#settingsView').addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'setGradeSel') { if (t.value) state.studentOv = { gradeLevel: +t.value }; else delete state.studentOv; save(); renderSidebar(); renderSettings(); }
+  else if (t.id === 'setIncog') setIncog(t.checked);
+});
+$('#settingsBtn').addEventListener('click', openSettingsPage);
+$('#openSettings').addEventListener('click', openSettingsPage);
 
 function renderPreview() {
   const box = $('#previewOut');
@@ -1508,13 +1600,18 @@ function showServerStatus() {
     h += lastNotes.notes.map(n => `<p class="warnline">${esc(n)}</p>`).join('');
     if (lastNotes.detailsHtml) h += `<p class="small"><a id="dlDetails" href="#">Download the details page</a> <span class="muted">(remove names before sharing it)</span></p>`;
   }
-  h += autoStatusHTML(saved);
+  // Settings parts go to the Settings page; the status above stays in the sidebar.
+  let hs = autoStatusHTML(saved), ht = '';
   checkCapture(saved.username);
-  if (captureOk) h += `<div class="autobox"><b class="small">Troubleshooting</b>
+  if (captureOk) ht += `<div><b class="small">Capture sign-in</b>
     <p class="small muted">If pulls start failing because ClassLink or Skyward changed something, this records one sign-in (using a browser on Cloudflare, about a minute) so it can be fixed. Your password, login, cookies and sign-in tokens are removed.</p>
     <p><button id="captureBtn">Capture sign-in</button></p>${capNote ? `<p class="small ${/^Saved/.test(capNote) ? 'good' : 'warnline'}">${esc(capNote)}</p>` : ''}</div>`;
-  if (saved.password) h += `<p class="small muted">Login saved on this device${saved.username ? ' for ' + esc(saved.username) : ''}. <button class="ghost" id="forgetLogin">Forget it</button></p>`;
-  box.innerHTML = h;
+  box.innerHTML = h || '<p class="small muted">Settings for pulling, like automatic checks, are on the <a href="#" id="toSettings">Settings</a> page.</p>';
+  const ts = $('#toSettings'); if (ts) ts.onclick = e => { e.preventDefault(); openSettingsPage(); };
+  $('#syncSettings').innerHTML = hs;
+  $('#troubleSettings').innerHTML = ht;
+  $('#troubleCard').hidden = !ht;
+  renderAccount();
   const fl = $('#forgetLogin');
   if (fl) fl.onclick = () => { const s = loadLogin(); delete s.password; delete s.username; saveLogin(s); setAuto(false); };
   const cb = $('#captureBtn');
@@ -2138,13 +2235,16 @@ $('#signOutBtn').addEventListener('click', () => {
     return;
   }
   signOutArmed = false; b.textContent = 'Sign out';
+  signOut();
+});
+function signOut() {
   setAuto(false);
   // Forget the login and the grades. Display preferences (tutorial seen, incognito) stay.
   [KEY, LOGIN_KEY, AUTO_KEY, USE_KEY, CAPOK_KEY].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
   state = load(); currentId = null; pending = null; whatIf = false; manual = false; lastFailure = null; lastNotes = null;
   $('#pullMsg').textContent = ''; homeNote('');
   location.href = '/';
-});
+}
 
 // ---------- incognito mode ----------
 // Each hidden grade is covered by a blurred, made-up number; the real one shows only when you click it.
@@ -2202,6 +2302,7 @@ new MutationObserver(scanMasks).observe(document.body, { childList: true, subtre
 function setIncog(on) {
   document.body.classList.toggle('incog', on);
   $('#incogBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
+  const si = $('#setIncog'); if (si) si.checked = on;
   $('#incogBtn').title = on ? 'Incognito is on: click to show all grades' : 'Incognito: hide all grades (click a grade to show it)';
   document.querySelectorAll('.peek').forEach(el => el.classList.remove('peek'));
   scanMasks();
@@ -2238,7 +2339,7 @@ const TOUR = [
   { sel: '#needTarget', parent: '.card', title: 'What do I need?', text: 'Enter the grade you want, and this tells you what you need on the next assignment to get there.' },
   { sel: '#classlist li[data-id="__gpa"]', alt: '#classlist', title: 'GPA calculator', text: 'Shows your ranking GPA (weighted, core classes only) and cumulative GPA (unweighted, all classes) from your period and exam grades. Change any grade to see how it would affect them.' },
   { sel: '#incogBtn', title: 'Incognito', text: 'Click this to hide every grade behind a blurred fake number, handy when someone\'s looking over your shoulder. Click any grade to see the real one.' },
-  { sel: 'aside details:last-of-type', title: 'Backup & data', text: 'Your grades are saved in this browser only. Export a backup to move them to another device.' },
+  { sel: '#openSettings', title: 'Settings', text: 'Automatic checks, your grade level, the grading scale, backups and more are all on the Settings page. The gear at the top opens it too.' },
   { title: 'You\'re all set', text: 'Click the ? button at the top any time to see this tour again.' },
 ];
 let tourEls = null;
@@ -2320,6 +2421,7 @@ function startTour() {
   showTourStep(0);
 }
 $('#helpBtn').addEventListener('click', startTour);
+$('#setTour').addEventListener('click', () => { currentId = state.classes[0]?.id ?? null; renderSidebar(); renderMain(); startTour(); });
 // The tour starts by itself once, the first time someone gets past the home screen.
 let tourChecked = false;
 function maybeTour() {
