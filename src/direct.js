@@ -352,6 +352,39 @@ export async function signInAndOpenGrades({ url, username, password, tenantCode 
   return { grids, student, session: { jar: s.jar.only('skyward').list, sky }, requests: s.count };
 }
 
+// ---------------------------------------------------------------- 5: class info (teacher, email, room)
+// The popup Skyward shows when a class name is clicked. sections: [{ key, form }], where form holds
+// the IDs from that class's link in the grades table (studentID, studentSectionID and their hashes).
+const SECTION_FIELDS = ['studentID', 'studentID_securityHash', 'studentSectionID', 'studentSectionID_securityHash',
+  'studentSectionTransaction', 'studentSectionTransaction_securityHash', 'courseDescription', 'courseCode',
+  'defaultEntityID', 'defaultEntityID_securityHash', 'parentScreen', 'parentScreen_securityHash', 'viewMode'];
+export async function fetchClassInfo({ session, sections, log = () => {}, fetchImpl }) {
+  const s = new Session({ jar: new Jar(session.jar), log, fetchImpl });
+  const sky = session.sky;
+  const out = [];
+  for (const sec of sections) {
+    if (s.count + 2 > s.limit) break;
+    try {
+      const form = {};
+      for (const k of SECTION_FIELDS) {
+        const v = sec.form?.[k];
+        if (typeof v === 'string' && v.length <= 200) form[k] = v;
+      }
+      if (!form.studentSectionID || !form.studentSectionID_securityHash) { out.push({ key: sec.key, error: 'no class link' }); continue; }
+      const screen = /^[A-Za-z]{1,40}$/.test(sec.screen || '') ? sec.screen : 'ProgressReport';
+      const mode = /^[A-Za-z]{1,40}$/.test(form.viewMode || '') ? form.viewMode : 'StudentAccess';
+      const url = `${sky.base}/Scheduling/StudentSchedule/GetStudentSectionClassSummaryPanel${screen}${mode}?renderType=contentOnly&w=${sky.w}&p=${sky.p}`;
+      const r = await skywardXhr(s, sky, url, form);
+      const j = JSON.parse(r.text);
+      out.push({ key: sec.key, html: typeof j.view === 'string' ? j.view.slice(0, 60000) : '' });
+    } catch (e) {
+      out.push({ key: sec.key, error: String(e.message || e).slice(0, 200) });
+      if (e instanceof DirectError && e.step === 'limit') break;
+    }
+  }
+  return { info: out, session: { jar: s.jar.list, sky } };
+}
+
 // ---------------------------------------------------------------- 4: assignments for some classes
 // cells: [{ key, postdata: {...fields from the grade cell...} }]
 const stringsIn = o => (typeof o === 'string' ? [o] : o && typeof o === 'object' ? Object.values(o).flatMap(stringsIn) : []);

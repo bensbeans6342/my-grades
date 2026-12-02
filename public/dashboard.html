@@ -94,6 +94,9 @@ col.c-pct{width:80px}col.c-acts{width:44px}
 .tfield textarea{font:inherit;resize:vertical}
 .tactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .tactions:empty{display:none}
+.infolist{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;font-size:14px}
+.infolist dt{color:var(--muted);font-weight:600}
+.infolist dd{margin:0}
 a.btn{display:inline-flex;align-items:center;text-decoration:none;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px}
 a.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 .gpamax{font-size:14px;color:var(--ink);margin:2px 0 4px;font-variant-numeric:tabular-nums}
@@ -996,7 +999,13 @@ function renderMain() {
     <label class="tfield" style="margin-top:10px">Notes
       <textarea data-tf="notes" rows="3" placeholder="Office hours, tutoring times, how they like to be contacted…">${esc(T.notes || '')}</textarea></label>
     <div class="tactions" id="teacherActions"></div>
-  </section>`;
+  </section>
+  ${c.skyInfo && Object.values(c.skyInfo).some(Boolean) ? `<section class="card">
+    <h3>Class information</h3>
+    <dl class="infolist">${[['Building', 'building'], ['Period', 'period'], ['Section', 'section'], ['Course days', 'days'], ['Scheduled dates', 'dates'], ['Time', 'time']]
+      .filter(([, k]) => c.skyInfo[k]).map(([l, k]) => `<dt>${l}</dt><dd>${esc(c.skyInfo[k])}</dd>`).join('')}</dl>
+    <p class="small muted" style="margin:8px 0 0">From Skyward.</p>
+  </section>` : ''}`;
   const tab = CLASS_TABS.some(x => x[0] === classTab) ? classTab : 'grades';
 
   m.innerHTML = `
@@ -1448,6 +1457,7 @@ function applySkyward() {
       if (old.gpa) fresh.gpa = old.gpa;
       if (old.teacher) fresh.teacher = old.teacher;
       if (!fresh.skyTeacher && old.skyTeacher) fresh.skyTeacher = old.skyTeacher;
+      if (!fresh.skyInfo && old.skyInfo) fresh.skyInfo = old.skyInfo;
       state.classes[i] = fresh;
     } else state.classes.push(fresh);
   });
@@ -1652,6 +1662,47 @@ function teacherFromCell(cell, name, period) {
   return out.name || out.email || out.room ? out : null;
 }
 
+// The IDs on a class-name link, which Skyward sends to open that class's popup (teacher, room, ...).
+// Same fields as Skyward's own familyAccessAttendance.openStudentSectionClassSummaryPanel.
+function sectionLinkOf(cell) {
+  const a = cell.querySelector('a[data-click-action*="ClassSummary"], [data-studentsectionid]');
+  if (!a) return null;
+  const g = n => a.getAttribute('data-' + n);
+  const map = { studentID: 'studentid', studentID_securityHash: 'studentid_securityhash', studentSectionID: 'studentsectionid',
+    studentSectionID_securityHash: 'studentsectionid_securityhash', studentSectionTransaction: 'studentsectiontransactionid',
+    studentSectionTransaction_securityHash: 'studentsectiontransactionid_securityhash', courseDescription: 'coursedescription',
+    courseCode: 'coursecode', defaultEntityID: 'defaultentityid', defaultEntityID_securityHash: 'defaultentityid_securityhash',
+    parentScreen: 'parentscreen', parentScreen_securityHash: 'parentscreen_securityhash', viewMode: 'viewmode' };
+  const form = {};
+  for (const [k, attr] of Object.entries(map)) { const v = g(attr); if (v != null && v !== '') form[k] = v; }
+  if (!form.studentSectionID) return null;
+  return { form, screen: g('screentype') || 'ProgressReport' };
+}
+// Skyward's class popup: label/value pairs (Building, Room, Primary Teacher, Section, Period,
+// Course Days, Scheduled Dates, ...) and the teacher's email as a mailto: link.
+function parseClassSummary(html) {
+  const doc = parseHTML(html);
+  const out = {};
+  const val = lab => {
+    const id = lab.getAttribute('for');
+    const el = (id && doc.getElementById(id)) || lab.parentElement?.querySelector('input, textarea, .anchorText, span:not(.title)');
+    return el ? String(el.value != null && el.tagName !== 'SPAN' ? el.value : el.textContent).replace(/\s+/g, ' ').trim() : '';
+  };
+  doc.querySelectorAll('label, .title').forEach(lab => {
+    const k = cellText(lab).replace(/:$/, '').toLowerCase();
+    if (!k || out[k] != null) return;
+    const v = val(lab);
+    if (v && v !== '-') out[k] = v;
+  });
+  const mail = doc.querySelector('a[href^="mailto:" i]');
+  const email = mail ? decodeURIComponent(mail.getAttribute('href').slice(7).split('?')[0]).trim() : '';
+  const clean = v => (v && !/^[\s-]*$/.test(v) ? v : '');
+  const teacher = { name: clean(out['primary teacher']), email: EMAIL_RE.test(email) ? email : '', room: clean(out.room) };
+  const info = { building: clean(out.building), period: clean(out.period), section: clean(out.section), days: clean(out['course days']),
+    dates: clean(out['scheduled dates']), time: clean(out.time) };
+  return { teacher, info };
+}
+
 function parseSkywardGrid(html) {
   const doc = parseHTML(html);
   const hdr = doc.querySelector('tr.unlockedHeaderTableRow');
@@ -1679,7 +1730,7 @@ function parseSkywardGrid(html) {
       try { postdata = anchor ? JSON.parse(anchor.getAttribute('data-postdata')) : null; } catch (e) {}
       grades[h.label] = { text, postdata };
     });
-    if (name) rows.push({ name, period, missing, grades, teacher: teacherFromCell(cells[0], name, period) });
+    if (name) rows.push({ name, period, missing, grades, teacher: teacherFromCell(cells[0], name, period), section: sectionLinkOf(cells[0]) });
   }
   return { terms, rows };
 }
@@ -1729,7 +1780,7 @@ function parseSkywardAssignments(html) {
 }
 
 async function finishDirect(j, login, quick) {
-  const classes = [], cells = [];
+  const classes = [], cells = [], sections = [];
   for (const html of j.grids || []) {
     const g = parseSkywardGrid(html);
     if (!g) continue;
@@ -1743,6 +1794,7 @@ async function finishDirect(j, login, quick) {
         termGrades: g.terms.filter(t => r.grades[t.label]).map(t => ({ label: t.label, grade: r.grades[t.label].text, current: t.hl })),
       };
       classes.push(c);
+      if (r.section) sections.push({ key: c.id, ...r.section });
       if (label && r.grades[label].postdata) cells.push({ key: c.id, postdata: r.grades[label].postdata });
     }
   }
@@ -1793,6 +1845,35 @@ async function finishDirect(j, login, quick) {
     if (errs.size) notes.push(`Couldn't find the assignment list in what Skyward sent (${[...errs].slice(0, 3).join(' / ')})`);
     if (unread.length) notes.push(`Skyward sent the assignment list for ${unread.length === 1 ? unread[0] : unread.length + ' classes'}, but this page couldn't read any assignments in it.`);
     if (read < cells.length) notes.push(`Got assignments for ${read} of ${cells.length} classes.`);
+    j.session = session;
+  }
+  // Teacher, email and room for each class (the popup Skyward shows when a class name is clicked).
+  if (!quick && sections.length && j.session) {
+    let session = j.session, todo = sections.slice(), tries = 0, got = 0;
+    while (todo.length && tries < 4) {
+      tries++;
+      let d;
+      try {
+        const r = await fetch('/api/classinfo', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                                 body: JSON.stringify({ session, sections: todo.slice(0, 12) }) });
+        d = await r.json();
+      } catch (e) { d = { ok: false }; }
+      if (!d.ok) break;
+      session = d.session;
+      const done = new Set();
+      for (const x of d.info || []) {
+        done.add(x.key);
+        const c = classes.find(k => k.id === x.key);
+        if (!c || !x.html) continue;
+        const { teacher, info } = parseClassSummary(x.html);
+        if (teacher.name || teacher.email || teacher.room) { c.skyTeacher = teacher; got++; }
+        if (Object.values(info).some(Boolean)) c.skyInfo = info;
+      }
+      const before = todo.length;
+      todo = todo.filter(x => !done.has(x.key));
+      if (todo.length === before) break;
+    }
+    if (got < sections.length) notes.push(`Got teacher contact information for ${got} of ${sections.length} classes.`);
   }
   return {
     ok: true, mode: 'direct', quick: !!quick, notes, detailsHtml, steps: [...(j.steps || []), quick ? 'Quick check: grades table only' : `Read assignments for ${read} of ${cells.length} classes`],

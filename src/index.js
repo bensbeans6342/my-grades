@@ -1,6 +1,6 @@
 import { launch } from '@cloudflare/playwright';
 import { pullGrades } from './pull.js';
-import { signInAndOpenGrades, fetchDetails } from './direct.js';
+import { signInAndOpenGrades, fetchDetails, fetchClassInfo } from './direct.js';
 
 // Serves your grade page (from /public) and does one thing on request:
 // POST /api/pull with your ClassLink login -> signs in, reads Skyward, returns your grades.
@@ -43,6 +43,14 @@ export default {
       let body;
       try { body = await request.json(); } catch { return json({ ok: false, error: 'Bad request.' }, 400); }
       return json(await doDetails(body));
+    }
+    if (url.pathname === '/api/classinfo') {
+      if (request.method !== 'POST') return json({ ok: false, error: 'Use POST.' }, 405);
+      const origin = request.headers.get('Origin');
+      if (origin && origin !== url.origin) return json({ ok: false, error: 'Not allowed.' }, 403);
+      let body;
+      try { body = await request.json(); } catch { return json({ ok: false, error: 'Bad request.' }, 400); }
+      return json(await doClassInfo(body));
     }
     if (url.pathname === '/api/defaults') return json(districtDefaults(env));
     return env.ASSETS.fetch(request);
@@ -185,6 +193,20 @@ async function doPull(env, body) {
   } catch (e) {
     const msg = String(e?.message || e).split('\n')[0].slice(0, 300);
     return { ok: false, error: msg, steps, elapsedMs: Date.now() - started, browserMs: 0 };
+  }
+}
+
+async function doClassInfo(body) {
+  const sections = Array.isArray(body?.sections) ? body.sections.slice(0, 20) : [];
+  const session = body?.session;
+  if (!session || !session.sky || !Array.isArray(session.jar) || !/^https:\/\/[^/]*skyward[^/]*\//i.test(String(session.sky.base) + '/')) {
+    return { ok: false, error: 'Bad request.' };
+  }
+  try {
+    const r = await fetchClassInfo({ session, sections });
+    return { ok: true, info: r.info, session: r.session };
+  } catch (e) {
+    return { ok: false, error: String(e.message || e).slice(0, 200) };
   }
 }
 
