@@ -357,8 +357,8 @@ function load() {
   } catch (e) {}
   return { classes: [], scale: DEFAULT_SCALE.map(x => ({...x})) };
 }
-// Advisory (e.g. "ADVISORY 9", "ADVISORY 10") has no grades and doesn't count, so it's never shown.
-function isHiddenClass(c) { return /\badvisory\b/i.test(((c && (c.skyName || c.name)) || '')); }
+// Never shown: Advisory (e.g. "ADVISORY 9", "ADVISORY 10") and eSchool classes (e.g. "HEALTH (ESCHOOL)").
+function isHiddenClass(c) { return /\badvisory\b|\be[\s-]?school\b/i.test(((c && (c.skyName || c.name)) || '')); }
 // A class's name in Skyward. It stays the same when you rename the class here, so pulls
 // update the class you renamed instead of adding a second copy of it.
 const srcName = c => c.skyName || c.name;
@@ -725,7 +725,7 @@ function renderStudentBox() {
   const opts = [`<option value="">${esc(auto)}</option>`, ...[9, 10, 11, 12].map(g => `<option value="${g}" ${state.studentOv?.gradeLevel === g ? 'selected' : ''}>Grade ${g}</option>`)].join('');
   const notes = [];
   if (st.rules) notes.push(`Using Plano ISD's Academic Planning Guide for the <b>${RULES[st.rules].name}</b>${st.gradYear < 2028 ? ' (the closest guide to the class of ' + st.gradYear + ')' : ''}.`);
-  if (st.rules === '2029') notes.push("Under these rules, online, eSchool and summer courses don't count toward the cumulative GPA. Classes with eSchool or Online in their name are left out of it; others taken that way can't be told apart here. Only the top 10% get a class rank on their transcript.");
+  if (st.rules === '2029') notes.push("Under these rules, online, eSchool and summer courses don't count toward the cumulative GPA. eSchool classes aren't shown here at all, and classes with Online in their name are left out of it; others taken that way can't be told apart here. Only the top 10% get a class rank on their transcript.");
   if (st.gradeLevel && st.gradeLevel < 11) notes.push('The district first calculates the ranking GPA in the fall of 11th grade. Until then, this is a preview.');
   if (!st.gradeLevel && !st.gradYear) notes.push("Skyward didn't show a grade level on the last pull. Pick one so the right year's rules are used.");
   box.innerHTML = `<div class="row" style="justify-content:space-between">
