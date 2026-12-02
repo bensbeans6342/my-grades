@@ -1726,7 +1726,7 @@ function openSignIn(opts = {}) {
   ov.innerHTML = `<form class="card signin" autocomplete="on">
     <h3>Sign in to pull your grades</h3>
     <label>ClassLink address<input name="classlinkUrl" required inputmode="url" placeholder="https://launchpad.classlink.com/yourdistrict" value="${esc(saved.classlinkUrl || '')}"></label>
-    <label>ClassLink username<input name="username" autocomplete="username" required value="${esc(saved.username || '')}"></label>
+    <label>ClassLink username<input name="username" autocomplete="username" required placeholder="Username or school email" value="${esc(saved.username || '')}"><span class="small muted" style="font-weight:400">Your username works with or without the <b>@</b> email part.</span></label>
     <label>ClassLink password<input name="password" type="password" autocomplete="current-password" required></label>
     <details ${!saved.launchUrl || saved.gradesUrl || saved.term ? 'open' : ''}><summary class="small">More options</summary>
       <label>Skyward link in ClassLink<input name="launchUrl" inputmode="url" placeholder="https://idp.classlink.com/sso/select/..." value="${esc(saved.launchUrl || '')}"></label>

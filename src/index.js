@@ -182,13 +182,16 @@ function checkInput(b) {
   if (tenantCode === null || userDomain === null || launchUrl === null) return { error: 'Bad request.' };
   if (tenantCode && !/^[\w-]+$/.test(tenantCode)) return { error: 'The ClassLink code can only have letters, numbers, - and _.' };
   if (userDomain && !/^[\w.-]+$/.test(userDomain)) return { error: "The username domain can only have letters, numbers, dots and dashes." };
+  // "name" and "name@school-email-domain" both work: when the district's sign-in adds its own
+  // domain (USERNAME_DOMAIN), the email part is dropped so both sign in the same way.
+  const user = userDomain && /^[^@\s\\]+@[\w.-]+\.[a-z]{2,}$/i.test(username) ? username.replace(/@.*$/, '') : username;
   if (launchUrl) {
     let lu; try { lu = new URL(launchUrl); } catch { return { error: 'The Skyward link isn\'t a valid web address.' }; }
     const lh = lu.hostname.toLowerCase();
     if (lu.protocol !== 'https:' || !(lh === 'classlink.com' || lh.endsWith('.classlink.com'))) return { error: 'The Skyward link must be a classlink.com link (https://...classlink.com/...).' };
   }
   if (gradesUrl === null || term === null) return { error: 'Bad request.' };
-  return { cfg: { url: cl.href, username, password, gradesUrl: gradesUrl || null, term: term || null, tenantCode, userDomain, launchUrl,
+  return { cfg: { url: cl.href, username: user, password, gradesUrl: gradesUrl || null, term: term || null, tenantCode, userDomain, launchUrl,
                   quick: b.quick === true && b.capture !== true, capture: b.capture === true } };
 }
 
