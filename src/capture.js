@@ -190,6 +190,15 @@ export function startCapture(context, secrets) {
 
   return {
     ready,
+    // Save a piece of a page on purpose (e.g. a popup that was opened during the capture).
+    note: (url, why, html) => {
+      try {
+        if (total > MAX_TOTAL) return;
+        const entry = { t: Date.now() - started, why, url: R.url(url), html: R.fullHtml(String(html)).slice(0, MAX_PAGE) };
+        total += entry.html.length;
+        pages.push(entry);
+      } catch (e) {}
+    },
     stop: async () => {
       context.off?.('response', onResponse);
       await new Promise(r => setTimeout(r, 300));

@@ -283,6 +283,7 @@ export async function pullGrades(browser, cfg) {
   log('Opened ClassLink');
   await signIn(context, cfg.username, cfg.password, log, cfg.gradesUrl);
   const { page: gbPage, frame, kind } = await waitForGradebook(context, 90000, cfg.gradesUrl, cfg.onUnknownLayout);
+  if (cfg.capture && pullGrades.capture) await captureClassPopups(gbPage, frame, pullGrades.capture, log);
   if (kind === 'qmlativ') return pullQmlativ({ context, page: gbPage, frame, term: cfg.term, quick: !!cfg.quick, log, PullError });
   const links = await chooseLinks(frame, cfg.term);
   if (!links.length) throw new PullError(`No grades found${cfg.term ? ' for term ' + cfg.term : ''} in Gradebook.`);
@@ -305,6 +306,50 @@ export async function pullGrades(browser, cfg) {
     });
   }
   return { classes, notes: [], detailsHtml: null };
+}
+
+// Capture only: click a couple of class names so the capture records the request Skyward makes
+// for the class popup (teacher, email, room, ...) and what comes back. Never breaks the pull.
+async function captureClassPopups(page, frame, capture, log) {
+  try {
+    const names = await frame.evaluate(() => {
+      const T = e => e.textContent.replace(/\s+/g, ' ').trim();
+      const leaves = [...document.querySelectorAll('a, [role="link"], span, div')].filter(e => !e.children.length && e.offsetParent);
+      const found = leaves.filter(e => {
+        const t = T(e);
+        if (!/[A-Za-z]/.test(t) || t.length > 60 || /^period\b/i.test(t) || /advisory/i.test(t)) return false;
+        const st = getComputedStyle(e);
+        if (!(e.closest('a, [role="link"]') || st.textDecorationLine.includes('underline'))) return false;
+        // A class name sits right next to its "Period N" line.
+        const box = e.closest('td, li') || e.parentElement?.parentElement;
+        return !!box && /Period\s+\d/i.test(T(box));
+      }).slice(0, 2);
+      found.forEach((e, i) => e.setAttribute('data-mgcls', String(i)));
+      return found.map(T);
+    });
+    log(`Capture: opening ${names.length} class popup${names.length === 1 ? '' : 's'}`);
+    for (let i = 0; i < names.length; i++) {
+      try {
+        await frame.locator(`[data-mgcls="${i}"]`).first().click({ timeout: 8000 });
+        let html = null;
+        for (let k = 0; k < 20 && !html; k++) {
+          await new Promise(r => setTimeout(r, 500));
+          html = await frame.evaluate(() => {
+            const hit = [...document.querySelectorAll('body *')].find(e => !e.children.length && /primary teacher|teacher email/i.test(e.textContent));
+            if (!hit) return null;
+            const box = hit.closest('[role="dialog"], .ui-dialog, .modal, dialog, [class*="dialog" i], [class*="Dialog"]') || document.body;
+            return box.outerHTML;
+          }).catch(() => null);
+        }
+        capture.note(page.url(), `class popup: ${names[i]}`, html || '(popup with teacher details not found)');
+        log(html ? `Capture: read the popup for ${names[i]}` : `Capture: no popup appeared for ${names[i]}`);
+        // Close it
+        const closed = await frame.getByText(/^\s*Close\s*$/).last().click({ timeout: 3000 }).then(() => true).catch(() => false);
+        if (!closed) await page.keyboard.press('Escape').catch(() => {});
+        await new Promise(r => setTimeout(r, 800));
+      } catch (e) { log(`Capture: couldn't open the popup for ${names[i]}`); }
+    }
+  } catch (e) { log('Capture: skipped class popups'); }
 }
 
 export { PullError };
