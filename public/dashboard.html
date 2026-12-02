@@ -109,6 +109,19 @@ col.c-pct{width:80px}col.c-acts{width:44px}
 .infolist dd{margin:0}
 a.btn{display:inline-flex;align-items:center;text-decoration:none;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px}
 a.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.gpabox{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:220px}
+.gring{position:relative;width:150px;height:150px;margin:8px 0 6px}
+.gring svg{width:100%;height:100%;display:block}
+.gring .seg{fill:none;stroke-width:11}
+.gring .seg.none{stroke:var(--line)}
+.gring .seg.got{stroke:var(--good)}
+.gring .seg.miss{stroke:var(--bad)}
+body.incog .gring .seg.got,body.incog .gring .seg.miss{stroke:var(--line)}
+.gring .gcenter{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gring .gof{font-size:11px;color:var(--muted)}
+.ringkey{flex-basis:100%;text-align:center;margin:0;display:flex;gap:6px 14px;justify-content:center;flex-wrap:wrap;align-items:center}
+.ringkey .k{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:-8px}
+.ringkey .k.got{background:var(--good)}.ringkey .k.miss{background:var(--bad)}.ringkey .k.none{background:var(--line)}
 .gpamax{font-size:14px;color:var(--ink);margin:2px 0 4px;font-variant-numeric:tabular-nums}
 .cathead{display:flex;align-items:baseline;gap:10px;padding:0 6px 4px}
 .cathead h4{margin:0;font-size:15px;font-weight:650}
@@ -711,6 +724,20 @@ function gpaSummary() {
   return { rank: done(rank), cum: done(cum), rankMax: done(rankMax), cumMax: done(cumMax), wcum: done(wcum), wcumMax: done(wcumMax) };
 }
 const fmtGpa = g => (g == null ? '—' : g.toFixed(2));
+// A ring around a GPA, on a 0–5 scale: green = points earned, red = points still possible but
+// not earned (up to the max possible), gray = points not possible with these classes' levels.
+function drawRing(sel, got, max) {
+  const box = $(sel); if (!box) return;
+  const C = 2 * Math.PI * 50, clamp = v => Math.max(0, Math.min(5, v || 0));
+  const g = got == null ? 0 : clamp(got), m = max == null ? 0 : Math.max(g, clamp(max));
+  const seg = (from, to, cls) => to - from <= 0.0001 ? '' :
+    `<circle class="seg ${cls}" cx="60" cy="60" r="50" stroke-dasharray="${(to - from) / 5 * C} ${C}" stroke-dashoffset="${-from / 5 * C}"/>`;
+  box.querySelector('svg').innerHTML = `<g transform="rotate(-90 60 60)">`
+    + `<circle class="seg none" cx="60" cy="60" r="50"/>`
+    + seg(0, g, 'got') + seg(g, m, 'miss') + `</g>`;
+  box.title = got == null ? 'No grades yet'
+    : `Earned ${g.toFixed(2)} of 5.00 (green) · ${(m - g).toFixed(2)} more possible (red) · ${(5 - m).toFixed(2)} not possible with these classes (gray)`;
+}
 
 function renderGPA() {
   const m = $('#main');
@@ -736,9 +763,10 @@ function renderGPA() {
   m.innerHTML = `
   <div class="titlerow"><input class="title" value="GPA calculator" readonly tabindex="-1" aria-label="GPA calculator"><button class="ghost" data-act="gpaReset" id="gpaReset">Reset to Skyward grades</button></div>
   <section class="card summary">
-    <div class="big"><div class="lbl">Ranking GPA <span class="small">(weighted, core classes)</span></div><div class="num" id="gpaRank"></div><div class="gpamax" id="gpaRankMax"></div><div class="skyline" id="gpaRankSems"></div></div>
-    <div class="big"><div class="lbl">Cumulative GPA <span class="small">(unweighted, all classes)</span></div><div class="num" id="gpaCum"></div><div class="gpamax" id="gpaCumMax"></div><div class="skyline" id="gpaCumSems"></div></div>
-    <div class="big"><div class="lbl">Weighted cumulative GPA <span class="small">(weighted, all classes)</span></div><div class="num" id="gpaWcum"></div><div class="gpamax" id="gpaWcumMax"></div><div class="skyline" id="gpaWcumSems"></div></div>
+    <div class="big gpabox"><div class="lbl">Ranking GPA <span class="small">(weighted, core classes)</span></div><div class="gring" id="gpaRankRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaRank"></div><div class="gof">out of 5.00</div></div></div><div class="gpamax" id="gpaRankMax"></div><div class="skyline" id="gpaRankSems"></div></div>
+    <div class="big gpabox"><div class="lbl">Cumulative GPA <span class="small">(unweighted, all classes)</span></div><div class="gring" id="gpaCumRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaCum"></div><div class="gof">out of 5.00</div></div></div><div class="gpamax" id="gpaCumMax"></div><div class="skyline" id="gpaCumSems"></div></div>
+    <div class="big gpabox"><div class="lbl">Weighted cumulative GPA <span class="small">(weighted, all classes)</span></div><div class="gring" id="gpaWcumRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaWcum"></div><div class="gof">out of 5.00</div></div></div><div class="gpamax" id="gpaWcumMax"></div><div class="skyline" id="gpaWcumSems"></div></div>
+    <p class="ringkey small muted"><span class="k got"></span>Earned <span class="k miss"></span>Possible but not earned <span class="k none"></span>Not possible with these classes (out of 5.00)</p>
   </section>
   <section class="card" id="studentBox"></section>
   <p class="small muted" style="margin:-6px 2px 14px">Grades are filled in from Skyward. If you've tried what-if scores in a class, its current period uses that what-if grade instead. Change any of them to see what happens. Changed ones are purple.</p>
@@ -791,6 +819,9 @@ function refreshGPA() {
   $('#gpaCum').textContent = fmtGpa(sum.cum.overall);
   const maxLine = (r, mx) => mx.overall == null ? '' : `Max possible: <b>${fmtGpa(mx.overall)}</b>`
     + (r.overall != null ? ` <span class="muted">(${(mx.overall - r.overall).toFixed(2)} below)</span>` : '');
+  drawRing('#gpaRankRing', sum.rank.overall, sum.rankMax.overall);
+  drawRing('#gpaCumRing', sum.cum.overall, sum.cumMax.overall);
+  drawRing('#gpaWcumRing', sum.wcum.overall, sum.wcumMax.overall);
   $('#gpaRankMax').innerHTML = maxLine(sum.rank, sum.rankMax);
   $('#gpaCumMax').innerHTML = maxLine(sum.cum, sum.cumMax);
   $('#gpaWcum').textContent = fmtGpa(sum.wcum.overall);
