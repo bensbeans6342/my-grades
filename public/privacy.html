@@ -5,16 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Privacy policy · My Grades</title>
-<link rel="stylesheet" href="legal.css">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/legal.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
-<nav><a class="brand" href="./"><i aria-hidden="true">A+</i>My Grades</a><a href="terms.html">Terms of service</a></nav>
+<nav><a class="brand" href="/"><i aria-hidden="true">A+</i>My Grades</a><a href="/dashboard">Dashboard</a><a href="/terms">Terms of service</a></nav>
 <main>
 <h1>Privacy policy</h1>
-<p class="meta">Effective November 23, 2026</p>
+<p class="meta">Effective December 2, 2026</p>
 
 <div class="callout"><b>The short version:</b> your grades and settings are stored only in your own browser's local storage and nowhere else. There's no account, no database and no tracking. Your ClassLink password is used only to sign in for the pull you start, and it's never saved on the server.</div>
+
+<h2>What this policy covers</h2>
+<p>This policy covers the whole site at <code>grades.bensbeans.app</code>: the home page (<code>/</code>), the grades dashboard (<code>/dashboard</code>), and these policy pages.</p>
 
 <h2>Who runs this</h2>
 <p>My Grades is a small personal project, not a company. It isn't made by or affiliated with Skyward, ClassLink or any school district. All of its code is public on <a href="https://github.com/bensbeans6342/my-grades/">GitHub</a>, so you can check everything this page says.</p>
@@ -28,6 +31,7 @@
   <li><b>Page preferences:</b> whether you've seen the tutorial, whether incognito mode is on, whether automatic checks are on, and how much of the free daily browser time the troubleshooting tool has used.</li>
 </ul>
 <p>The <b>sample student</b> is made up and is never saved.</p>
+<p>The <b>home page</b> only checks whether grades are already saved in this browser, so it can show an <b>Open your dashboard</b> button. That check happens on your device; nothing is sent anywhere.</p>
 
 <h2>What happens when you pull your grades</h2>
 <p>When you click <b>Sign in</b> or <b>Pull from Skyward</b>, your browser sends your ClassLink username, password and sign-in settings over an encrypted (HTTPS) connection to this site's server, a Cloudflare Worker. The Worker uses them to sign in to ClassLink and Skyward on your behalf, the same way your browser would, and sends the grades back to your browser. The Worker then forgets everything:</p>
@@ -60,7 +64,7 @@
 
 <h2>Removing your data</h2>
 <ul>
-  <li><b>Sign out</b> (top right) forgets your login and erases your grades from this browser.</li>
+  <li><b>Sign out</b> (top right of the dashboard) forgets your login, erases your grades from this browser and takes you back to the home page.</li>
   <li><b>Backup &amp; data</b> &gt; <b>Erase everything</b> removes your grades. <b>Forget it</b> under <b>Update from Skyward</b> removes a saved login.</li>
   <li>Clearing your browser's site data for this page removes everything.</li>
 </ul>
@@ -72,6 +76,6 @@
 <h2>Questions</h2>
 <p>Open an issue on the <a href="https://github.com/bensbeans6342/my-grades/issues">GitHub project</a>.</p>
 </main>
-<footer><a href="./">Home</a><a href="terms.html">Terms of service</a></footer>
+<footer><a href="/">Home</a><a href="/dashboard">Dashboard</a><a href="/terms">Terms of service</a></footer>
 </body>
 </html>

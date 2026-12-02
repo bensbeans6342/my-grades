@@ -27,11 +27,13 @@ There are no secrets, variables or storage to set up.
 
 ## Using it
 
-When nobody is signed in on a device, the page opens on a **home screen** with
-**Sign in with ClassLink**, **Look at a sample student** (a made-up student that's never
-saved), and **type in grades by hand**. **Sign out** (top right) forgets the login and
-erases the grades from that browser. The privacy policy and terms are at `/privacy.html`
-and `/terms.html`. The site sets no cookies; everything is in the browser's local storage.
+The site's address (`/`) is a **home page** with **Sign in with ClassLink**, **Look at a
+sample student** (a made-up student that's never saved), and **type in grades by hand**.
+If grades are already saved in the browser, it shows **Open your dashboard** instead.
+The grades themselves are on the **dashboard** at `/dashboard`; opening it with nothing
+saved goes back to the home page. **Sign out** (top right) forgets the login, erases the
+grades from that browser and returns to the home page. The privacy policy and terms are
+at `/privacy` and `/terms`. The site sets no cookies; everything is in the browser's local storage.
 
 
 1. Open your page and click **Pull from Skyward**.
@@ -103,7 +105,8 @@ screenshot of what the browser saw.
 
 ## Files
 
-- `public/index.html`: the grade page (home screen, sample student and the app)
+- `public/index.html`: the home page (`/`)
+- `public/dashboard.html`: the grades dashboard (`/dashboard`: sign-in, sample student and the app)
 - `public/privacy.html`, `public/terms.html`, `public/legal.css`: privacy policy and terms of service
 - `src/index.js`: the Worker (serves the page, handles **Pull from Skyward**)
 - `src/direct.js`: the fast sign-in with plain requests (ClassLink, district sign-in, Skyward)
