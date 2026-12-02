@@ -343,7 +343,10 @@ function load() {
   } catch (e) {}
   return { classes: [], scale: DEFAULT_SCALE.map(x => ({...x})) };
 }
+// Advisory (e.g. "ADVISORY 9", "ADVISORY 10") has no grades and doesn't count, so it's never shown.
+function isHiddenClass(c) { return /\badvisory\b/i.test((c && c.name) || ''); }
 function normalize(s) {
+  s.classes = (s.classes || []).filter(c => !isHiddenClass(c));
   // One-time fix for classes pulled when category grades were mistaken for weights.
   if (!s.weightsFixed) {
     (s.classes || []).forEach(c => (c.categories || []).forEach(k => {
@@ -1280,6 +1283,7 @@ let sky = window.SKYWARD_DATA;
 const serverMode = !!(sky && sky.server);
 const fmtTime = iso => { try { return new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return iso; } };
 function applySkyward() {
+  sky.classes = sky.classes.filter(sc => !isHiddenClass(sc));
   sky.classes.forEach(sc => {
     const fresh = normalize({ classes: [JSON.parse(JSON.stringify(sc))] }).classes[0];
     const i = state.classes.findIndex(c => c.name.trim().toLowerCase() === fresh.name.trim().toLowerCase());
@@ -1537,6 +1541,7 @@ async function finishDirect(j, login, quick) {
     if (!g) continue;
     for (const r of g.rows) {
       const label = pickTermLabel(g.terms, r.grades, login.term);
+      if (isHiddenClass(r)) continue;
       const c = {
         id: uid(), name: r.name, period: r.period, missing: r.missing, mode: 'points', categories: [], assignments: [],
         skywardGrade: label ? r.grades[label].text : '', term: label || '',
@@ -1714,6 +1719,7 @@ function diffGrades(newClasses) {
 function applyQuick(data) {
   const key = n => String(n || '').trim().toLowerCase();
   for (const nc of data.classes) {
+    if (isHiddenClass(nc)) continue;
     const oc = state.classes.find(c => key(c.name) === key(nc.name));
     if (oc) Object.assign(oc, { termGrades: nc.termGrades, skywardGrade: nc.skywardGrade, term: nc.term, missing: nc.missing, period: nc.period || oc.period });
     else state.classes.push(normalize({ classes: [JSON.parse(JSON.stringify(nc))] }).classes[0]);
@@ -1757,6 +1763,7 @@ async function autoCheck() {
     $('#skyHelp').open = true; scheduleAuto(); showServerStatus(); return;
   }
   autoFails = 0; lastFailure = null;
+  q.data.classes = (q.data.classes || []).filter(c => !isHiddenClass(c));
   a.lastChecked = Date.now(); saveJ(AUTO_KEY, a);
   const changes = state.classes.length ? diffGrades(q.data.classes) : ['Grades loaded'];
   if (!changes.length) {
