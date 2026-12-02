@@ -39,6 +39,7 @@
 <ul>
   <li>For each class: the <b>GPA level</b> you picked (5.0 Distinguished, 4.5 Honors, 4.0 Regular or doesn't count) and whether it's marked <b>Core</b>, plus the class's name as Skyward shows it and when it was last changed.</li>
   <li>The <b>grade level</b> (9 to 12) you pick on the GPA calculator or Settings page, if you pick one instead of using Skyward's.</li>
+  <li>Whether you've <b>seen the tutorial</b>, so it doesn't start by itself again on another device.</li>
   <li>A <b>user code</b>: a one-way, keyed hash (HMAC-SHA-256) of your ClassLink username. It's made on the server each time you pull, and the username itself is never saved. The code can't be turned back into your username.</li>
 </ul>
 <p>Nothing else is in the database: no username, no password, no grades, no assignments, no teacher details and no names you give classes. It's saved only after you sign in and pull, and only if <b>Save my class levels and grade level to my account</b> is on (it is unless you turn it off); the sample student and grades typed in by hand aren't saved. If you change a class's level or Core setting, the new choice is sent to the server. If you set it back to the default (or set the grade level back to Skyward's), it's deleted.</p>

@@ -95,10 +95,13 @@ async function canCapture(env, username) {
 const LEVELS_SQL = `CREATE TABLE IF NOT EXISTS class_levels (user_hash TEXT NOT NULL, class_key TEXT NOT NULL,
   level INTEGER, core INTEGER, updated_at INTEGER NOT NULL, PRIMARY KEY (user_hash, class_key))`;
 let tableReady = false;
-const SETTINGS_SQL = `CREATE TABLE IF NOT EXISTS user_settings (user_hash TEXT PRIMARY KEY, grade_level INTEGER, updated_at INTEGER NOT NULL)`;
+const SETTINGS_SQL = `CREATE TABLE IF NOT EXISTS user_settings (user_hash TEXT PRIMARY KEY, grade_level INTEGER,
+  tutorial_done INTEGER, updated_at INTEGER NOT NULL)`;
 async function ensureTable(env) {
   if (tableReady) return;
   await env.DB.batch([env.DB.prepare(LEVELS_SQL), env.DB.prepare(SETTINGS_SQL)]);
+  // Tables made before tutorial_done existed get the column added (fails harmlessly if it's there).
+  try { await env.DB.prepare('ALTER TABLE user_settings ADD COLUMN tutorial_done INTEGER').run(); } catch (_) {}
   tableReady = true;
 }
 async function userHash(env, username) {
@@ -118,8 +121,8 @@ async function loadUser(env, username) {
   const { results } = await env.DB.prepare('SELECT class_key, level, core FROM class_levels WHERE user_hash = ?').bind(id).all();
   const levels = {};
   for (const r of results || []) levels[r.class_key] = { level: r.level, core: r.core == null ? null : !!r.core };
-  const st = await env.DB.prepare('SELECT grade_level FROM user_settings WHERE user_hash = ?').bind(id).first();
-  return { id, levels, gradeLevel: st && st.grade_level != null ? st.grade_level : null };
+  const st = await env.DB.prepare('SELECT grade_level, tutorial_done FROM user_settings WHERE user_hash = ?').bind(id).first();
+  return { id, levels, gradeLevel: st && st.grade_level != null ? st.grade_level : null, tutorialDone: !!(st && st.tutorial_done) };
 }
 async function saveLevels(env, body) {
   if (!env.DB) return { ok: false, error: 'No database is connected.' };
@@ -140,10 +143,13 @@ async function saveLevels(env, body) {
   // The grade level you picked (9-12), or null to go back to Skyward's.
   if (body && 'gradeLevel' in body) {
     const g = [9, 10, 11, 12].includes(body.gradeLevel) ? body.gradeLevel : null;
-    stmts.push(g == null
-      ? env.DB.prepare('DELETE FROM user_settings WHERE user_hash = ?').bind(id)
-      : env.DB.prepare(`INSERT INTO user_settings (user_hash, grade_level, updated_at) VALUES (?, ?, ?)
-          ON CONFLICT (user_hash) DO UPDATE SET grade_level = excluded.grade_level, updated_at = excluded.updated_at`).bind(id, g, now));
+    stmts.push(env.DB.prepare(`INSERT INTO user_settings (user_hash, grade_level, updated_at) VALUES (?, ?, ?)
+      ON CONFLICT (user_hash) DO UPDATE SET grade_level = excluded.grade_level, updated_at = excluded.updated_at`).bind(id, g, now));
+  }
+  // Seen the tutorial, so it doesn't start by itself on another device.
+  if (body?.tutorialDone === true) {
+    stmts.push(env.DB.prepare(`INSERT INTO user_settings (user_hash, tutorial_done, updated_at) VALUES (?, 1, ?)
+      ON CONFLICT (user_hash) DO UPDATE SET tutorial_done = 1, updated_at = excluded.updated_at`).bind(id, now));
   }
   for (const [k, v] of entries) {
     const key = String(k).trim().toLowerCase().slice(0, 150);

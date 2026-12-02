@@ -1624,6 +1624,11 @@ function applySavedLevels() {
   levelsUploaded = true;
   if (upload.length) saveLevels(upload);
 }
+function saveTutorialDone() {
+  if (!state.userId || demo || syncOff()) return;
+  fetch('/api/levels', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: state.userId, tutorialDone: true }) }).catch(() => {});
+}
 function saveGradeLevel() {
   if (!state.userId || demo || syncOff()) return;
   fetch('/api/levels', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -1819,6 +1824,10 @@ async function callPull(login, quick, capture) {
     // Grade level saved to the account wins; one picked here before signing in is uploaded.
     if ([9, 10, 11, 12].includes(user.gradeLevel)) state.studentOv = { gradeLevel: user.gradeLevel };
     else if (state.studentOv?.gradeLevel) saveGradeLevel();
+    // Tutorial already seen on another device: don't start it here. Seen here first: save it.
+    let seen = false; try { seen = !!localStorage.getItem(TOUR_KEY); } catch (e) {}
+    if (user.tutorialDone) { try { localStorage.setItem(TOUR_KEY, '1'); } catch (e) {} }
+    else if (seen) saveTutorialDone();
   }
   if (j.fastNote) j.notes = [j.fastNote, ...(j.notes || [])];
   return j;
@@ -2453,7 +2462,9 @@ function endTour() {
   tourEls = null;
   document.removeEventListener('keydown', tourKeys, true);
   window.removeEventListener('resize', tourReposition);
-  try { localStorage.setItem(TOUR_KEY, '1'); } catch (e) {}
+  let first = false;
+  try { first = !localStorage.getItem(TOUR_KEY); localStorage.setItem(TOUR_KEY, '1'); } catch (e) {}
+  if (first) saveTutorialDone();
 }
 let tourStep = 0;
 function tourKeys(e) {
