@@ -34,6 +34,11 @@ Two more things to set up:
   username, so nobody can work out someone's user code from their username. Set it once and
   don't change it, or everyone's saved levels are lost. Without it a fixed key is used.
 
+**Capture sign-in** (troubleshooting) uses Cloudflare's browser time, so only the site
+owner's account can run it: the Worker checks a SHA-256 hash of the username
+(`CAPTURE_HASHES` in `src/index.js`). To allow more accounts, set a `CAPTURE_USERS` Worker
+secret to a comma-separated list of usernames.
+
 Renaming a class on the dashboard keeps its Skyward name behind the scenes, so pulls update
 the renamed class instead of adding a second copy.
 

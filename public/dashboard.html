@@ -1499,7 +1499,8 @@ function showServerStatus() {
     if (lastNotes.detailsHtml) h += `<p class="small"><a id="dlDetails" href="#">Download the details page</a> <span class="muted">(remove names before sharing it)</span></p>`;
   }
   h += autoStatusHTML(saved);
-  h += `<div class="autobox"><b class="small">Troubleshooting</b>
+  checkCapture(saved.username);
+  if (captureOk) h += `<div class="autobox"><b class="small">Troubleshooting</b>
     <p class="small muted">If pulls start failing because ClassLink or Skyward changed something, this records one sign-in (using a browser on Cloudflare, about a minute) so it can be fixed. Your password, login, cookies and sign-in tokens are removed.</p>
     <p><button id="captureBtn">Capture sign-in</button></p>${capNote ? `<p class="small ${/^Saved/.test(capNote) ? 'good' : 'warnline'}">${esc(capNote)}</p>` : ''}</div>`;
   if (saved.password) h += `<p class="small muted">Login saved on this device${saved.username ? ' for ' + esc(saved.username) : ''}. <button class="ghost" id="forgetLogin">Forget it</button></p>`;
@@ -1839,6 +1840,21 @@ async function doPull(login) {
 }
 
 // ---------- one-time capture of the sign-in requests (to build the no-browser version) ----------
+// Only shown for the site owner's account (the Worker checks this too), since it uses browser time.
+const CAPTURE_HASHES = ['fa60456e87c0f080079fefbe92dc8d7419439791244b77eff7e922543996e3db'];
+let captureOk = false, captureFor = null;
+function checkCapture(username) {
+  const name = String(username || '').trim().toLowerCase().replace(/@.*$/, '');
+  if (name === captureFor) return;
+  captureFor = name; captureOk = false;
+  if (!name || !crypto.subtle) return;
+  crypto.subtle.digest('SHA-256', new TextEncoder().encode(name)).then(d => {
+    const hex = [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+    if (captureFor !== name) return;
+    captureOk = CAPTURE_HASHES.includes(hex);
+    if (captureOk) showServerStatus();
+  }).catch(() => {});
+}
 function captureNow() {
   const s = loadLogin();
   if (s.classlinkUrl && s.launchUrl && s.username && s.password) doCapture(s); else openSignIn({ capture: true });

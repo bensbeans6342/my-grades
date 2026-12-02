@@ -18,6 +18,10 @@ export default {
       let body;
       try { body = await request.json(); } catch { return json({ ok: false, error: 'Bad request.' }, 400); }
       const input = withDefaults(env, body);
+      // Capture sign-in uses Cloudflare's browser time, so only allowed accounts can run it.
+      if (input?.capture === true && !(await canCapture(env, input.username))) {
+        return json({ ok: false, error: "Capture sign-in isn't available for this account." }, 403);
+      }
       const result = await doPull(env, input);
       if (result.ok && input?.capture !== true) {
         try { result.user = await loadUser(env, input.username); } catch (_) { /* levels are optional */ }
@@ -58,6 +62,23 @@ function withDefaults(env, body) {
   const d = districtDefaults(env), out = { ...body };
   for (const k of Object.keys(d)) if (!out[k] && d[k]) out[k] = d[k];
   return out;
+}
+
+// ---------------------------------------------------------------- who can run Capture sign-in
+// SHA-256 of each allowed ClassLink username (lowercased, without any @domain), so the names
+// aren't in this public code. CAPTURE_USERS (a Worker secret, comma-separated usernames) adds more.
+const CAPTURE_HASHES = ['fa60456e87c0f080079fefbe92dc8d7419439791244b77eff7e922543996e3db'];
+const normUser = u => String(u || '').trim().toLowerCase().replace(/@.*$/, '');
+async function sha256Hex(text) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function canCapture(env, username) {
+  const name = normUser(username);
+  if (!name) return false;
+  const extra = typeof env.CAPTURE_USERS === 'string' ? env.CAPTURE_USERS.split(',').map(normUser).filter(Boolean) : [];
+  if (extra.includes(name)) return true;
+  return CAPTURE_HASHES.includes(await sha256Hex(name));
 }
 
 // ---------------------------------------------------------------- class levels (D1)
