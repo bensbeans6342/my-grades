@@ -77,6 +77,15 @@ Academic Planning Guide (classes of 2030 & 2031); classes not found there are ma
 Either can be changed. Type in any grade, like a semester exam score, to see
 how it changes both GPAs.
 
+**All of high school**: the GPA calculator shows each GPA for all of high school (the default) or
+for this year only, plus a table of each year. Pulls only read this year, so earlier years' classes
+and semester grades go under **Earlier years**: type them in, or paste them from Skyward's
+Academic History (a header row with S1 and S2 tells it which columns are the semester grades).
+High school credit courses taken in middle school count too; from the class of 2030 on, only
+Algebra I and Geometry do. When a pull finds a new school year (a higher grade level, or a pull
+after August with different grades), last year's classes move to Earlier years by themselves, with
+their semester grades. Earlier years are saved only in the browser (and in backups).
+
 Your grades stay in that browser. To use another device, use **Backup & data** >
 **Export backup** and **Import backup**, or just pull again there.
 

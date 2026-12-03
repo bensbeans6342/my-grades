@@ -142,7 +142,7 @@ async function saveLevels(env, body) {
   const now = Date.now();
   // The grade level you picked (9-12), or null to go back to Skyward's.
   if (body && 'gradeLevel' in body) {
-    const g = [9, 10, 11, 12].includes(body.gradeLevel) ? body.gradeLevel : null;
+    const g = [8, 9, 10, 11, 12].includes(body.gradeLevel) ? body.gradeLevel : null;
     stmts.push(env.DB.prepare(`INSERT INTO user_settings (user_hash, grade_level, updated_at) VALUES (?, ?, ?)
       ON CONFLICT (user_hash) DO UPDATE SET grade_level = excluded.grade_level, updated_at = excluded.updated_at`).bind(id, g, now));
   }

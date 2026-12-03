@@ -155,6 +155,19 @@ details.card[open]>summary{margin-bottom:10px}
 .gpatable td input{width:70px}
 .gpatable select{max-width:190px}
 input.gchanged{color:var(--wi);font-weight:700}
+.scoperow{flex-basis:100%;display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;margin-bottom:-6px}
+.scopebar{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
+.scopebar button{border:0;border-radius:999px;background:transparent;padding:4px 14px;font-size:13px;color:var(--muted)}
+.scopebar button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:650;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.totalrow td{border-top:2px solid var(--line)}
+#pastRows td.acts{width:1%;white-space:nowrap}
+#pastCard{overflow-x:auto}
+#pastCard td{white-space:nowrap}
+#pastCard td input[data-pname]{width:170px}
+#pastCard td select[data-pgrade]{width:150px}
+#pastCard td select[data-plevel]{width:140px}
+#pastCard td input[data-pterm]{width:62px}
+.summary .gpabox{flex:1 1 220px}
 .autobox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;background:var(--bg)}
 .autobox label.check{display:flex;gap:8px;align-items:flex-start;font-size:14px;font-weight:600}
 .autobox p{margin:6px 0 0}
@@ -456,6 +469,16 @@ function normalize(s) {
     s.weightsFixed = true;
   }
   if (!Array.isArray(s.scale) || !s.scale.length) s.scale = DEFAULT_SCALE.map(x => ({...x}));
+  // Earlier years' semester grades (see "earlier years" below).
+  // (Also reads an earlier test version that saved { year, s1, s2, level, core }.)
+  s.past = (Array.isArray(s.past) ? s.past : []).filter(p => p && typeof p === 'object').map(p => {
+    const g = p.grade ?? p.year, sems = Array.isArray(p.s) ? p.s : [p.s1, p.s2];
+    const gpa = p.gpa || (p.level != null || typeof p.core === 'boolean' ? { level: p.level, core: p.core } : undefined);
+    const { year, s1, s2, level, core, ...rest } = p;
+    return { ...rest, id: p.id || uid(), name: String(p.name ?? ''), ...(gpa ? { gpa } : {}),
+      grade: [6, 7, 8, 9, 10, 11, 12].includes(+g) ? Math.max(8, +g) : null,
+      s: [0, 1].map(i => (sems[i] != null ? String(sems[i]) : '')) };
+  });
   s.classes.forEach(c => {
     c.id = c.id || uid();
     c.name = c.name || 'Class';
@@ -710,41 +733,90 @@ const RULES = {
   '2031': { name: 'Classes of 2030 & 2031', notCum: null },
 };
 
+// ---------- earlier years ----------
+// Semester grades from before this school year, kept in state.past (only in this browser and in
+// backups): { id, name, skyName?, grade: 8 (middle school) | 9-12 | null, gpa: { level, core }, s: [sem 1, sem 2] }.
+// Typed or pasted in, or moved there from the class list when a pull finds a new school year.
+const PAST_GRADES = [[8, 'Middle school'], [9, 'Grade 9'], [10, 'Grade 10'], [11, 'Grade 11'], [12, 'Grade 12']];
+const yearKey = g => (g == null ? null : g <= 8 ? 8 : g);
+// Plano ISD: from the class of 2030 on, Algebra I and Geometry are the only high school credit courses
+// taken in middle school that count toward the high school GPA. Before that, every one of them counts.
+const isAlgGeo = name => { const t = normCourse(name).split(' '); return t.includes('geometry') || (t.includes('algebra') && t.includes('i') && !t.includes('ii')); };
+const msCounts = (c, st) => (st.gradYear && st.gradYear <= 2029 ? true : isAlgGeo(srcName(c)));
+const pastSem = (p, i) => num(p.s && p.s[i]);
+// Why an earlier-year class doesn't count toward the high school GPA, or '' if it does.
+function pastOut(p, st) {
+  if (!levelOf(p)) return "Its GPA level is set to Not counted";
+  if (yearKey(p.grade) === 8 && !msCounts(p, st)) return 'From the class of 2030 on, Algebra I and Geometry are the only middle school courses in the high school GPA';
+  return '';
+}
+
 // Two GPAs, each by semester and overall:
 //  - ranking: weighted (5.0 / 4.5 / 4.0 by level), core classes only
 //  - cumulative: unweighted (4.0 scale), every class that counts
+// Plus the same for all of high school (sum.hs): this year's semesters and every earlier one, by year.
+const GPA_KINDS = ['rank', 'cum', 'wcum', 'rankMax', 'cumMax', 'wcumMax'];
+const blankTally = () => Object.fromEntries(GPA_KINDS.map(k => [k, { pts: 0, n: 0 }]));
+// Adds one semester grade of one class to a tally. Max = the same semesters if every grade were 100.
+function tally(t, grade, lv, core, inCum) {
+  const add = (x, pts) => { x.pts += pts; x.n++; };
+  if (inCum) {
+    add(t.cum, gpaPoints(grade, 1)); add(t.cumMax, gpaPoints(100, 1));
+    // Weighted cumulative: every class that counts toward cumulative, but on its level's column.
+    add(t.wcum, gpaPoints(grade, lv)); add(t.wcumMax, gpaPoints(100, lv));
+  }
+  if (core) { add(t.rank, gpaPoints(grade, lv)); add(t.rankMax, gpaPoints(100, lv)); }
+}
+const mergeTally = list => {
+  const t = blankTally();
+  list.forEach(x => GPA_KINDS.forEach(k => { t[k].pts += x[k].pts; t[k].n += x[k].n; }));
+  return t;
+};
+const avgOf = x => (x.n ? x.pts / x.n : null);
+const tallyGpas = t => ({ ...Object.fromEntries(GPA_KINDS.map(k => [k, avgOf(t[k])])), n: t.cum.n, rankN: t.rank.n });
 function gpaSummary() {
-  const blank = () => SEMS.map(() => ({ pts: 0, n: 0 }));
-  const rank = blank(), cum = blank();
-  // Max GPA: the same classes and semesters, if every semester grade were 100.
-  const rankMax = blank(), cumMax = blank();
-  // Weighted cumulative: every class that counts toward cumulative, but on its level's column.
-  const wcum = blank(), wcumMax = blank();
-  const rule = RULES[studentInfo().rules];
+  const st = studentInfo(), rule = RULES[st.rules];
+  const outCum = c => !!(rule && rule.notCum && rule.notCum.test(srcName(c)));
+  const sems = SEMS.map(blankTally);
+  // This year's classes toward the high school GPA: in middle school, only the courses that count.
+  const curKey = yearKey(st.gradeLevel), hsYear = SEMS.map(blankTally);
   state.classes.forEach(c => {
     const lv = levelOf(c); if (!lv) return;
-    const core = isCore(c);
+    const core = isCore(c), inHs = curKey !== 8 || msCounts(c, st);
     SEMS.forEach((sem, i) => {
       const g = semGrade(c, sem); if (!g) return;
-      if (!(rule && rule.notCum && rule.notCum.test(srcName(c)))) {
-        cum[i].pts += gpaPoints(g.avg, 1); cum[i].n++;
-        cumMax[i].pts += gpaPoints(100, 1); cumMax[i].n++;
-        wcum[i].pts += gpaPoints(g.avg, lv); wcum[i].n++;
-        wcumMax[i].pts += gpaPoints(100, lv); wcumMax[i].n++;
-      }
-      if (core) {
-        rank[i].pts += gpaPoints(g.avg, lv); rank[i].n++;
-        rankMax[i].pts += gpaPoints(100, lv); rankMax[i].n++;
-      }
+      tally(sems[i], g.avg, lv, core, !outCum(c));
+      if (inHs) tally(hsYear[i], g.avg, lv, core, !outCum(c));
     });
   });
-  const avg = x => (x.n ? x.pts / x.n : null);
-  const done = per => {
-    const all = per.reduce((a, x) => ({ pts: a.pts + x.pts, n: a.n + x.n }), { pts: 0, n: 0 });
-    return { sems: per.map(avg), counts: per.map(x => x.n), overall: avg(all) };
-  };
-  return { rank: done(rank), cum: done(cum), rankMax: done(rankMax), cumMax: done(cumMax), wcum: done(wcum), wcumMax: done(wcumMax) };
+  const done = kind => ({ sems: sems.map(t => avgOf(t[kind])), counts: sems.map(t => t[kind].n), overall: avgOf(mergeTally(sems)[kind]) });
+  const sum = Object.fromEntries(GPA_KINDS.map(k => [k, done(k)]));
+
+  // Earlier years, one tally per year (null = year not picked yet).
+  const byYear = new Map();
+  const yearTally = k => { if (!byYear.has(k)) byYear.set(k, blankTally()); return byYear.get(k); };
+  (state.past || []).forEach(p => {
+    if (pastOut(p, st)) return;
+    const lv = levelOf(p), core = isCore(p);
+    [0, 1].forEach(i => { const g = pastSem(p, i); if (g != null) tally(yearTally(yearKey(p.grade)), g, lv, core, !outCum(p)); });
+  });
+  // This year's row: merged with any earlier-year classes entered for the same grade.
+  const same = curKey != null && byYear.has(curKey) ? [byYear.get(curKey)] : [];
+  const thisYear = mergeTally([...hsYear, ...same]);
+  if (same.length) byYear.delete(curKey);
+  const label = k => (k == null ? 'Year not set' : PAST_GRADES.find(g => g[0] === k)[1]);
+  const years = [...byYear.keys()].sort((a, b) => (a ?? 99) - (b ?? 99)).map(k => ({ key: k, label: label(k), ...tallyGpas(byYear.get(k)) }));
+  const cur = { key: curKey, current: true, label: (curKey ? label(curKey) + ' · ' : '') + 'this year', ...tallyGpas(thisYear) };
+  // This year goes after earlier grades and before any later ones (if a later grade was picked by mistake).
+  const at = years.findIndex(y => y.key != null && curKey != null && y.key > curKey);
+  years.splice(at < 0 ? years.length : at, 0, cur);
+  sum.years = years;
+  sum.hs = tallyGpas(mergeTally([thisYear, ...byYear.values()]));
+  return sum;
 }
+// The GPA calculator shows all of high school or this year only.
+const gpaScope = () => (state.gpaScope === 'year' ? 'year' : 'hs');
+const headRank = sum => (gpaScope() === 'hs' ? sum.hs.rank : sum.rank.overall);
 const fmtGpa = g => (g == null ? '—' : g.toFixed(2));
 // A ring around a GPA, on a 0–5 scale: green = points earned, red = points still possible but
 // not earned (up to the max possible), gray = points not possible with these classes' levels.
@@ -761,16 +833,38 @@ function drawRing(sel, got, max) {
     : `Earned ${g.toFixed(2)} of 5.00 (green) · ${(m - g).toFixed(2)} more possible (red) · ${(5 - m).toFixed(2)} not possible with these classes (gray)`;
 }
 
+const GUESSED_TAG = ' <span class="tag" title="Not found in the Plano ISD course guide, so its level and core status are guessed from the name. Check them.">guessed</span>';
+// One earlier-year class in the Earlier years table.
+function pastRowHTML(p) {
+  const lv = levelOf(p);
+  return `<tr data-pid="${p.id}">
+    <td><input data-pname value="${esc(p.name)}" placeholder="Class name" aria-label="Class name"><span class="ptag">${p.name && !courseInfo(srcName(p)) ? GUESSED_TAG : ''}</span></td>
+    <td><select data-pgrade aria-label="${esc(p.name)} was taken in">${p.grade == null ? '<option value="" selected>Pick one</option>' : ''}${PAST_GRADES.map(([g, l]) => `<option value="${g}" ${p.grade === g ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
+    <td><select data-plevel aria-label="Level">${[3, 2, 1, 0].map(v => `<option value="${v}" ${lv === v ? 'selected' : ''}>${LEVELS[v]}</option>`).join('')}</select></td>
+    <td><input type="checkbox" data-pcore ${isCore(p) ? 'checked' : ''} aria-label="${esc(p.name)} is a core class"></td>
+    ${[0, 1].map(i => `<td class="num"><input data-pterm="${i}" inputmode="decimal" value="${esc(p.s[i])}" placeholder="—" aria-label="${esc(p.name)} semester ${i + 1}"></td>`).join('')}
+    <td class="num pct" data-ppts></td><td class="num pct" data-pcum></td>
+    <td class="acts"><button class="ghost" data-act="pastDel" title="Remove this class" aria-label="Remove ${esc(p.name || 'this class')}">✕</button></td>
+  </tr>`;
+}
+// The grade an added class is most likely from: the last grade before this one.
+function defaultPastGrade() {
+  const g = studentInfo().gradeLevel;
+  return g && g > 9 ? g - 1 : 8;
+}
 function renderGPA() {
   const m = $('#main');
   const classes = state.classes;
+  const st = studentInfo(), msNow = yearKey(st.gradeLevel) === 8;
+  const notHs = c => (msNow && levelOf(c) && !msCounts(c, st)
+    ? ' <span class="tag" title="From the class of 2030 on, Algebra I and Geometry are the only middle school courses in the high school GPA. This class still counts toward This year.">not in HS GPA</span>' : '');
   const semTable = (sem, si) => `
   <section class="card">
     <h3>${sem.name} <span class="muted small" id="gpaSem${si}"></span></h3>
     <table class="gpatable">
       <thead><tr><th>Class</th><th>GPA level</th><th title="Core classes (math, science, history, English) count toward the ranking GPA">Core</th>${sem.parts.map(([l, n]) => `<th class="num">${n}<br><span class="muted">${l}</span></th>`).join('')}<th class="num">Semester</th><th class="num" title="Weighted points, core classes only">Ranking pts</th><th class="num" title="Unweighted points (4.0 scale)">Cumulative pts</th></tr></thead>
       <tbody>${classes.map(c => `<tr data-gcid="${c.id}">
-        <td>${esc(c.name)}${courseInfo(srcName(c)) ? '' : ' <span class="tag" title="Not found in the Plano ISD course guide, so its level and core status are guessed from the name. Check them.">guessed</span>'}</td>
+        <td>${esc(c.name)}${courseInfo(srcName(c)) ? '' : GUESSED_TAG}${notHs(c)}</td>
         <td><select data-glevel aria-label="Level">${[3, 2, 1, 0].map(v => `<option value="${v}" ${levelOf(c) === v ? 'selected' : ''}>${LEVELS[v]}</option>`).join('')}</select></td>
         <td><input type="checkbox" data-gcore ${isCore(c) ? 'checked' : ''} aria-label="${esc(c.name)} is a core class"></td>
         ${sem.parts.map(([l]) => {
@@ -785,14 +879,52 @@ function renderGPA() {
   m.innerHTML = `
   <div class="titlerow"><input class="title" value="GPA calculator" readonly tabindex="-1" aria-label="GPA calculator"><button class="ghost" data-act="gpaReset" id="gpaReset">Reset to Skyward grades</button></div>
   <section class="card summary">
+    <div class="scoperow">
+      <div class="scopebar" role="group" aria-label="Which semesters to include">
+        <button data-act="scope" data-scope="hs" aria-pressed="${gpaScope() === 'hs'}">All of high school</button>
+        <button data-act="scope" data-scope="year" aria-pressed="${gpaScope() === 'year'}">This year${st.gradeLevel ? ` (grade ${st.gradeLevel})` : ''}</button>
+      </div>
+      <span class="small muted" id="gpaScopeNote"></span>
+    </div>
     <div class="big gpabox"><div class="lbl">Ranking GPA <span class="small">(weighted, core classes)</span></div><div class="gring" id="gpaRankRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaRank"></div><div class="gof">out of 5.00</div></div></div><div class="gpamax" id="gpaRankMax"></div><div class="skyline" id="gpaRankSems"></div></div>
     <div class="big gpabox"><div class="lbl">Cumulative GPA <span class="small">(unweighted, all classes)</span></div><div class="gring" id="gpaCumRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaCum"></div><div class="gof">out of 5.00</div></div></div><div class="gpamax" id="gpaCumMax"></div><div class="skyline" id="gpaCumSems"></div></div>
     <div class="big gpabox"><div class="lbl">Weighted cumulative GPA <span class="small">(weighted, all classes)</span></div><div class="gring" id="gpaWcumRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaWcum"></div><div class="gof">out of 5.00</div></div></div><div class="gpamax" id="gpaWcumMax"></div><div class="skyline" id="gpaWcumSems"></div></div>
     <p class="ringkey small muted"><span class="k got"></span>Earned <span class="k miss"></span>Possible but not earned <span class="k none"></span>Not possible with these classes (out of 5.00)</p>
   </section>
   <section class="card" id="studentBox"></section>
+  <section class="card">
+    <h3>All of high school, by year</h3>
+    <table class="gpatable">
+      <thead><tr><th>Year</th><th class="num">Ranking GPA</th><th class="num">Cumulative GPA</th><th class="num">Weighted cumulative</th><th class="num" title="How many semester grades count toward the cumulative GPA">Semester grades</th></tr></thead>
+      <tbody id="hsYears"></tbody>
+    </table>
+    <p class="small muted" id="hsYearsNote" style="margin:10px 0 0"></p>
+  </section>
+  <h3 style="margin:22px 2px 10px">This year</h3>
   <p class="small muted" style="margin:-6px 2px 14px">Grades are filled in from Skyward. If you've tried what-if scores in a class, its current period uses that what-if grade instead. Change any of them to see what happens. Changed ones are purple.</p>
   ${SEMS.map(semTable).join('')}
+  <section class="card" id="pastCard">
+    <h3>Earlier years</h3>
+    <p class="small muted" style="margin:-4px 0 12px">Semester grades from before this school year: high school classes from earlier grades, and high school credit courses taken in middle school (from the class of 2030 on, only Algebra I and Geometry count). Skyward's earlier years aren't pulled yet, so type them in or paste them from Skyward's Academic History. They're saved only in this browser and in backups. When a pull finds a new school year, last year's classes move here by themselves.</p>
+    <table class="gpatable">
+      <thead><tr><th>Class</th><th>Taken in</th><th>GPA level</th><th title="Core classes (math, science, history, English) count toward the ranking GPA">Core</th><th class="num">Sem 1</th><th class="num">Sem 2</th><th class="num" title="Weighted points, core classes only (semester 1 / semester 2)">Ranking pts</th><th class="num" title="Unweighted points, 4.0 scale (semester 1 / semester 2)">Cumulative pts</th><th></th></tr></thead>
+      <tbody id="pastRows">${(state.past || []).map(pastRowHTML).join('')}</tbody>
+    </table>
+    <div class="row" style="margin-top:12px">
+      <button data-act="pastAdd">Add a class</button>
+      <button class="ghost" data-act="pastPaste" aria-expanded="false">Paste from Skyward</button>
+    </div>
+    <div id="pastPasteBox" hidden style="margin-top:12px">
+      <p class="small muted" style="margin:0 0 8px">In Skyward, open <b>Academic History</b>, select the table of a year (or all of them), copy, and paste here. Or type one class per line: name, then the semester 1 and 2 grades (for example <code class="k">Algebra I Honors 96 98</code>). Lines like "Grade 09" set the year for the classes after them.</p>
+      <textarea id="pastPasteText" placeholder="Paste here" aria-label="Earlier years to paste"></textarea>
+      <div class="row" style="margin-top:8px">
+        <label class="small muted row" style="gap:6px">Taken in, unless the paste says <select id="pastPasteGrade" aria-label="Taken in">${PAST_GRADES.map(([g, l]) => `<option value="${g}" ${g === defaultPastGrade() ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <button class="primary" data-act="pastRead">Read</button>
+        <button class="ghost" data-act="pastCancel">Cancel</button>
+      </div>
+      <div id="pastPreview"></div>
+    </div>
+  </section>
   <details class="card">
     <summary>How it's calculated</summary>
     <ul class="small" style="line-height:1.7">
@@ -807,6 +939,8 @@ function renderGPA() {
       <li><b>Weighted cumulative GPA</b> isn't a district GPA; it's shown for reference. It uses every class the cumulative GPA counts, but each gets points from its level's column (5.0, 4.5 or 4.0), like the ranking GPA.</li>
       <li><b>Max possible</b> is what each GPA would be if every semester grade so far were 100: the top of each class's level column (5.0, 4.5 or 4.0) for ranking and weighted cumulative, and 4.0 for cumulative.</li>
       <li>Levels: 3 = 5.0 Distinguished, 2 = 4.5 Honors, 1 = 4.0 Regular. Classes the guide doesn't count (like Student Senate) and Advisory don't count.</li>
+      <li><b>All of high school</b> averages every semester grade that counts, from every year: the ones under <b>Earlier years</b> and this year's. Each semester of each class counts once, so a year with more classes counts for more. <b>This year</b> uses only this school year's two semesters.</li>
+      <li>High school credit courses taken in middle school count toward the high school GPA. From the class of 2030 on, only <b>Algebra I</b> and <b>Geometry</b> do; other middle school courses are left out of it (crossed out under Earlier years).</li>
     </ul>
     <table class="gpatable small">
       <thead><tr><th>Numerical grade</th><th class="num">5.0 Distinguished</th><th class="num">4.5 Honors</th><th class="num">4.0 Regular</th></tr></thead>
@@ -820,10 +954,11 @@ function renderStudentBox() {
   const box = $('#studentBox'); if (!box) return;
   const st = studentInfo(), sk = state.student || {};
   const auto = sk.gradeLevel ? `From Skyward (grade ${sk.gradeLevel})` : sk.gradYear ? `From Skyward (class of ${sk.gradYear})` : 'Not set';
-  const opts = [`<option value="">${esc(auto)}</option>`, ...[9, 10, 11, 12].map(g => `<option value="${g}" ${state.studentOv?.gradeLevel === g ? 'selected' : ''}>Grade ${g}</option>`)].join('');
+  const opts = [`<option value="">${esc(auto)}</option>`, ...[8, 9, 10, 11, 12].map(g => `<option value="${g}" ${state.studentOv?.gradeLevel === g ? 'selected' : ''}>Grade ${g}</option>`)].join('');
   const notes = [];
   if (st.rules) notes.push(`Using Plano ISD's Academic Planning Guide for the <b>${RULES[st.rules].name}</b>${st.gradYear < 2028 ? ' (the closest guide to the class of ' + st.gradYear + ')' : ''}.`);
   if (st.rules === '2029') notes.push("Under these rules, online, eSchool and summer courses don't count toward the cumulative GPA. eSchool classes aren't shown here at all, and classes with Online in their name are left out of it; others taken that way can't be told apart here. Only the top 10% get a class rank on their transcript.");
+  if (st.gradeLevel && st.gradeLevel <= 8) notes.push(`In middle school, only high school credit courses count toward the high school GPA${st.rules === '2029' ? '' : ', and from the class of 2030 on only Algebra I and Geometry do'}. <b>All of high school</b> counts only those; <b>This year</b> shows every class.`);
   if (st.gradeLevel && st.gradeLevel < 11) notes.push('The district first calculates the ranking GPA in the fall of 11th grade. Until then, this is a preview.');
   if (!st.gradeLevel && !st.gradYear) notes.push("Skyward didn't show a grade level on the last pull. Pick one so the right year's rules are used.");
   box.innerHTML = `<div class="row" style="justify-content:space-between">
@@ -835,25 +970,57 @@ function refreshGPA() {
   renderSidebar();
   if (currentId !== GPA_ID) return;
   renderStudentBox();
-  const sum = gpaSummary();
-  const semLine = r => SEMS.map((sem, i) => `${sem.name}: ${fmtGpa(r.sems[i])}`).join(' · ');
-  $('#gpaRank').textContent = fmtGpa(sum.rank.overall);
-  $('#gpaCum').textContent = fmtGpa(sum.cum.overall);
-  const maxLine = (r, mx) => mx.overall == null ? '' : `Max possible: <b>${fmtGpa(mx.overall)}</b>`
-    + (r.overall != null ? ` <span class="muted">(${(mx.overall - r.overall).toFixed(2)} below)</span>` : '');
-  drawRing('#gpaRankRing', sum.rank.overall, sum.rankMax.overall);
-  drawRing('#gpaCumRing', sum.cum.overall, sum.cumMax.overall);
-  drawRing('#gpaWcumRing', sum.wcum.overall, sum.wcumMax.overall);
-  $('#gpaRankMax').innerHTML = maxLine(sum.rank, sum.rankMax);
-  $('#gpaCumMax').innerHTML = maxLine(sum.cum, sum.cumMax);
-  $('#gpaWcum').textContent = fmtGpa(sum.wcum.overall);
-  $('#gpaWcumMax').innerHTML = maxLine(sum.wcum, sum.wcumMax);
-  $('#gpaWcumMax').title = 'Your weighted cumulative GPA if every class you have so far had a 100, given each class\'s level';
-  $('#gpaWcumSems').textContent = semLine(sum.wcum);
-  $('#gpaRankMax').title = 'Your ranking GPA if every core class you have so far had a 100, given each class\'s level';
-  $('#gpaCumMax').title = 'Your cumulative GPA if every class you have so far had a 100';
-  $('#gpaRankSems').textContent = semLine(sum.rank);
-  $('#gpaCumSems').textContent = semLine(sum.cum);
+  const sum = gpaSummary(), hs = gpaScope() === 'hs';
+  // The rings: all of high school (with each year under them) or this year (with each semester).
+  const top = k => (hs ? sum.hs[k] : sum[k].overall);
+  const under = k => (hs
+    ? sum.years.filter(y => y.n || y.rankN).map(y => `${y.current ? 'This year' : y.label}: ${fmtGpa(y[k])}`).join(' · ')
+    : SEMS.map((sem, i) => `${sem.name}: ${fmtGpa(sum[k].sems[i])}`).join(' · '));
+  const maxLine = k => top(k + 'Max') == null ? '' : `Max possible: <b>${fmtGpa(top(k + 'Max'))}</b>`
+    + (top(k) != null ? ` <span class="muted">(${(top(k + 'Max') - top(k)).toFixed(2)} below)</span>` : '');
+  [['rank', 'Rank'], ['cum', 'Cum'], ['wcum', 'Wcum']].forEach(([k, id]) => {
+    $('#gpa' + id).textContent = fmtGpa(top(k));
+    drawRing(`#gpa${id}Ring`, top(k), top(k + 'Max'));
+    $(`#gpa${id}Max`).innerHTML = maxLine(k);
+    $(`#gpa${id}Sems`).textContent = under(k);
+  });
+  const sofar = hs ? 'you have so far in high school' : 'you have so far this year';
+  $('#gpaRankMax').title = `Your ranking GPA if every core class ${sofar} had a 100, given each class's level`;
+  $('#gpaCumMax').title = `Your cumulative GPA if every class ${sofar} had a 100`;
+  $('#gpaWcumMax').title = `Your weighted cumulative GPA if every class ${sofar} had a 100, given each class's level`;
+  const counted = sum.years.filter(y => y.n);
+  $('#gpaScopeNote').textContent = hs
+    ? `${sum.hs.n} semester grade${sum.hs.n === 1 ? '' : 's'}${counted.length > 1 ? ` across ${counted.length} years` : ''}`
+    : "This school year's two semesters only";
+  // All of high school, by year
+  const yearRow = (y, total) => `<tr${total ? ' class="totalrow"' : ''}><td>${total ? '<b>All of high school</b>' : esc(y.label.replace(/^./, ch => ch.toUpperCase()))}</td>`
+    + ['rank', 'cum', 'wcum'].map(k => `<td class="num pct">${total ? `<b>${fmtGpa(y[k])}</b>` : fmtGpa(y[k])}</td>`).join('')
+    + `<td class="num">${y.n}</td></tr>`;
+  $('#hsYears').innerHTML = sum.years.map(y => yearRow(y)).join('') + yearRow(sum.hs, true);
+  const notes = [];
+  if (!(state.past || []).length) notes.push('Only this year so far. Add earlier years below, including Algebra I or Geometry taken in middle school, to see your GPA for all of high school.');
+  const unset = (state.past || []).filter(p => p.grade == null).length;
+  if (unset) notes.push(`${unset} earlier class${unset === 1 ? " doesn't" : "es don't"} have a year picked yet; they're counted under "Year not set".`);
+  $('#hsYearsNote').textContent = notes.join(' ');
+  $('#hsYearsNote').hidden = !notes.length;
+  // Earlier years: points per semester, and whether each class counts.
+  const st = studentInfo(), rule = RULES[st.rules];
+  document.querySelectorAll('tr[data-pid]').forEach(tr => {
+    const p = (state.past || []).find(x => x.id === tr.dataset.pid); if (!p) return;
+    const lv = levelOf(p), out = pastOut(p, st), outCum = !!(rule && rule.notCum && rule.notCum.test(srcName(p)));
+    const sel = tr.querySelector('[data-plevel]'), core = tr.querySelector('[data-pcore]');
+    if (sel && +sel.value !== lv) sel.value = String(lv);
+    if (core) core.checked = isCore(p);
+    tr.querySelector('.ptag').innerHTML = p.name && !courseInfo(srcName(p)) ? GUESSED_TAG : '';
+    const pts = [0, 1].map(i => pastSem(p, i));
+    const line = f => (out || pts.every(g => g == null) ? '—' : pts.map(g => (g == null ? '—' : f(g))).join(' / '));
+    tr.querySelector('[data-ppts]').textContent = isCore(p) ? line(g => gpaPoints(g, lv).toFixed(1)) : '—';
+    tr.querySelector('[data-ppts]').title = out || (isCore(p) ? '' : 'Not a core class, so not in the ranking GPA');
+    tr.querySelector('[data-pcum]').textContent = outCum ? '—' : line(g => gpaPoints(g, 1).toFixed(1));
+    tr.querySelector('[data-pcum]').title = out || (outCum ? "Online and eSchool courses don't count toward the cumulative GPA under these rules" : '');
+    tr.classList.toggle('excl', !!out);
+    tr.title = out;
+  });
   SEMS.forEach((sem, si) => {
     const lab = $('#gpaSem' + si);
     if (lab) lab.textContent = sum.cum.counts[si] ? `· Ranking ${fmtGpa(sum.rank.sems[si])} · Cumulative ${fmtGpa(sum.cum.sems[si])} · Weighted cumulative ${fmtGpa(sum.wcum.sems[si])}` : '';
@@ -878,6 +1045,107 @@ function refreshGPA() {
   });
   const anyOv = state.classes.some(c => c.gpa && c.gpa.ov && Object.keys(c.gpa.ov).length);
   const rb = $('#gpaReset'); if (rb) rb.disabled = !anyOv;
+}
+
+// ---------- earlier years: add, remove, paste ----------
+let pastPending = null, pastSkipped = [];   // classes read from a paste, waiting to be added
+const TERM_HDR = /^(?:(?:NW|PR|Q|SE|S|SEM|T|EX)\s?\d{1,2}|FIN|FINAL|YR)$/i;
+const SEM_HDR = [/^(?:S|SEM|SEMESTER)\s?1$/i, /^(?:S|SEM|SEMESTER)\s?2$/i];
+// Reads classes and semester grades from text copied from Skyward's Academic History (tab-separated
+// cells, with a header row of term labels such as NW1 SE1 S1), or typed as "name S1 S2" per line.
+// A line like "Grade 09" or "8th grade" sets the year for the classes after it.
+function parsePastPaste(text, defGrade) {
+  const out = [], skipped = [];
+  let grade = defGrade, hdr = null;
+  const gradeIn = l => {
+    const m = l.match(/\bgrade(?:\s*level)?\s*[:\-]?\s*0?(\d{1,2})\b/i) || l.match(/\b0?(\d{1,2})(?:st|nd|rd|th)\s+grade\b/i);
+    const g = m ? +m[1] : null;
+    return g >= 6 && g <= 12 ? Math.max(8, g) : null;
+  };
+  const gradeNum = s => { const v = num(String(s ?? '').replace(/\*/g, '')); return v != null && v >= 0 && v <= 110 ? v : null; };
+  const GRADE_TOK = /(?:^|\s)\d{2,3}(?:\.\d+)?(?=\s|$)/g;
+  for (const raw of String(text || '').split(/\r?\n/)) {
+    const line = raw.trim(); if (!line) continue;
+    const tabbed = raw.includes('\t');
+    const cells = (tabbed ? raw.split('\t') : line.split(/\s{2,}/)).map(x => x.trim());
+    if (cells.filter(x => TERM_HDR.test(x)).length >= 2) { hdr = { s: SEM_HDR.map(re => cells.findIndex(x => re.test(x))), len: cells.length }; continue; }
+    const g = gradeIn(line);
+    if (g) { grade = g; continue; }
+    const nameIdx = cells.findIndex(x => /[A-Za-z]{2}/.test(x) && !/^period\b/i.test(x) && !TERM_HDR.test(x));
+    if (nameIdx < 0) continue;
+    let name = cells[nameIdx], s = [null, null];
+    if (hdr && tabbed && hdr.s.some(i => i >= 0)) {
+      const off = cells.length - hdr.len;   // rows can have a cell more or less than the header
+      s = hdr.s.map(i => (i >= 0 && i + off >= 0 ? gradeNum(cells[i + off]) : null));
+    } else {
+      const toks = (line.match(GRADE_TOK) || []).length;
+      const m = line.match(/^(.*?[A-Za-z].*?)\s+(\d{2,3}(?:\.\d+)?)(?:\s+(\d{2,3}(?:\.\d+)?))?$/);
+      if (m && toks <= 2) { name = m[1].trim(); s = [gradeNum(m[2]), m[3] != null ? gradeNum(m[3]) : null]; }
+      else if (toks > 2) { skipped.push(`${name} (more than two grades; copy the header row with S1 and S2 too)`); continue; }
+    }
+    if (s.every(v => v == null)) { if (!/^(class(es)?|course|description|name)$/i.test(name)) skipped.push(name); continue; }
+    out.push({ name, grade, s: s.map(v => (v == null ? '' : String(v))), keep: true });
+  }
+  return { rows: out, skipped };
+}
+function renderPastPreview() {
+  const box = $('#pastPreview'); if (!box) return;
+  if (!pastPending) { box.innerHTML = ''; return; }
+  const n = pastPending.filter(r => r.keep).length;
+  const yr = g => (PAST_GRADES.find(x => x[0] === g) || [, 'Year not set'])[1];
+  box.innerHTML = (pastPending.length ? `<div class="preview"><table class="gpatable">
+      <thead><tr><th></th><th>Class</th><th>Taken in</th><th class="num">Semester 1</th><th class="num">Semester 2</th></tr></thead>
+      <tbody>${pastPending.map((r, i) => `<tr><td><input type="checkbox" data-ppi="${i}" ${r.keep ? 'checked' : ''} aria-label="Add ${esc(r.name)}"></td><td>${esc(r.name)}</td><td>${yr(r.grade)}</td><td class="num pct">${esc(r.s[0] || '—')}</td><td class="num pct">${esc(r.s[1] || '—')}</td></tr>`).join('')}</tbody>
+    </table></div>` : '<p class="warnline">No classes with semester grades found in that text.</p>')
+    + (pastSkipped.length ? `<p class="small muted" style="margin:8px 0 0">Skipped ${pastSkipped.length} line${pastSkipped.length === 1 ? '' : 's'} with no semester grades: ${esc(pastSkipped.slice(0, 4).join(', '))}${pastSkipped.length > 4 ? '…' : ''}</p>` : '')
+    + (pastPending.length ? `<div class="row" style="margin-top:10px"><button class="primary" data-act="pastImport" ${n ? '' : 'disabled'}>Add ${n} class${n === 1 ? '' : 'es'}</button></div>` : '');
+}
+function pastAction(act, b) {
+  const keepScroll = fn => { const y = window.scrollY; fn(); window.scrollTo(0, y); };
+  if (act === 'pastAdd') {
+    const p = { id: uid(), name: '', grade: defaultPastGrade(), s: ['', ''] };
+    (state.past = state.past || []).push(p);
+    $('#pastRows').insertAdjacentHTML('beforeend', pastRowHTML(p));
+    save(); refreshGPA();
+    $(`tr[data-pid="${p.id}"] [data-pname]`)?.focus();
+    return;
+  }
+  if (act === 'pastDel') {
+    const tr = b.closest('tr[data-pid]'), p = (state.past || []).find(x => x.id === tr?.dataset.pid); if (!p) return;
+    if ((p.name || p.s.some(Boolean)) && b.dataset.armed !== '1') {
+      b.dataset.armed = '1'; b.textContent = 'Remove?'; b.classList.add('danger');
+      setTimeout(() => { if (b.isConnected) { b.dataset.armed = ''; b.textContent = '✕'; b.classList.remove('danger'); } }, 4000);
+      return;
+    }
+    state.past = state.past.filter(x => x !== p);
+    tr.remove(); save(); refreshGPA(); return;
+  }
+  if (act === 'pastPaste') {
+    const box = $('#pastPasteBox'); box.hidden = !box.hidden;
+    b.setAttribute('aria-expanded', String(!box.hidden));
+    if (!box.hidden) $('#pastPasteText').focus();
+    return;
+  }
+  if (act === 'pastCancel') {
+    pastPending = null; pastSkipped = []; $('#pastPasteText').value = ''; $('#pastPasteBox').hidden = true;
+    main.querySelector('[data-act="pastPaste"]')?.setAttribute('aria-expanded', 'false');
+    return;
+  }
+  if (act === 'pastRead') {
+    const r = parsePastPaste($('#pastPasteText').value, +$('#pastPasteGrade').value);
+    pastPending = r.rows; pastSkipped = r.skipped; renderPastPreview(); return;
+  }
+  if (act === 'pastImport' && pastPending) {
+    // Same class in the same year: its grades are updated instead of adding it twice.
+    const key = p => normCourse(p.name) + '|' + p.grade;
+    pastPending.filter(r => r.keep).forEach(r => {
+      const old = (state.past = state.past || []).find(x => key(x) === key(r));
+      if (old) r.s.forEach((v, i) => { if (v !== '') old.s[i] = v; });
+      else state.past.push({ id: uid(), name: r.name, grade: r.grade, s: r.s.slice() });
+    });
+    pastPending = null; pastSkipped = [];
+    save(); keepScroll(renderGPA);
+  }
 }
 
 // ---------- rendering ----------
@@ -905,7 +1173,8 @@ function renderSidebar() {
   updateFavicon();
   const ul = $('#classlist');
   const gs = state.classes.length ? gpaSummary() : null;
-  const gpaLi = state.classes.length ? `<li data-id="${GPA_ID}" class="${currentId === GPA_ID ? 'active' : ''}"><span class="nm"><b>GPA calculator</b></span><span class="pill" title="Ranking GPA (weighted, core classes)">${gs && gs.rank.overall != null ? gs.rank.overall.toFixed(2) : '—'}</span></li>` : '';
+  const head = gs ? headRank(gs) : null;
+  const gpaLi = state.classes.length ? `<li data-id="${GPA_ID}" class="${currentId === GPA_ID ? 'active' : ''}"><span class="nm"><b>GPA calculator</b></span><span class="pill" title="Ranking GPA (weighted, core classes), ${gpaScope() === 'hs' ? 'all of high school' : 'this year'}">${head != null ? head.toFixed(2) : '—'}</span></li>` : '';
   ul.innerHTML = gpaLi + (state.classes.length ? state.classes.map(c => {
     const p = shownPct(c);
     return `<li data-id="${c.id}" class="${c.id === currentId ? 'active' : ''}"><span class="nm">${esc(c.name)}</span><span class="pill ${tone(p)}">${p == null ? '—' : p.toFixed(2)}</span></li>`;
@@ -982,6 +1251,11 @@ function sampleState() {
       [['Vocab quiz', 19, 20], ['Workbook pages', 10, 10]]),
   ] });
   s.student = { gradeLevel: 10, gradYear: null };
+  // Last year (grade 9) and Algebra I from middle school, for the all-of-high-school GPA.
+  s.past = [['Algebra I Honors', 8, 96, 98], ['English I Honors', 9, 91, 88], ['Geometry Honors', 9, 94, 92],
+    ['Biology Honors', 9, 93, 95], ['World Geography Honors', 9, 95, 96], ['Spanish I', 9, 97, 98],
+    ['Health I', 9, 96, null], ['Art I 2D Design and Drawing', 9, null, 99]]
+    .map(([name, grade, a, b]) => ({ id: uid(), name, grade, s: [a == null ? '' : String(a), b == null ? '' : String(b)] }));
   s.classes.forEach(c => {
     const p = String(Math.round(calc(c, false).pct));
     c.termGrades = [{ label: 'NW1', grade: String(c.nw1) }, { label: 'NW2', grade: p, current: true }];
@@ -1284,7 +1558,7 @@ function renderSettings() {
   // Grade level
   const st = studentInfo(), sk = state.student || {};
   const auto = sk.gradeLevel ? `From Skyward (grade ${sk.gradeLevel})` : sk.gradYear ? `From Skyward (class of ${sk.gradYear})` : 'Not set';
-  $('#setGradeSel').innerHTML = [`<option value="">${esc(auto)}</option>`, ...[9, 10, 11, 12].map(g => `<option value="${g}" ${state.studentOv?.gradeLevel === g ? 'selected' : ''}>Grade ${g}</option>`)].join('');
+  $('#setGradeSel').innerHTML = [`<option value="">${esc(auto)}</option>`, ...[8, 9, 10, 11, 12].map(g => `<option value="${g}" ${state.studentOv?.gradeLevel === g ? 'selected' : ''}>Grade ${g}</option>`)].join('');
   $('#setGradeNote').textContent = st.rules ? `Using the GPA rules for the ${RULES[st.rules].name}.` : "Picks which year's GPA rules are used. Skyward usually fills this in.";
   $('#setIncog').checked = incogOn();
   $('#setAccountCard').hidden = demo;
@@ -1439,6 +1713,15 @@ $('#eraseBtn').addEventListener('click', () => {
 const main = $('#main');
 main.addEventListener('input', e => {
   if (currentId === GPA_ID) {
+    const pr = e.target.closest('tr[data-pid]');
+    if (pr) {
+      const p = (state.past || []).find(x => x.id === pr.dataset.pid); if (!p) return;
+      const t = e.target;
+      if (t.hasAttribute('data-pname')) { p.name = t.value; delete p.skyName; }
+      else if (t.dataset.pterm != null) p.s[+t.dataset.pterm] = t.value.trim();
+      else return;
+      save(); refreshGPA(); return;
+    }
     const t = e.target, tr = t.closest('tr[data-gcid]');
     if (!tr || !t.dataset.gterm) return;
     const c = state.classes.find(x => x.id === tr.dataset.gcid); if (!c) return;
@@ -1480,6 +1763,23 @@ main.addEventListener('input', e => {
 });
 main.addEventListener('change', e => {
   if (currentId === GPA_ID) {
+    const pr = e.target.closest('tr[data-pid]');
+    if (pr) {
+      const p = (state.past || []).find(x => x.id === pr.dataset.pid); if (!p) return;
+      const t = e.target;
+      if (t.hasAttribute('data-pgrade')) {
+        p.grade = t.value ? +t.value : null;
+        t.querySelector('option[value=""]')?.remove();
+      } else if (t.hasAttribute('data-plevel')) {
+        p.gpa = p.gpa || {}; p.gpa.level = +t.value;
+      } else if (t.hasAttribute('data-pcore')) {
+        p.gpa = p.gpa || {};
+        const def = (() => { const i = courseInfo(srcName(p)); return i ? i.rank : guessCore(srcName(p)); })();
+        if (t.checked === def) delete p.gpa.core; else p.gpa.core = t.checked;
+      } else return;
+      save(); refreshGPA(); return;
+    }
+    if (e.target.dataset.ppi != null && pastPending) { pastPending[+e.target.dataset.ppi].keep = e.target.checked; renderPastPreview(); return; }
     const t = e.target, tr = t.closest('tr[data-gcid]');
     if (t.id === 'gradeSel') {
       if (t.value) state.studentOv = { gradeLevel: +t.value }; else delete state.studentOv;
@@ -1532,6 +1832,12 @@ main.addEventListener('click', e => {
     renderMain(); $('#wiToggle')?.focus({ preventScroll: true }); return;
   }
   if (act === 'gpaReset') { state.classes.forEach(x => { if (x.gpa) delete x.gpa.ov; }); save(); renderGPA(); return; }
+  if (act === 'scope') {
+    state.gpaScope = b.dataset.scope === 'year' ? 'year' : 'hs';
+    main.querySelectorAll('[data-act="scope"]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    save(); refreshGPA(); return;
+  }
+  if (act.startsWith('past')) return pastAction(act, b);
   if (!c) return;
   const tr = b.closest('tr[data-aid]');
   const a = tr ? c.assignments.find(x => x.id === tr.dataset.aid) : null;
@@ -1651,7 +1957,62 @@ function saveLevels(classes) {
   fetch('/api/levels', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: state.userId, levels }) }).catch(() => {});
 }
 
+// ---------- a new school year ----------
+// School years run August to July: a pull in Nov 2026 is in the 2026-27 year (2027).
+const schoolYearOf = iso => { const d = new Date(iso); return isNaN(d) ? null : d.getFullYear() + (d.getMonth() >= 7 ? 1 : 0); };
+// A class's semester grade as Skyward posted it: its S1/S2 column, or else worked out from the
+// posted periods and exam (no what-if scores or changes made in the GPA calculator).
+function postedSemGrade(c, sem) {
+  const posted = label => num((c.termGrades || []).find(t => t.label === label)?.grade);
+  const s = posted(sem.sky);
+  if (s != null) return s;
+  let tot = 0, w = 0;
+  for (const [label, , wt] of sem.parts) { const v = posted(label); if (v != null) { tot += v * wt; w += wt; } }
+  return w ? Math.round(tot / w * 100) / 100 : null;
+}
+let lastRollover = 0;   // classes moved to Earlier years by the last pull
+// When a pull is from a new school year, last year's classes move to Earlier years (with their
+// semester grades and GPA settings) instead of mixing into this year's GPA.
+function rolloverIfNewYear(data) {
+  lastRollover = 0;
+  if (!state.classes.length || !state.lastPulled || !data || !Array.isArray(data.classes) || !data.classes.length) return 0;
+  const oldG = state.student && state.student.gradeLevel, newG = data.student && data.student.gradeLevel;
+  let newYear;
+  if (oldG && newG) newYear = newG > oldG;
+  else {
+    const a = schoolYearOf(state.lastPulled), b = schoolYearOf(data.pulledAt);
+    newYear = !!(a && b && b > a);
+    // In early August Skyward can still show last year's classes: the same grades means the same year.
+    const sig = c => JSON.stringify((c.termGrades || []).map(t => [t.label, t.grade]));
+    if (newYear && data.classes.some(nc => {
+      const oc = state.classes.find(c => classKey(c) === String(nc.name || '').trim().toLowerCase());
+      return oc && (nc.termGrades || []).length >= 2 && sig(oc) === sig(nc);
+    })) newYear = false;
+  }
+  if (!newYear) return 0;
+  const grade = studentInfo().gradeLevel || (newG ? newG - 1 : null);
+  const moved = [];
+  state.classes.forEach(c => {
+    const s = SEMS.map(sem => postedSemGrade(c, sem));
+    if (s.every(v => v == null)) return;
+    const p = { id: uid(), name: c.name, grade: grade ? Math.max(8, grade) : null, s: s.map(v => (v == null ? '' : String(v))) };
+    if (srcName(c) !== c.name) p.skyName = srcName(c);
+    if (c.gpa && (c.gpa.level != null || typeof c.gpa.core === 'boolean')) p.gpa = { level: c.gpa.level, core: c.gpa.core };
+    moved.push(p);
+  });
+  state.past = (state.past || []).concat(moved);
+  state.classes = [];
+  // A grade level picked by hand was for last year.
+  if (state.studentOv && state.studentOv.gradeLevel) {
+    if (newG) delete state.studentOv; else state.studentOv.gradeLevel = Math.min(12, state.studentOv.gradeLevel + 1);
+    saveGradeLevel();
+  }
+  lastRollover = moved.length;
+  return moved.length;
+}
+
 function applySkyward() {
+  rolloverIfNewYear(sky);
   sky.classes = sky.classes.filter(sc => !isHiddenClass(sc));
   sky.classes.forEach(sc => {
     const fresh = normalize({ classes: [JSON.parse(JSON.stringify(sc))] }).classes[0];
@@ -1831,7 +2192,7 @@ async function callPull(login, quick, capture) {
     state.userId = user.id;
     state.savedLevels = user.levels && typeof user.levels === 'object' ? user.levels : {};
     // Grade level saved to the account wins; one picked here before signing in is uploaded.
-    if ([9, 10, 11, 12].includes(user.gradeLevel)) state.studentOv = { gradeLevel: user.gradeLevel };
+    if ([8, 9, 10, 11, 12].includes(user.gradeLevel)) state.studentOv = { gradeLevel: user.gradeLevel };
     else if (state.studentOv?.gradeLevel) saveGradeLevel();
     // Tutorial already seen on another device: don't start it here. Seen here first: save it.
     let seen = false; try { seen = !!localStorage.getItem(TOUR_KEY); } catch (e) {}
@@ -2129,7 +2490,8 @@ async function doPull(login) {
   if (j.ok) {
     sky = j.data; lastFailure = null; lastNotes = { notes: j.notes, detailsHtml: j.detailsHtml }; applySkyward();
     if ((j.notes || []).length) $('#skyHelp').open = true;
-    msg.textContent = `Updated ${sky.classes.length} class${sky.classes.length === 1 ? '' : 'es'}.`;
+    msg.textContent = `Updated ${sky.classes.length} class${sky.classes.length === 1 ? '' : 'es'}.`
+      + (lastRollover ? ` New school year: last year's ${lastRollover} class${lastRollover === 1 ? '' : 'es'} moved to Earlier years in the GPA calculator.` : '');
     const a = loadJ(AUTO_KEY, {}); a.lastChecked = Date.now(); saveJ(AUTO_KEY, a);
   } else {
     lastFailure = j;
@@ -2232,6 +2594,7 @@ function diffGrades(newClasses) {
 
 // Update class-level grades from a quick check without touching assignments.
 function applyQuick(data) {
+  rolloverIfNewYear(data);
   const key = n => String(n || '').trim().toLowerCase();
   for (const nc of data.classes) {
     if (isHiddenClass(nc)) continue;
@@ -2364,7 +2727,7 @@ function signOut() {
 // Each hidden grade is covered by a blurred, made-up number; the real one shows only when you click it.
 const INCOG_KEY = 'mygrades.incog';
 const MASKED = '.pill, .big .num, td.pct, .catgrade, .gpamax, .skyline, .result, .rscore';
-const MASKED_INPUTS = 'input[data-af=score], input[data-gterm], input[data-na=score]';
+const MASKED_INPUTS = 'input[data-af=score], input[data-gterm], input[data-pterm], input[data-na=score]';
 const incogOn = () => document.body.classList.contains('incog');
 const rnd = n => Math.floor(Math.random() * n);
 const fakeNum = m => {
