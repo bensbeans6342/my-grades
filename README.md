@@ -77,6 +77,10 @@ Academic Planning Guide (classes of 2030 & 2031); classes not found there are ma
 Either can be changed. Type in any grade, like a semester exam score, to see
 how it changes both GPAs.
 
+Pulls only read the current year. The ranking GPA covers **all of high school** once you add
+earlier classes and their semester grades under **Past high school years**; they're saved only
+in your browser. The cumulative GPAs cover this year.
+
 Your grades stay in that browser. To use another device, use **Backup & data** >
 **Export backup** and **Import backup**, or just pull again there.
 
