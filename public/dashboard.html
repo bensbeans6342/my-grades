@@ -153,7 +153,12 @@ details.card[open]>summary{margin-bottom:10px}
 .sync[hidden]{display:none}
 .gpatable td,.gpatable th{padding:6px}
 .gpatable td input{width:70px}
-.gpatable select{max-width:190px}
+.semhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.semhead h3{margin:0}
+.gpadlg{width:min(560px,calc(100vw - 24px));max-height:85vh;overflow:auto;color:var(--ink);margin:auto}
+.gpadlg::backdrop{background:rgba(0,0,0,.45)}
+.gpadlg select{width:190px;max-width:100%}
+.gpadlg input[type=checkbox]{width:auto}
 input.gchanged{color:var(--wi);font-weight:700}
 .autobox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;background:var(--bg)}
 .autobox label.check{display:flex;gap:8px;align-items:flex-start;font-size:14px;font-weight:600}
@@ -764,22 +769,22 @@ function drawRing(sel, got, max) {
 function renderGPA() {
   const m = $('#main');
   const classes = state.classes;
+  const dlgOpen = !!$('#gpaDlg')?.open;
+  const guessedTag = c => courseInfo(srcName(c)) ? '' : ' <span class="tag" title="Not found in the Plano ISD course guide, so its level and core status are guessed from the name. Check them in Settings.">guessed</span>';
   const semTable = (sem, si) => `
   <section class="card">
-    <h3>${sem.name} <span class="muted small" id="gpaSem${si}"></span></h3>
+    <div class="semhead"><h3>${sem.name} <span class="muted small" id="gpaSem${si}"></span></h3><button data-act="gpaSettings" title="Change GPA levels and core classes">⚙ Settings</button></div>
     <table class="gpatable">
-      <thead><tr><th>Class</th><th>GPA level</th><th title="Core classes (math, science, history, English) count toward the ranking GPA">Core</th>${sem.parts.map(([l, n]) => `<th class="num">${n}<br><span class="muted">${l}</span></th>`).join('')}<th class="num">Semester</th><th class="num" title="Weighted points, core classes only">Ranking pts</th><th class="num" title="Unweighted points (4.0 scale)">Cumulative pts</th></tr></thead>
+      <thead><tr><th>Class</th>${sem.parts.map(([l, n]) => `<th class="num">${n}<br><span class="muted">${l}</span></th>`).join('')}<th class="num">Semester</th><th class="num" title="Weighted points, core classes only">Ranking pts</th><th class="num" title="Unweighted points (4.0 scale)">Cumulative pts</th></tr></thead>
       <tbody>${classes.map(c => `<tr data-gcid="${c.id}">
-        <td>${esc(c.name)}${courseInfo(srcName(c)) ? '' : ' <span class="tag" title="Not found in the Plano ISD course guide, so its level and core status are guessed from the name. Check them.">guessed</span>'}</td>
-        <td><select data-glevel aria-label="Level">${[3, 2, 1, 0].map(v => `<option value="${v}" ${levelOf(c) === v ? 'selected' : ''}>${LEVELS[v]}</option>`).join('')}</select></td>
-        <td><input type="checkbox" data-gcore ${isCore(c) ? 'checked' : ''} aria-label="${esc(c.name)} is a core class"></td>
+        <td>${esc(c.name)}${guessedTag(c)}</td>
         ${sem.parts.map(([l]) => {
           const ov = c.gpa && c.gpa.ov && c.gpa.ov[l] !== undefined;
           const d = defaultTerm(c, l);
           return `<td class="num"><input data-gterm="${l}" inputmode="decimal" class="${ov ? 'gchanged' : ''}" value="${esc(ov ? c.gpa.ov[l] : (d ?? ''))}" placeholder="—" aria-label="${esc(c.name)} ${l}"></td>`;
         }).join('')}
         <td class="num pct" data-gsem="${si}"></td><td class="num pct" data-gpts="${si}"></td><td class="num pct" data-gcum="${si}"></td>
-      </tr>`).join('') || '<tr><td colspan="9" class="muted small">No classes yet. Pull from Skyward or add a class.</td></tr>'}</tbody>
+      </tr>`).join('') || '<tr><td colspan="7" class="muted small">No classes yet. Pull from Skyward or add a class.</td></tr>'}</tbody>
     </table>
   </section>`;
   m.innerHTML = `
@@ -798,12 +803,12 @@ function renderGPA() {
     <ul class="small" style="line-height:1.7">
       <li>GPA is calculated by semester. Each semester has two grading periods and one semester exam.</li>
       <li>In each grading period: <b>Major = 60%</b>, <b>Daily/Minor = 40%</b>.</li>
-      <li>Semester grade: <b>Period 1 = 40%</b>, <b>Period 2 = 40%</b>, <b>Semester exam = 20%</b>. Before the exam, it's the average of the periods so far ("so far").</li>
+      <li>Semester grade: <b>Period 1 = 40%</b>, <b>Period 2 = 40%</b>, <b>Semester exam = 20%</b>. Before the exam, it's the average of the periods so far.</li>
       <li>Each semester grade is rounded to a whole number and looked up below.</li>
       <li><b>Ranking GPA</b> is weighted: each core class (math, science, history/social studies, English) gets points from its level's column (5.0, 4.5 or 4.0), then they're averaged.</li>
       <li><b>Cumulative GPA</b> is unweighted: every class that counts gets points from the 4.0 Regular column, whatever its level, then they're averaged.</li>
       <li>Each class's level and whether it counts toward the ranking GPA come from Plano ISD's Academic Planning Guide (classes of 2030 &amp; 2031): ranking GPA counts the English, math, social studies and science courses the guide marks "Rank". A few other courses count too, such as AP Computer Science A, PLTW engineering, Food Science, Forensic Science and Accounting II Honors.</li>
-      <li>Classes marked <span class="tag">guessed</span> aren't in the guide under that name, so their level and core status are guessed from the name. Change the level or tick <b>Core</b> to fix them.</li>
+      <li>Classes marked <span class="tag">guessed</span> aren't in the guide under that name, so their level and core status are guessed from the name. Change the level or tick <b>Core</b> in <b>Settings</b> above a semester table to fix them.</li>
       <li><b>Weighted cumulative GPA</b> isn't a district GPA; it's shown for reference. It uses every class the cumulative GPA counts, but each gets points from its level's column (5.0, 4.5 or 4.0), like the ranking GPA.</li>
       <li><b>Max possible</b> is what each GPA would be if every semester grade so far were 100: the top of each class's level column (5.0, 4.5 or 4.0) for ranking and weighted cumulative, and 4.0 for cumulative.</li>
       <li>Levels: 3 = 5.0 Distinguished, 2 = 4.5 Honors, 1 = 4.0 Regular. Classes the guide doesn't count (like Student Senate) and Advisory don't count.</li>
@@ -813,7 +818,19 @@ function renderGPA() {
       <tbody>${GPA_TABLE.map((r, i) => `<tr><td>${i === 0 ? '97 and above' : r[0] === 70 ? '70' : `${r[0]}–${GPA_TABLE[i - 1][0] - 1}`}</td><td class="num">${r[1].toFixed(1)}</td><td class="num">${r[2].toFixed(1)}</td><td class="num">${r[3].toFixed(1)}</td></tr>`).join('')}
         <tr><td>Below 70</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr></tbody>
     </table>
-  </details>`;
+  </details>
+  <dialog id="gpaDlg" class="card gpadlg" aria-labelledby="gpaDlgTitle">
+    <div class="semhead"><h3 id="gpaDlgTitle">GPA settings</h3><button class="primary" data-act="gpaSettingsClose">Done</button></div>
+    <table>
+      <thead><tr><th>Class</th><th>GPA level</th><th title="Core classes (math, science, history, English) count toward the ranking GPA">Core</th></tr></thead>
+      <tbody>${classes.map(c => `<tr data-gcid="${c.id}">
+        <td>${esc(c.name)}${guessedTag(c)}</td>
+        <td><select data-glevel aria-label="${esc(c.name)} GPA level">${[3, 2, 1, 0].map(v => `<option value="${v}" ${levelOf(c) === v ? 'selected' : ''}>${LEVELS[v]}</option>`).join('')}</select></td>
+        <td><input type="checkbox" data-gcore ${isCore(c) ? 'checked' : ''} aria-label="${esc(c.name)} is a core class"></td>
+      </tr>`).join('') || '<tr><td colspan="3" class="muted small">No classes yet. Pull from Skyward or add a class.</td></tr>'}</tbody>
+    </table>
+  </dialog>`;
+  if (dlgOpen) $('#gpaDlg').showModal();
   refreshGPA();
 }
 function renderStudentBox() {
@@ -858,7 +875,7 @@ function refreshGPA() {
     const lab = $('#gpaSem' + si);
     if (lab) lab.textContent = sum.cum.counts[si] ? `· Ranking ${fmtGpa(sum.rank.sems[si])} · Cumulative ${fmtGpa(sum.cum.sems[si])} · Weighted cumulative ${fmtGpa(sum.wcum.sems[si])}` : '';
   });
-  document.querySelectorAll('tr[data-gcid]').forEach(tr => {
+  document.querySelectorAll('.gpatable tr[data-gcid]').forEach(tr => {
     const c = state.classes.find(x => x.id === tr.dataset.gcid); if (!c) return;
     const lv = levelOf(c);
     SEMS.forEach((sem, si) => {
@@ -866,7 +883,7 @@ function refreshGPA() {
       const cell = tr.querySelector(`[data-gsem="${si}"]`), pts = tr.querySelector(`[data-gpts="${si}"]`), cum = tr.querySelector(`[data-gcum="${si}"]`);
       if (!cell) return;
       if (!g) { cell.textContent = '—'; cell.className = 'num pct'; pts.textContent = '—'; cum.textContent = '—'; return; }
-      cell.innerHTML = `${g.avg.toFixed(2)}${g.complete ? '' : ' <span class="muted small" style="font-weight:400">so far</span>'}`;
+      cell.innerHTML = `${g.avg.toFixed(2)}`;
       cell.className = 'num pct ' + tone(g.avg);
       pts.textContent = lv && isCore(c) ? gpaPoints(g.avg, lv).toFixed(1) : '—';
       pts.title = !lv ? "Doesn't count" : isCore(c) ? '' : 'Not a core class, so not in the ranking GPA';
@@ -1531,6 +1548,8 @@ main.addEventListener('click', e => {
     if (!whatIf) { clearWhatIf(); save(); renderSidebar(); }
     renderMain(); $('#wiToggle')?.focus({ preventScroll: true }); return;
   }
+  if (act === 'gpaSettings') return $('#gpaDlg').showModal();
+  if (act === 'gpaSettingsClose') return $('#gpaDlg').close();
   if (act === 'gpaReset') { state.classes.forEach(x => { if (x.gpa) delete x.gpa.ov; }); save(); renderGPA(); return; }
   if (!c) return;
   const tr = b.closest('tr[data-aid]');
