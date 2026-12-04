@@ -13,7 +13,8 @@
   // Your grade page. Files in /public are served as-is; /api/pull goes to src/index.js.
   "assets": { "directory": "./public", "binding": "ASSETS" },
 
-  // Each user's GPA level and Core choice per class, under a one-way hash of their username.
+  // Each user's GPA level and Core choice per class, and their school and lunch for the bell
+  // schedule, under a one-way hash of their username.
   // No passwords or grades are stored.
   "d1_databases": [
     { "binding": "DB", "database_name": "my-grades", "database_id": "b45414cc-ac6b-4c60-8554-07ce776cc48a" }

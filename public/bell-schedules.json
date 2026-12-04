@@ -1,0 +1,820 @@
+{
+  "format": {
+    "times": "24-hour HH:MM, local time",
+    "blocks": "Each school's day in order. A block with 'lunches' is split by lunch group; each group lists its segments in time order.",
+    "types": [
+      "class",
+      "lunch",
+      "advisory",
+      "study_hall"
+    ]
+  },
+  "schools": [
+    {
+      "id": "academy",
+      "name": "Academy High School",
+      "schoolYear": null,
+      "scheduleName": "Regular A/B Block Schedule",
+      "notes": [
+        "Times are the same for A and B days.",
+        "Period 1A/1B is marked * and Period 8A/8B is marked ** on the source; the footnotes were not in the screenshot."
+      ],
+      "blocks": [
+        {
+          "period": "1A/1B",
+          "label": "Period 1A/1B",
+          "type": "class",
+          "start": "09:05",
+          "end": "09:52"
+        },
+        {
+          "period": "2A/2B",
+          "label": "Period 2A/2B",
+          "type": "class",
+          "start": "09:55",
+          "end": "10:42"
+        },
+        {
+          "period": "3A/3B",
+          "label": "Project Time 3A/3B",
+          "type": "class",
+          "start": "10:45",
+          "end": "11:35"
+        },
+        {
+          "period": "4A/4B",
+          "label": "Titan Time 4A/4B",
+          "type": "class",
+          "start": "11:38",
+          "end": "12:18"
+        },
+        {
+          "period": "lunch",
+          "label": "Lunch",
+          "type": "lunch",
+          "start": "12:18",
+          "end": "13:18"
+        },
+        {
+          "period": "5A/5B",
+          "label": "Period 5A/5B",
+          "type": "class",
+          "start": "13:18",
+          "end": "14:05"
+        },
+        {
+          "period": "6A/6B",
+          "label": "Period 6A/6B",
+          "type": "class",
+          "start": "14:08",
+          "end": "14:55"
+        },
+        {
+          "period": "7A/7B",
+          "label": "Period 7A/7B",
+          "type": "class",
+          "start": "14:58",
+          "end": "15:45"
+        },
+        {
+          "period": "8A/8B",
+          "label": "Period 8A/8B",
+          "type": "class",
+          "start": "15:48",
+          "end": "16:35"
+        }
+      ]
+    },
+    {
+      "id": "clark",
+      "name": "Clark High School",
+      "schoolYear": null,
+      "notes": [
+        "4th Period is Advisory and includes announcements.",
+        "5th is the lunch period (12:18-1:54); the lunch group times inside it aren't listed yet."
+      ],
+      "blocks": [
+        {
+          "period": "1",
+          "label": "1st Period",
+          "type": "class",
+          "start": "09:05",
+          "end": "09:52"
+        },
+        {
+          "period": "2",
+          "label": "2nd Period",
+          "type": "class",
+          "start": "09:57",
+          "end": "10:44"
+        },
+        {
+          "period": "3",
+          "label": "3rd Period",
+          "type": "class",
+          "start": "10:49",
+          "end": "11:36"
+        },
+        {
+          "period": "4",
+          "label": "4th Period / Advisory",
+          "type": "advisory",
+          "start": "11:41",
+          "end": "12:13"
+        },
+        {
+          "period": "5",
+          "label": "5th Period (Lunch)",
+          "type": "class",
+          "start": "12:18",
+          "end": "13:54"
+        },
+        {
+          "period": "6",
+          "label": "6th Period",
+          "type": "class",
+          "start": "13:59",
+          "end": "14:46"
+        },
+        {
+          "period": "7",
+          "label": "7th Period",
+          "type": "class",
+          "start": "14:51",
+          "end": "15:38"
+        },
+        {
+          "period": "8",
+          "label": "8th Period",
+          "type": "class",
+          "start": "15:43",
+          "end": "16:30"
+        }
+      ]
+    },
+    {
+      "id": "jasper",
+      "name": "Jasper High School",
+      "schoolYear": "2026-2027",
+      "notes": [
+        "8 periods, 48-minute periods, 5-minute passing periods.",
+        "6th Period includes announcements.",
+        "4th and 5th periods are split by lunch group; each group has 4th or 5th as class and the other as study hall."
+      ],
+      "blocks": [
+        {
+          "period": "1",
+          "label": "1st Period",
+          "type": "class",
+          "start": "09:05",
+          "end": "09:53"
+        },
+        {
+          "period": "2",
+          "label": "2nd Period",
+          "type": "class",
+          "start": "09:58",
+          "end": "10:46"
+        },
+        {
+          "period": "3",
+          "label": "3rd Period",
+          "type": "class",
+          "start": "10:51",
+          "end": "11:39"
+        },
+        {
+          "period": "4-5",
+          "label": "4th/5th Period / Lunch",
+          "start": "11:41",
+          "end": "13:47",
+          "lunches": {
+            "A": [
+              {
+                "label": "A Lunch",
+                "type": "lunch",
+                "start": "11:41",
+                "end": "12:11"
+              },
+              {
+                "label": "4th Period",
+                "period": "4",
+                "type": "class",
+                "start": "12:12",
+                "end": "13:02"
+              },
+              {
+                "label": "5th Period Study Hall",
+                "period": "5",
+                "type": "study_hall",
+                "start": "13:02",
+                "end": "13:45"
+              }
+            ],
+            "B": [
+              {
+                "label": "4th Period Study Hall",
+                "period": "4",
+                "type": "study_hall",
+                "start": "11:44",
+                "end": "12:13"
+              },
+              {
+                "label": "B Lunch",
+                "type": "lunch",
+                "start": "12:13",
+                "end": "12:43"
+              },
+              {
+                "label": "5th Period",
+                "period": "5",
+                "type": "class",
+                "start": "12:44",
+                "end": "13:34"
+              },
+              {
+                "label": "4th Period Study Hall",
+                "period": "4",
+                "type": "study_hall",
+                "start": "13:34",
+                "end": "13:45"
+              }
+            ],
+            "C": [
+              {
+                "label": "4th Period",
+                "period": "4",
+                "type": "class",
+                "start": "11:44",
+                "end": "12:34"
+              },
+              {
+                "label": "5th Period Study Hall",
+                "period": "5",
+                "type": "study_hall",
+                "start": "12:34",
+                "end": "12:45"
+              },
+              {
+                "label": "C Lunch",
+                "type": "lunch",
+                "start": "12:45",
+                "end": "13:15"
+              },
+              {
+                "label": "5th Period Study Hall",
+                "period": "5",
+                "type": "study_hall",
+                "start": "13:16",
+                "end": "13:45"
+              }
+            ],
+            "D": [
+              {
+                "label": "4th Period",
+                "period": "4",
+                "type": "class",
+                "start": "11:44",
+                "end": "12:34"
+              },
+              {
+                "label": "5th Period Study Hall",
+                "period": "5",
+                "type": "study_hall",
+                "start": "12:34",
+                "end": "13:17"
+              },
+              {
+                "label": "D Lunch",
+                "type": "lunch",
+                "start": "13:17",
+                "end": "13:47"
+              }
+            ]
+          }
+        },
+        {
+          "period": "6",
+          "label": "6th Period",
+          "type": "class",
+          "start": "13:50",
+          "end": "14:44"
+        },
+        {
+          "period": "7",
+          "label": "7th Period",
+          "type": "class",
+          "start": "14:49",
+          "end": "15:37"
+        },
+        {
+          "period": "8",
+          "label": "8th Period",
+          "type": "class",
+          "start": "15:42",
+          "end": "16:30"
+        }
+      ]
+    },
+    {
+      "id": "mcmillen",
+      "name": "McMillen High School",
+      "schoolYear": "2023-2024",
+      "notes": [
+        "Building opens 8:15; breakfast and tutorials begin 8:20; classroom areas open (breakfast and tutorials end) 8:50.",
+        "4th Period runs 11:42-1:16 with three lunches inside it; the source does not list the class times around each lunch.",
+        "A Lunch starts at 11:38, before 4th Period's printed 11:42 start.",
+        "6th and 7th are printed as 50 minutes, but their times give 49."
+      ],
+      "blocks": [
+        {
+          "period": "1",
+          "label": "1st Period",
+          "type": "class",
+          "start": "09:00",
+          "end": "09:50"
+        },
+        {
+          "period": "2",
+          "label": "2nd Period",
+          "type": "class",
+          "start": "09:54",
+          "end": "10:44"
+        },
+        {
+          "period": "3",
+          "label": "3rd Period",
+          "type": "class",
+          "start": "10:48",
+          "end": "11:38"
+        },
+        {
+          "period": "4",
+          "label": "4th Period / Lunch",
+          "start": "11:42",
+          "end": "13:16",
+          "lunches": {
+            "A": [
+              {
+                "label": "A Lunch",
+                "type": "lunch",
+                "start": "11:38",
+                "end": "12:08"
+              }
+            ],
+            "B": [
+              {
+                "label": "B Lunch",
+                "type": "lunch",
+                "start": "12:12",
+                "end": "12:42"
+              }
+            ],
+            "C": [
+              {
+                "label": "C Lunch",
+                "type": "lunch",
+                "start": "12:46",
+                "end": "13:16"
+              }
+            ]
+          }
+        },
+        {
+          "period": "5",
+          "label": "5th Period / Advisory",
+          "type": "advisory",
+          "start": "13:20",
+          "end": "13:45"
+        },
+        {
+          "period": "6",
+          "label": "6th Period",
+          "type": "class",
+          "start": "13:49",
+          "end": "14:38"
+        },
+        {
+          "period": "7",
+          "label": "7th Period",
+          "type": "class",
+          "start": "14:42",
+          "end": "15:31"
+        },
+        {
+          "period": "8",
+          "label": "8th Period",
+          "type": "class",
+          "start": "15:35",
+          "end": "16:25"
+        }
+      ]
+    },
+    {
+      "id": "plano-east",
+      "name": "Plano East Senior High School",
+      "schoolYear": "2025-2026",
+      "notes": [
+        "Zero Hour Athletics overlaps 1st Period, and 8th Period Athletics overlaps 7th Period, as printed."
+      ],
+      "blocks": [
+        {
+          "period": "0",
+          "label": "Zero Hour",
+          "type": "class",
+          "start": "08:00",
+          "end": "08:49"
+        },
+        {
+          "period": "0-athletics",
+          "label": "Zero Hour Athletics",
+          "type": "class",
+          "start": "08:20",
+          "end": "09:10"
+        },
+        {
+          "period": "1",
+          "label": "1st Period",
+          "type": "class",
+          "start": "09:05",
+          "end": "09:54"
+        },
+        {
+          "period": "2",
+          "label": "2nd Period",
+          "type": "class",
+          "start": "10:01",
+          "end": "10:54"
+        },
+        {
+          "period": "3",
+          "label": "3rd Period",
+          "type": "class",
+          "start": "11:01",
+          "end": "11:50"
+        },
+        {
+          "period": "4",
+          "label": "4th Period / Lunch",
+          "start": "11:50",
+          "end": "13:43",
+          "lunches": {
+            "A": [
+              {
+                "label": "A Lunch",
+                "type": "lunch",
+                "start": "11:50",
+                "end": "12:43"
+              },
+              {
+                "label": "4th Period",
+                "type": "class",
+                "start": "12:50",
+                "end": "13:43"
+              }
+            ],
+            "B": [
+              {
+                "label": "4th Period",
+                "type": "class",
+                "start": "11:57",
+                "end": "12:50"
+              },
+              {
+                "label": "B Lunch",
+                "type": "lunch",
+                "start": "12:50",
+                "end": "13:43"
+              }
+            ]
+          }
+        },
+        {
+          "period": "5",
+          "label": "5th Period",
+          "type": "class",
+          "start": "13:50",
+          "end": "14:39"
+        },
+        {
+          "period": "6",
+          "label": "6th Period",
+          "type": "class",
+          "start": "14:46",
+          "end": "15:35"
+        },
+        {
+          "period": "7",
+          "label": "7th Period",
+          "type": "class",
+          "start": "15:42",
+          "end": "16:30"
+        },
+        {
+          "period": "8-athletics",
+          "label": "8th Period Athletics",
+          "type": "class",
+          "start": "16:00",
+          "end": "16:50"
+        }
+      ]
+    },
+    {
+      "id": "plano-senior",
+      "name": "Plano Senior High School",
+      "schoolYear": null,
+      "notes": [
+        "All students have lunch 11:49-12:49, divided into an A Block and a B Block."
+      ],
+      "blocks": [
+        {
+          "period": "0",
+          "label": "Period 0",
+          "type": "class",
+          "start": "08:05",
+          "end": "08:51"
+        },
+        {
+          "period": "1",
+          "label": "Period 1",
+          "type": "class",
+          "start": "09:05",
+          "end": "09:51"
+        },
+        {
+          "period": "2",
+          "label": "Period 2",
+          "type": "class",
+          "start": "10:03",
+          "end": "10:51"
+        },
+        {
+          "period": "3",
+          "label": "Period 3",
+          "type": "class",
+          "start": "11:03",
+          "end": "11:49"
+        },
+        {
+          "period": "lunch",
+          "label": "Lunch",
+          "type": "lunch",
+          "start": "11:49",
+          "end": "12:49",
+          "subBlocks": [
+            {
+              "label": "A Block",
+              "start": "11:49",
+              "end": "12:18"
+            },
+            {
+              "label": "B Block",
+              "start": "12:18",
+              "end": "12:49"
+            }
+          ]
+        },
+        {
+          "period": "4",
+          "label": "Period 4",
+          "type": "class",
+          "start": "12:49",
+          "end": "13:35"
+        },
+        {
+          "period": "5",
+          "label": "Period 5",
+          "type": "class",
+          "start": "13:47",
+          "end": "14:33"
+        },
+        {
+          "period": "6",
+          "label": "Period 6",
+          "type": "class",
+          "start": "14:45",
+          "end": "15:31"
+        },
+        {
+          "period": "7",
+          "label": "Period 7",
+          "type": "class",
+          "start": "15:43",
+          "end": "16:30"
+        }
+      ]
+    },
+    {
+      "id": "plano-west",
+      "name": "Plano West Senior High",
+      "schoolYear": null,
+      "notes": [
+        "Period 4 is transcribed as printed, but the source has errors: Lunch A (to 12:54) overlaps 4-Class B (from 12:50).",
+        "Lunch groups are paired by time order: A lunch = 4-Lunch A then 4-Class B; B lunch = 4-Class A then 4-Lunch B.",
+        "Printed minutes that disagree with printed times: 4-Lunch B says 62 (times give 55), Period 6 says 47 (times give 52), Period 7 says 47 (times give 48)."
+      ],
+      "blocks": [
+        {
+          "period": "0",
+          "label": "Period 0",
+          "type": "class",
+          "start": "08:00",
+          "end": "08:50"
+        },
+        {
+          "period": "1",
+          "label": "Period 1",
+          "type": "class",
+          "start": "09:05",
+          "end": "09:52"
+        },
+        {
+          "period": "2",
+          "label": "Period 2",
+          "type": "class",
+          "start": "09:59",
+          "end": "10:51"
+        },
+        {
+          "period": "3",
+          "label": "Period 3",
+          "type": "class",
+          "start": "10:58",
+          "end": "11:45"
+        },
+        {
+          "period": "4",
+          "label": "Period 4 / Lunch",
+          "start": "11:51",
+          "end": "13:49",
+          "lunches": {
+            "A": [
+              {
+                "label": "4-Lunch A",
+                "type": "lunch",
+                "start": "11:52",
+                "end": "12:54"
+              },
+              {
+                "label": "4-Class B",
+                "type": "class",
+                "start": "12:50",
+                "end": "13:43"
+              }
+            ],
+            "B": [
+              {
+                "label": "4-Class A",
+                "type": "class",
+                "start": "11:51",
+                "end": "12:44"
+              },
+              {
+                "label": "4-Lunch B",
+                "type": "lunch",
+                "start": "12:54",
+                "end": "13:49"
+              }
+            ]
+          }
+        },
+        {
+          "period": "5",
+          "label": "Period 5",
+          "type": "class",
+          "start": "13:49",
+          "end": "14:36"
+        },
+        {
+          "period": "6",
+          "label": "Period 6",
+          "type": "class",
+          "start": "14:43",
+          "end": "15:35"
+        },
+        {
+          "period": "7",
+          "label": "Period 7",
+          "type": "class",
+          "start": "15:42",
+          "end": "16:30"
+        }
+      ]
+    },
+    {
+      "id": "shepton",
+      "name": "Shepton High School",
+      "schoolYear": "2026-2027",
+      "notes": [
+        "5th Period is Advisory and includes announcements."
+      ],
+      "blocks": [
+        {
+          "period": "1",
+          "label": "1st Period",
+          "type": "class",
+          "start": "09:05",
+          "end": "09:53"
+        },
+        {
+          "period": "2",
+          "label": "2nd Period",
+          "type": "class",
+          "start": "09:58",
+          "end": "10:46"
+        },
+        {
+          "period": "3",
+          "label": "3rd Period",
+          "type": "class",
+          "start": "10:51",
+          "end": "11:39"
+        },
+        {
+          "period": "4",
+          "label": "4th Period / Lunch",
+          "start": "11:42",
+          "end": "13:14",
+          "lunches": {
+            "A": [
+              {
+                "label": "A Lunch",
+                "type": "lunch",
+                "start": "11:42",
+                "end": "12:12"
+              },
+              {
+                "label": "4th Period",
+                "type": "class",
+                "start": "12:15",
+                "end": "13:14"
+              }
+            ],
+            "B": [
+              {
+                "label": "4th Period",
+                "type": "class",
+                "start": "11:44",
+                "end": "12:12"
+              },
+              {
+                "label": "B Lunch",
+                "type": "lunch",
+                "start": "12:13",
+                "end": "12:43"
+              },
+              {
+                "label": "4th Period",
+                "type": "class",
+                "start": "12:46",
+                "end": "13:14"
+              }
+            ],
+            "C": [
+              {
+                "label": "4th Period",
+                "type": "class",
+                "start": "11:44",
+                "end": "12:43"
+              },
+              {
+                "label": "C Lunch",
+                "type": "lunch",
+                "start": "12:44",
+                "end": "13:14"
+              }
+            ]
+          }
+        },
+        {
+          "period": "5",
+          "label": "5th Period / Advisory",
+          "type": "advisory",
+          "start": "13:19",
+          "end": "13:51"
+        },
+        {
+          "period": "6",
+          "label": "6th Period",
+          "type": "class",
+          "start": "13:56",
+          "end": "14:44"
+        },
+        {
+          "period": "7",
+          "label": "7th Period",
+          "type": "class",
+          "start": "14:49",
+          "end": "15:37"
+        },
+        {
+          "period": "8",
+          "label": "8th Period",
+          "type": "class",
+          "start": "15:42",
+          "end": "16:30"
+        }
+      ]
+    }
+  ]
+}

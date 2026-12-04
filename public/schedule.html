@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem('mygrades.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<title>Bell schedule · My Grades</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#dde7da;--blob1:#c3d9bc;--blob2:#eef3ea;--blob3:#b3ceae;--card:rgba(255,255,255,.86);--solid:#fff;--ink:#0f1a12;--muted:#5d6a60;--soft:#eef3ee;--line:#dce5dc;--chip:#f1f5f0;--green:#3c8a48;--green-ink:#2c7638;--tint:#e3f0e2;--tint-2:#cfe5cc;--loud:#c62828;--shadow:0 1px 2px rgba(16,40,20,.04),0 12px 32px rgba(16,40,20,.07);--ring:rgba(60,138,72,.45)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a100c;--blob1:#15251a;--blob2:#0d1710;--blob3:#1b301f;--card:rgba(22,29,24,.88);--solid:#18201a;--ink:#edf3ed;--muted:#98a59b;--soft:rgba(255,255,255,.045);--line:rgba(255,255,255,.08);--chip:rgba(255,255,255,.06);--green:#4fbf62;--green-ink:#74d684;--tint:rgba(79,191,98,.13);--tint-2:rgba(79,191,98,.24);--loud:#ff6b6b;--shadow:none}}
+:root[data-theme=dark]{--bg:#0a100c;--blob1:#15251a;--blob2:#0d1710;--blob3:#1b301f;--card:rgba(22,29,24,.88);--solid:#18201a;--ink:#edf3ed;--muted:#98a59b;--soft:rgba(255,255,255,.045);--line:rgba(255,255,255,.08);--chip:rgba(255,255,255,.06);--green:#4fbf62;--green-ink:#74d684;--tint:rgba(79,191,98,.13);--tint-2:rgba(79,191,98,.24);--loud:#ff6b6b;--shadow:none}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+/* Sizes are in rem and the root size grows with the window, so a big screen looks like a small one, only larger. */
+html{font-size:clamp(13px,.4vw + 7px,17px)}
+body{margin:0;min-height:100vh;font:1rem/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;letter-spacing:-.01em;color:var(--ink);-webkit-font-smoothing:antialiased;background:var(--bg);background-image:radial-gradient(55vw 45vh at 8% 0%,var(--blob1),transparent 70%),radial-gradient(45vw 60vh at 95% 25%,var(--blob3),transparent 70%),radial-gradient(70vw 55vh at 45% 105%,var(--blob2),transparent 70%),radial-gradient(35vw 35vh at 60% 45%,var(--blob1),transparent 70%);background-attachment:fixed}
+button,select{font:inherit;color:inherit}
+a{color:var(--green-ink)}
+:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+.page{max-width:2600px;margin:0 auto;padding:1.3rem 1.65rem 2.4rem}
+.glass{background:var(--card);-webkit-backdrop-filter:saturate(160%) blur(24px);backdrop-filter:saturate(160%) blur(24px);box-shadow:var(--shadow)}
+
+/* Top bar */
+.top{display:flex;align-items:center;gap:1.3rem;padding:1.3rem 1.65rem;border-radius:1.05rem}
+.logo{width:3.75rem;height:3.75rem;border-radius:.95rem;background:#0e110f;color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 6px 16px rgba(0,0,0,.18);text-decoration:none}
+.logo svg{width:1.8rem;height:1.8rem}
+.eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.top h1{font-size:1.9rem;line-height:1.12;letter-spacing:-.03em;margin:.1rem 0 0;font-weight:700}
+.grow{flex:1}
+.picker{display:flex;align-items:center;gap:.8rem;padding:.45rem .45rem .45rem 1.2rem;border-radius:.95rem;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line)}
+.picker[hidden]{display:none}
+.picker label{font-weight:600;color:var(--muted)}
+.picker select{appearance:none;-webkit-appearance:none;border:0;border-radius:.7rem;padding:.7rem 2.8rem .7rem 1.2rem;min-width:8.8rem;font-weight:600;background:var(--solid) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23778077' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right .95rem center;box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.icons{display:flex;gap:.7rem;margin-left:1.2rem}
+.ib{width:3.2rem;height:3.2rem;border-radius:.7rem;border:1px solid var(--line);background:var(--solid);color:var(--ink);display:grid;place-items:center;cursor:pointer;text-decoration:none;padding:0;transition:background-color .15s,border-color .15s}
+.ib svg{width:1.3rem;height:1.3rem}
+.ib:hover{border-color:color-mix(in srgb,var(--green) 45%,var(--line))}
+.ib[aria-pressed=true]{background:var(--tint);color:var(--green-ink);border-color:color-mix(in srgb,var(--green) 40%,transparent)}
+.ib[hidden]{display:none}
+
+/* Two columns */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1.9rem;margin-top:1.9rem;align-items:stretch}
+.card{border-radius:1.65rem;padding:2rem 1.75rem 1.75rem;container-type:inline-size;min-width:0}
+.clockhead{display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem 1rem;flex-wrap:wrap}
+.chips{display:flex;flex-direction:column;align-items:flex-end;gap:.6rem}
+.chip{border-radius:999px;padding:.3rem .9rem;font-size:1rem;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap}
+.chip.state{color:var(--green-ink);background:var(--tint);box-shadow:none}
+.date{font-size:1.24rem;color:var(--muted);margin:.35rem 0 0}
+.clock{font-size:min(9.5rem,14.5cqi);font-weight:800;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums;margin:.2rem 0 2.2rem;white-space:nowrap}
+.blocks{display:grid;grid-template-columns:1.35fr 1fr;gap:1.3rem}
+.bcard{border-radius:1.4rem;padding:1.6rem;border:1px solid var(--line);background:var(--soft);min-height:19rem;display:flex;flex-direction:column;min-width:0}
+.bcard.cur{background:linear-gradient(165deg,var(--tint) 0%,var(--soft) 60%);border-color:var(--tint-2)}
+.lbl{font-size:.94rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0}
+.lblrow{display:flex;justify-content:space-between;align-items:center;gap:.4rem .6rem;flex-wrap:wrap}
+.lblrow .chip{font-size:.85rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:.2rem .7rem;background:var(--solid)}
+.bname{font-size:min(3.2rem,6.4cqi);font-weight:800;letter-spacing:-.035em;margin:2.2rem 0 .35rem;line-height:1.05;overflow-wrap:anywhere}
+.btime{color:var(--muted);font-size:1.2rem;min-height:1.4em}
+.bar{height:.6rem;border-radius:99px;background:color-mix(in srgb,var(--ink) 7%,transparent);margin:2.2rem 0 1.9rem;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--green);border-radius:inherit;transition:width .9s linear}
+.split{display:flex;justify-content:space-between;margin-top:auto}
+.split div:last-child{text-align:right}
+.split small{display:block;color:var(--muted);font-size:1rem}
+.split b{display:block;font-size:1.5rem;font-variant-numeric:tabular-nums;margin-top:.35rem}
+.count{margin-top:auto;text-align:right}
+.count b{display:block;font-size:min(3.9rem,8cqi);font-weight:800;color:var(--green);letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+.count span{color:var(--muted);font-size:1rem}
+
+/* Classroom volume */
+.vol{border-top:1px solid var(--line);margin-top:2rem;padding-top:2rem}
+.volhead{display:flex;align-items:center;gap:1.2rem}
+.volic{width:3.9rem;height:3.9rem;border-radius:.95rem;background:var(--tint);color:var(--green-ink);display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1px var(--tint-2)}
+.volic svg{width:1.65rem;height:1.65rem}
+.vstate{font-size:1.3rem;font-weight:700;margin-top:.25rem}
+.vthr{font-size:.94rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;font-weight:500;margin-left:.6rem;white-space:nowrap}
+.vdb{margin-left:auto;font-size:min(3.4rem,7cqi);font-weight:800;color:var(--green);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meter{position:relative;height:1.4rem;border-radius:99px;background:var(--tint-2);margin:1.4rem 0 .7rem;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--green);border-radius:inherit;transition:width .1s linear,background-color .2s}
+.meter s{position:absolute;top:0;bottom:0;width:3px;background:var(--solid);left:75%}
+.mlbl{display:flex;justify-content:space-between;font-size:.94rem;letter-spacing:.06em;color:var(--muted)}
+.vol.loud .vdb{color:var(--loud)}
+.vol.loud .meter i{background:var(--loud)}
+.volfoot{display:flex;align-items:center;gap:.95rem;margin-top:1.4rem}
+.volfoot p{margin:0;flex:1;font-size:1.06rem;color:var(--muted)}
+.btn{border:0;border-radius:999px;background:var(--green);color:#fff;font-weight:700;font-size:1.12rem;padding:.82rem 1.65rem;cursor:pointer;white-space:nowrap;transition:filter .15s}
+.btn:hover{filter:brightness(1.08)}
+.btn.stop{background:var(--chip);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+
+/* Today's schedule */
+.shead{display:flex;justify-content:space-between;align-items:flex-start;gap:.7rem}
+.shead small{display:block;font-size:1.3rem;color:var(--muted)}
+.shead h2{margin:.2rem 0 0;font-size:1.65rem;font-weight:500;letter-spacing:-.02em;display:flex;align-items:center;gap:.6rem}
+.info{display:inline-grid;place-items:center;width:1.3rem;height:1.3rem;border-radius:50%;font-size:.76rem;font-weight:700;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line);cursor:help}
+.info[hidden]{display:none}
+table{width:100%;border-collapse:separate;border-spacing:0 .7rem;margin-top:1.2rem;table-layout:fixed}
+th{text-align:left;font-size:.88rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;font-weight:700;padding:.35rem 1rem 0;white-space:nowrap;overflow:hidden}
+td{background:var(--soft);padding:1.45rem 1rem;font-size:1.1rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td:first-child{border-left:1px solid var(--line);border-radius:.82rem 0 0 .82rem;font-weight:700;white-space:normal;padding-left:1.3rem}
+th:first-child{padding-left:1.3rem}
+td:last-child{border-right:1px solid var(--line);border-radius:0 .82rem .82rem 0;overflow:visible}
+tr.now td{background:var(--tint);border-color:var(--tint-2)}
+tr.done td:not(:last-child){color:color-mix(in srgb,var(--ink) 70%,transparent)}
+.st{display:inline-block;border-radius:999px;padding:.4rem .85rem;font-size:1rem;border:1px solid var(--line);background:var(--solid);color:var(--muted)}
+.st.now{background:var(--green);color:#fff;border-color:transparent;font-weight:700}
+.st.next{background:var(--tint-2);color:var(--green-ink);border-color:color-mix(in srgb,var(--green) 40%,transparent);font-weight:700}
+.empty{text-align:center;padding:3.5rem 1.2rem;color:var(--muted)}
+.empty .btn{margin-top:.8rem}
+
+/* School and lunch picker */
+dialog{font-size:17px;border:0;border-radius:26px;padding:28px;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 40px);background:var(--solid);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.28)}
+dialog::backdrop{background:rgba(8,20,10,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+dialog .eyebrow{font-size:13px}
+.dtop{display:flex;justify-content:space-between;align-items:center;min-height:30px}
+.x{border:0;background:var(--chip);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:20px;line-height:1;color:var(--muted)}
+dialog h2{font-size:28px;letter-spacing:-.03em;margin:6px 0 0}
+.opts{display:grid;gap:10px;margin-top:20px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:var(--soft);font-weight:600;cursor:pointer;text-align:left}
+.opt:hover{border-color:var(--green)}
+.opt[aria-current=true]{background:var(--tint);border-color:var(--green)}
+.opt small{color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.check{display:flex;gap:10px;align-items:center;margin-top:16px;font-size:16px;cursor:pointer}
+.check[hidden]{display:none}
+.check input{width:18px;height:18px;accent-color:var(--green)}
+.dfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;font-size:14px;color:var(--muted);min-height:36px}
+.ghost{border:0;background:none;color:var(--muted);font-size:15px;font-weight:500;cursor:pointer;padding:8px 0}
+.ghost:hover{color:var(--ink)}
+.ghost[hidden]{display:none}
+
+@media (max-width:1100px){.grid{grid-template-columns:1fr}}
+@media (max-width:900px){.top{flex-wrap:wrap}.grow{display:none}.icons{margin-left:auto}}
+@media (max-width:720px){
+  .page{padding:12px 12px 28px}.top{padding:16px;gap:14px}.logo{width:48px;height:48px;border-radius:12px}.top h1{font-size:24px}
+  .picker{width:100%;justify-content:space-between}.icons{width:100%;margin:0;justify-content:space-between;gap:6px}.ib{width:46px;height:46px}
+  .grid{gap:16px;margin-top:16px}.card{padding:22px 16px;border-radius:22px}.chips{flex-direction:row;flex-wrap:wrap;align-items:flex-start}.chip{font-size:13px}
+  .clock{font-size:16.5cqi;margin:10px 0 24px}.blocks{grid-template-columns:1fr;gap:14px}.bcard{min-height:0;padding:20px}.bname{font-size:34px;margin-top:20px}
+  .bar{margin:22px 0 18px}.count b{font-size:44px}.vdb{font-size:34px}.volhead{gap:12px}.volic{width:48px;height:48px}.vthr{display:block;margin:2px 0 0}.volfoot{flex-direction:column;align-items:stretch}
+  th,td{padding-left:10px;padding-right:10px}th:first-child,td:first-child{padding-left:14px}td{font-size:15px;padding-top:15px;padding-bottom:15px}th:nth-child(3),td:nth-child(3){padding:0;font-size:0}
+  col.c1{width:40%!important}col.c2{width:38%!important}col.c3{width:0!important}col.c4{width:22%!important}td:nth-child(2){white-space:normal}td:first-child{overflow-wrap:anywhere}.st{font-size:13px;padding:4px 9px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+@media (prefers-reduced-transparency:reduce){.glass{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top glass">
+    <a class="logo" href="/" title="My Grades home" aria-label="My Grades home"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></a>
+    <div>
+      <div class="eyebrow" id="schoolName">My Grades</div>
+      <h1>School day, at a glance.</h1>
+    </div>
+    <span class="grow"></span>
+    <div class="picker" id="lunchPick" hidden><label for="lunchSel">Lunch</label><select id="lunchSel"></select></div>
+    <nav class="icons" aria-label="Page tools">
+      <a class="ib" href="/dashboard" title="Grades" aria-label="Grades"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20V11M12 20V4M18 20v-6"/></svg></a>
+      <button class="ib" id="notifyBtn" aria-pressed="false" title="Notify me 2 minutes before each bell (while this page is open)" aria-label="Bell notifications"></button>
+      <button class="ib" id="wakeBtn" aria-pressed="false" title="Keep the screen on" aria-label="Keep the screen on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+      <button class="ib" id="fullBtn" aria-pressed="false" title="Full screen" aria-label="Full screen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+      <button class="ib" id="themeBtn" aria-label="Appearance"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.6 17.9-10.7-2.9"/><path d="M18.4 2.6a1 1 0 1 1 3 3l-4 4a.5.5 0 0 0 0 .7l.9.9a2.4 2.4 0 0 1 0 3.4l-.9.9a.5.5 0 0 1-.7 0L8.4 7.3a.5.5 0 0 1 0-.7l.9-.9a2.4 2.4 0 0 1 3.4 0l.9.9a.5.5 0 0 0 .7 0z"/><path d="M9 8c-1.8 2.7-4 3.5-6.6 3.9a.5.5 0 0 0-.3.8l7.3 8.9a1 1 0 0 0 1.2.2C12.7 20.4 16 16.8 16 15"/></svg></button>
+      <button class="ib" id="setBtn" title="School and lunch" aria-label="School and lunch"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    </nav>
+  </header>
+
+  <div class="grid">
+    <section class="card glass left" aria-label="Now">
+      <div class="clockhead">
+        <p class="date" id="date">&nbsp;</p>
+        <div class="chips"><span class="chip state" id="stateChip">State: —</span><span class="chip">Time Zone: America/Chicago</span></div>
+      </div>
+      <div class="clock" id="clock">&nbsp;</div>
+
+      <div class="blocks">
+        <div class="bcard cur">
+          <p class="lbl">Current block</p>
+          <div class="bname" id="curName">—</div>
+          <div class="btime" id="curTime">—</div>
+          <div class="bar" role="progressbar" aria-label="Current block progress" aria-valuemin="0" aria-valuemax="100" id="curBar"><i></i></div>
+          <div class="split"><div><small>Elapsed</small><b id="curEl">—</b></div><div><small>Remaining</small><b id="curRem">—</b></div></div>
+        </div>
+        <div class="bcard">
+          <div class="lblrow"><p class="lbl">Next block</p><span class="chip">Up next</span></div>
+          <div class="bname" id="nextName">—</div>
+          <div class="btime" id="nextTime">—</div>
+          <div class="count"><b id="nextCount">—</b><span id="nextCap">until next block starts</span></div>
+        </div>
+      </div>
+
+      <div class="vol" id="vol">
+        <div class="volhead">
+          <span class="volic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></span>
+          <div>
+            <p class="lbl">Classroom volume</p>
+            <div class="vstate"><span id="volState">Microphone off</span><span class="vthr" title="Approximate. Phone and laptop microphones aren't calibrated.">90 dB = loud</span></div>
+          </div>
+          <div class="vdb" id="volDb" aria-live="off">-- dB</div>
+        </div>
+        <div class="meter" aria-hidden="true"><i id="volFill"></i><s title="Loud"></s></div>
+        <div class="mlbl"><span>LOW</span><span>LOUD</span></div>
+        <div class="volfoot">
+          <p id="volNote">Uses your microphone. Nothing is recorded or sent.</p>
+          <button class="btn" id="volBtn">Start meter</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card glass" aria-label="Schedule">
+      <div class="shead">
+        <div><small id="schedSmall">Today's schedule</small><h2>Every block, in order <span class="info" id="schedInfo" hidden>i</span></h2></div>
+        <span class="chip" id="dayChip">&nbsp;</span>
+      </div>
+      <div id="schedBody"></div>
+    </section>
+  </div>
+</div>
+
+<dialog id="pick" aria-labelledby="pickTitle">
+  <div class="dtop"><span class="eyebrow" id="pickStep"></span><button class="x" id="pickClose" aria-label="Close">×</button></div>
+  <h2 id="pickTitle">Which school?</h2>
+  <div class="opts" id="pickOpts"></div>
+  <label class="check" id="athRow" hidden><input type="checkbox" id="athChk"> Show athletics periods</label>
+  <div class="dfoot"><button type="button" class="ghost" id="pickBack">← Back</button><span id="pickNote"></span></div>
+</dialog>
+
+<script>
+(() => {
+'use strict';
+// Bell schedule: asks for a school, then a lunch, and shows the school day in Plano's time zone.
+// The choice is kept in this browser and, for a signed-in account that saves to the server,
+// in the D1 database under the same user code as the class levels (POST /api/schedule).
+const TZ = 'America/Chicago';
+const KEY = 'mygrades.v1', BELL_KEY = 'mygrades.bell', NOSYNC_KEY = 'mygrades.nosync', NOTIFY_KEY = 'mygrades.bellNotify', THEME_KEY = 'mygrades.theme';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const loadJ = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+const saveJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const pad = n => String(n).padStart(2, '0');
+
+// ---------- account ----------
+// The user code is made on the server at the first pull and kept with the grades in this browser.
+const userId = (() => { const s = loadJ(KEY, null); return s && /^[0-9a-f]{64}$/.test(s.userId || '') ? s.userId : null; })();
+const syncOff = () => { try { return localStorage.getItem(NOSYNC_KEY) === '1'; } catch (e) { return false; } };
+const canSync = () => !!userId && !syncOff();
+async function api(body) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
+  try {
+    const r = await fetch('/api/schedule', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal });
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+
+// ---------- schedule data ----------
+let data = null;
+let pref = loadJ(BELL_KEY, {}) || {};          // { school, lunch, athletics }
+const school = () => (data && data.schools.find(s => s.id === pref.school)) || null;
+const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const fmt = min => { let h = Math.floor(min / 60) % 24; const m = min % 60, ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${pad(m)} ${ap}`; };
+const range = b => `${fmt(b.s / 60)} – ${fmt(b.e / 60)}`;
+const lunchGroups = s => { for (const b of (s ? s.blocks : [])) if (b.lunches) return Object.entries(b.lunches); return []; };
+const hasAthletics = s => !!s && s.blocks.some(b => /athletics/.test(b.period));
+// "4-Class B" / "4-Lunch A" (Plano West's labels) read as "Period 4" / "A Lunch".
+function segName(seg, blk) {
+  const l = seg.label || blk.label;
+  let m = /^(\d+)-Class [A-Z]$/.exec(l); if (m) return `Period ${m[1]}`;
+  m = /^\d+-Lunch ([A-Z])$/.exec(l); if (m) return `${m[1]} Lunch`;
+  return l;
+}
+const classLabel = b => b.label.replace(/\s*\/\s*Lunch$/i, '');
+// The day for the chosen school and lunch, in order. Times are seconds after midnight.
+function dayBlocks() {
+  const s = school(); if (!s) return [];
+  const out = [];
+  for (const b of s.blocks) {
+    if (/athletics/.test(b.period) && !pref.athletics) continue;
+    const g = b.lunches && pref.lunch ? b.lunches[pref.lunch] : null;
+    if (!g) { out.push({ name: b.label, type: b.type || 'class', s: toMin(b.start) * 60, e: toMin(b.end) * 60 }); continue; }
+    const segs = g.map(x => ({ name: segName(x, b), type: x.type, s: toMin(x.start) * 60, e: toMin(x.end) * 60 }));
+    // Only the lunch is listed (McMillen): the rest of the period is class.
+    if (!segs.some(x => x.type !== 'lunch')) {
+      let at = toMin(b.start) * 60; const end = toMin(b.end) * 60, fill = [];
+      for (const x of [...segs].sort((a, c) => a.s - c.s)) { if (x.s > at) fill.push({ name: classLabel(b), type: 'class', s: at, e: x.s }); at = Math.max(at, x.e); }
+      if (at < end) fill.push({ name: classLabel(b), type: 'class', s: at, e: end });
+      segs.push(...fill);
+    }
+    out.push(...segs);
+  }
+  return out.sort((a, c) => a.s - c.s || a.e - c.e);
+}
+
+// ---------- time in Plano ----------
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const partsFmt = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', weekday: 'long' });
+const dateFmt = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+function now() {
+  const d = new Date(), p = {};
+  for (const x of partsFmt.formatToParts(d)) p[x.type] = x.value;
+  return { d, key: `${p.year}-${p.month}-${p.day}`, wd: DAYS.indexOf(p.weekday), sec: (+p.hour % 24) * 3600 + +p.minute * 60 + +p.second };
+}
+const schoolDay = wd => wd >= 1 && wd <= 5;
+const daysToNextSchoolDay = wd => { let k = 1; while (!schoolDay((wd + k) % 7)) k++; return k; };
+const clockText = sec => { let h = Math.floor(sec / 3600); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${pad(Math.floor(sec % 3600 / 60))}:${pad(sec % 60)} ${ap}`; };
+function dur(sec) {
+  sec = Math.max(0, Math.round(sec));
+  if (sec >= 86400) return `${Math.floor(sec / 86400)}d ${Math.floor(sec % 86400 / 3600)}h`;
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+}
+const len = b => `${Math.floor((b.e - b.s) / 60)}:${pad((b.e - b.s) % 60)}`;
+
+// ---------- the page, once a second ----------
+let lastTable = '', notifyOn = loadJ(NOTIFY_KEY, false) === true;
+const fired = new Set();
+function tick() {
+  const n = now(), blocks = dayBlocks(), today = schoolDay(n.wd) && blocks.length > 0;
+  $('#clock').textContent = clockText(n.sec);
+  $('#date').textContent = dateFmt.format(n.d);
+
+  let cur = null, next = null, state = school() ? (schoolDay(n.wd) ? '—' : 'Weekend') : '—';
+  let nextLine = '', count = null, cap = 'until next block starts';
+  const lastEnd = blocks.length ? Math.max(...blocks.map(b => b.e)) : 0;
+  if (today) {
+    const running = blocks.filter(b => b.s <= n.sec && n.sec < b.e);
+    cur = running.length ? running.reduce((a, b) => (b.s >= a.s ? b : a)) : null;
+    next = blocks.find(b => b.s > n.sec) || null;
+    if (cur) state = { lunch: 'Lunch', study_hall: 'Study hall', advisory: 'Advisory' }[cur.type] || 'In class';
+    else if (n.sec < blocks[0].s) state = 'Before school';
+    else if (n.sec >= lastEnd) state = 'After school';
+    else state = 'Passing / Gap';
+  }
+  let nextName = '—';
+  if (next) { nextName = next.name; nextLine = range(next); count = next.s - n.sec; }
+  else if (cur) { nextName = 'Dismissal'; nextLine = fmt(lastEnd / 60); count = lastEnd - n.sec; cap = 'until the school day ends'; }
+  else if (blocks.length) {
+    // After school or on a weekend: the next school day's first block.
+    const k = daysToNextSchoolDay(n.wd), first = blocks[0];
+    nextName = first.name; nextLine = `${DAYS[(n.wd + k) % 7]}, ${fmt(first.s / 60)}`;
+    count = k * 86400 + first.s - n.sec;
+  }
+
+  $('#stateChip').textContent = `State: ${state}`;
+  $('#curName').textContent = cur ? cur.name : '—';
+  $('#curTime').textContent = cur ? range(cur) : '—';
+  const pct = cur ? Math.min(100, (n.sec - cur.s) / (cur.e - cur.s) * 100) : 0;
+  $('#curBar i').style.width = pct + '%';
+  $('#curBar').setAttribute('aria-valuenow', Math.round(pct));
+  $('#curEl').textContent = cur ? dur(n.sec - cur.s) : '—';
+  $('#curRem').textContent = cur ? dur(cur.e - n.sec) : '—';
+  $('#nextName').textContent = nextName;
+  $('#nextTime').textContent = nextLine || '—';
+  $('#nextCount').textContent = count == null ? '—' : dur(count);
+  $('#nextCap').textContent = count == null ? '' : cap;
+  document.title = cur ? `${dur(cur.e - n.sec)} left · ${cur.name}` : (next && count < 3600 ? `${dur(count)} to ${next.name}` : 'Bell schedule · My Grades');
+
+  // Table: today's blocks, or the next school day's on a weekend.
+  const day = today || !blocks.length ? DAYS[n.wd] : DAYS[(n.wd + daysToNextSchoolDay(n.wd)) % 7];
+  $('#dayChip').textContent = day;
+  $('#schedSmall').textContent = today || !school() ? "Today's schedule" : `${day}'s schedule`;
+  const status = b => {
+    if (!today) return b === blocks[0] ? 'next' : '';
+    if (b.e <= n.sec) return 'done';
+    if (b.s <= n.sec) return 'now';
+    return b === next ? 'next' : '';
+  };
+  const rows = blocks.map(b => [b, status(b)]);
+  const sig = (pref.school || '') + '|' + rows.map(([b, st]) => b.name + b.s + st).join(',');
+  if (sig !== lastTable) { lastTable = sig; renderTable(rows); }
+
+  if (notifyOn && cur && today) maybeNotify(n, cur, next);
+}
+function renderTable(rows) {
+  const body = $('#schedBody');
+  if (!school()) {
+    body.innerHTML = `<div class="empty"><div>No school picked yet.</div><button class="btn" id="pickNow">Choose your school</button></div>`;
+    $('#pickNow').onclick = () => openPicker('school');
+    return;
+  }
+  const label = { done: 'Done', now: 'Now', next: 'Next' };
+  body.innerHTML = `<table><colgroup><col class="c1" style="width:30%"><col class="c2" style="width:35%"><col class="c3" style="width:16%"><col class="c4" style="width:19%"></colgroup>
+    <thead><tr><th>Block</th><th>Time</th><th>Length</th><th>Status</th></tr></thead><tbody>
+    ${rows.map(([b, st]) => `<tr class="${st}"><td title="${esc(b.name)}">${esc(b.name)}</td><td>${range(b)}</td><td>${len(b)}</td><td>${st ? `<span class="st ${st}">${label[st]}</span>` : ''}</td></tr>`).join('')}
+    </tbody></table>`;
+}
+function startClock() {
+  tick();
+  // Line ticks up with the second.
+  setTimeout(function step() { tick(); setTimeout(step, 1000 - (Date.now() % 1000) + 5); }, 1000 - (Date.now() % 1000) + 5);
+}
+
+// ---------- header ----------
+function paintHeader() {
+  const s = school();
+  $('#schoolName').textContent = s ? s.name : 'My Grades';
+  const groups = lunchGroups(s);
+  $('#lunchPick').hidden = !groups.length;
+  $('#lunchSel').innerHTML = (pref.lunch ? '' : '<option value="">—</option>') + groups.map(([k]) => `<option value="${esc(k)}" ${k === pref.lunch ? 'selected' : ''}>${esc(k)}</option>`).join('');
+  const info = $('#schedInfo');
+  info.hidden = !(s && s.notes && s.notes.length);
+  info.title = s && s.notes ? s.notes.join('\n') : '';
+  lastTable = '';
+}
+$('#lunchSel').addEventListener('change', e => { pref.lunch = e.target.value || null; savePref(); });
+
+// Saves the choice here, and to the account when there is one.
+function savePref() {
+  saveJ(BELL_KEY, pref);
+  paintHeader(); tick();
+  if (canSync()) api({ id: userId, school: pref.school || null, lunch: pref.lunch || null }).catch(() => {});
+}
+
+// ---------- school, then lunch ----------
+const dlg = $('#pick');
+function accountNote() {
+  if (canSync()) return 'Saved to your account';
+  if (userId) return 'Saved on this device';
+  return 'Saved on this device · <a href="/dashboard?start=signin">Sign in</a> to save it to your account';
+}
+function openPicker(step) {
+  const s = school(), multi = step === 'lunch' || lunchGroups(s).length > 0;
+  $('#pickStep').textContent = multi ? `Step ${step === 'lunch' ? 2 : 1} of 2` : '';
+  $('#pickBack').hidden = step !== 'lunch';
+  $('#pickNote').innerHTML = accountNote();
+  $('#athRow').hidden = !(step === 'lunch' && hasAthletics(s));
+  $('#athChk').checked = !!pref.athletics;
+  const opts = $('#pickOpts');
+  if (step === 'school') {
+    $('#pickTitle').textContent = 'Which school?';
+    opts.innerHTML = data.schools.map(x => `<button class="opt" data-school="${esc(x.id)}" aria-current="${x.id === pref.school}">${esc(x.name)}<small>${esc(x.schoolYear || '')}</small></button>`).join('');
+  } else {
+    $('#pickTitle').textContent = 'Which lunch?';
+    opts.innerHTML = lunchGroups(s).map(([k, segs]) => {
+      const l = segs.find(x => x.type === 'lunch');
+      return `<button class="opt" data-lunch="${esc(k)}" aria-current="${k === pref.lunch}">${esc(k)} Lunch<small>${l ? `${fmt(toMin(l.start))} – ${fmt(toMin(l.end))}` : ''}</small></button>`;
+    }).join('') + `<button class="ghost" data-lunch="" style="justify-self:start">Not sure yet</button>`;
+  }
+  if (!dlg.open) dlg.showModal();
+  (opts.querySelector('[aria-current=true]') || opts.querySelector('button'))?.focus();
+}
+$('#pickOpts').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.school != null) {
+    const id = b.dataset.school, s = data.schools.find(x => x.id === id);
+    if (id !== pref.school) { pref = { school: id, lunch: null, athletics: !!pref.athletics }; if (!lunchGroups(s).length) savePref(); }
+    if (lunchGroups(s).length) { openPicker('lunch'); return; }
+    dlg.close();
+  } else if (b.dataset.lunch != null) {
+    pref.lunch = b.dataset.lunch || null;
+    savePref();
+    dlg.close();
+  }
+});
+$('#athChk').addEventListener('change', e => { pref.athletics = e.target.checked; saveJ(BELL_KEY, pref); lastTable = ''; tick(); });
+$('#pickBack').onclick = () => openPicker('school');
+$('#pickClose').onclick = () => dlg.close();
+// A new school picked but the lunch step closed: save the school anyway.
+dlg.addEventListener('close', () => { if (pref.school && loadJ(BELL_KEY, {}).school !== pref.school) savePref(); });
+$('#setBtn').onclick = () => data && openPicker('school');
+
+// ---------- notifications ----------
+const bellOn = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+const bellOff = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.7 4.7 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg>';
+function paintNotify() {
+  const b = $('#notifyBtn');
+  b.innerHTML = notifyOn ? bellOn : bellOff;
+  b.setAttribute('aria-pressed', notifyOn ? 'true' : 'false');
+}
+$('#notifyBtn').onclick = async () => {
+  if (!notifyOn) {
+    if (!('Notification' in window)) { $('#notifyBtn').title = "This browser can't show notifications."; return; }
+    if (Notification.permission !== 'granted' && (await Notification.requestPermission()) !== 'granted') { $('#notifyBtn').title = 'Notifications are blocked for this site.'; return; }
+  }
+  notifyOn = !notifyOn; saveJ(NOTIFY_KEY, notifyOn); paintNotify();
+};
+function maybeNotify(n, cur, next) {
+  const left = cur.e - n.sec, key = n.key + cur.s;
+  if (left > 120 || left <= 60 || fired.has(key) || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  fired.add(key);
+  try { new Notification(`${cur.name} ends in 2 minutes`, { body: next ? `Next: ${next.name} at ${fmt(next.s / 60)}` : 'Last block of the day', icon: '/favicon.svg', tag: 'bell' }); } catch (e) {}
+}
+
+// ---------- keep the screen on, full screen, appearance ----------
+let wake = null, wakeWanted = false;
+async function setWake(on) {
+  wakeWanted = on;
+  if (on) { try { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; paintWake(); }); } catch (e) { wakeWanted = false; } }
+  else { try { await wake?.release(); } catch (e) {} wake = null; }
+  paintWake();
+}
+const paintWake = () => $('#wakeBtn').setAttribute('aria-pressed', wakeWanted ? 'true' : 'false');
+if ('wakeLock' in navigator) $('#wakeBtn').onclick = () => setWake(!wakeWanted); else $('#wakeBtn').hidden = true;
+document.addEventListener('visibilitychange', () => { if (wakeWanted && !wake && document.visibilityState === 'visible') setWake(true); });
+
+if (document.fullscreenEnabled) $('#fullBtn').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
+else $('#fullBtn').hidden = true;
+document.addEventListener('fullscreenchange', () => $('#fullBtn').setAttribute('aria-pressed', document.fullscreenElement ? 'true' : 'false'));
+
+const THEMES = ['', 'light', 'dark'], THEME_NAMES = { '': 'Automatic', light: 'Light', dark: 'Dark' };
+const curTheme = () => document.documentElement.getAttribute('data-theme') || '';
+const paintTheme = () => { $('#themeBtn').title = `Appearance: ${THEME_NAMES[curTheme()]}`; };
+$('#themeBtn').onclick = () => {
+  const t = THEMES[(THEMES.indexOf(curTheme()) + 1) % THEMES.length];
+  if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
+  try { if (t) localStorage.setItem(THEME_KEY, t); else localStorage.removeItem(THEME_KEY); } catch (e) {}
+  paintTheme();
+};
+
+// ---------- classroom volume ----------
+// Loudness from the microphone, worked out in this browser. Nothing is recorded or sent.
+const LO = 30, HI = 110, LOUD = 90;
+let mic = null;
+async function startMeter() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const an = ctx.createAnalyser(); an.fftSize = 2048;
+    ctx.createMediaStreamSource(stream).connect(an);
+    mic = { stream, ctx, an, buf: new Float32Array(an.fftSize), db: null, raf: 0 };
+    meterLoop();
+  } catch (e) {
+    $('#volState').textContent = 'Microphone blocked';
+    $('#volNote').textContent = 'Allow the microphone for this site, then try again.';
+  }
+  paintVol();
+}
+function stopMeter() {
+  if (!mic) return;
+  cancelAnimationFrame(mic.raf);
+  mic.stream.getTracks().forEach(t => t.stop());
+  mic.ctx.close().catch(() => {});
+  mic = null; paintVol();
+}
+function meterLoop() {
+  mic.an.getFloatTimeDomainData(mic.buf);
+  let sum = 0; for (let i = 0; i < mic.buf.length; i++) sum += mic.buf[i] * mic.buf[i];
+  // Rough sound level: microphone level (dBFS) + 100. Not calibrated.
+  const db = Math.max(LO, Math.min(HI, 20 * Math.log10(Math.sqrt(sum / mic.buf.length) || 1e-8) + 100));
+  mic.db = mic.db == null ? db : mic.db * .85 + db * .15;
+  paintVol();
+  mic.raf = requestAnimationFrame(meterLoop);
+}
+function paintVol() {
+  const on = !!mic, db = on && mic.db != null ? mic.db : null, loud = db != null && db >= LOUD;
+  $('#vol').classList.toggle('loud', loud);
+  $('#volDb').textContent = db == null ? '-- dB' : `${Math.round(db)} dB`;
+  $('#volFill').style.width = db == null ? '0' : `${(db - LO) / (HI - LO) * 100}%`;
+  if (on) { $('#volState').textContent = loud ? 'Too loud' : 'Listening'; $('#volNote').textContent = 'Uses your microphone. Nothing is recorded or sent.'; }
+  else if ($('#volState').textContent !== 'Microphone blocked') $('#volState').textContent = 'Microphone off';
+  const b = $('#volBtn');
+  b.textContent = on ? 'Stop meter' : 'Start meter';
+  b.classList.toggle('stop', on);
+}
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) $('#volBtn').onclick = () => (mic ? stopMeter() : startMeter());
+else { $('#volBtn').hidden = true; $('#volNote').textContent = "This browser can't use the microphone."; }
+
+// ---------- start ----------
+async function init() {
+  paintNotify(); paintTheme();
+  try { data = await (await fetch('/bell-schedules.json')).json(); }
+  catch (e) { $('#schedBody').innerHTML = `<div class="empty">Couldn't load the bell schedules. Reload to try again.</div>`; return; }
+  if (pref.school && !school()) pref = {};
+  paintHeader(); startClock();
+  // The account's saved school and lunch win; one picked here before signing in is uploaded.
+  if (canSync()) {
+    const r = await api({ id: userId }).catch(() => null);
+    if (r && r.ok && r.school && data.schools.some(s => s.id === r.school)) {
+      pref = { ...pref, school: r.school, lunch: r.lunch || null };
+      saveJ(BELL_KEY, pref); paintHeader(); tick();
+    } else if (r && r.ok && !r.school && pref.school) savePref();
+  }
+  if (!pref.school) openPicker('school');
+}
+init();
+})();
+</script>
+</body>
+</html>

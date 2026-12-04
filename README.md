@@ -6,8 +6,8 @@ with what-if scores and a **what do I need?** calculator.
 
 **No logins or grades are stored on Cloudflare.** Your ClassLink login is sent to your Worker only
 for the pull you start, and your grades are saved in your own browser. The only thing stored
-is each user's GPA level and Core choice per class and their chosen grade level, in a D1
-database, under an HMAC of their username. Users can opt out or delete it on the Settings page. You can tick
+is each user's GPA level and Core choice per class, their chosen grade level, and the school
+and lunch they pick for the bell schedule, in a D1 database, under an HMAC of their username. Users can opt out or delete it on the Settings page. You can tick
 **Remember my login on this device** to skip typing it next time. That saves it
 unencrypted in that browser, so only use it on a device that's yours.
 
@@ -28,8 +28,9 @@ Your page's address is shown when it's done, something like
 Two more things to set up:
 
 - **D1 database:** `wrangler.jsonc` binds a D1 database named `my-grades` as `DB` (put your
-  own database's id there if you deploy a copy). The Worker creates its one table,
-  `class_levels`, by itself.
+  own database's id there if you deploy a copy). The Worker creates its tables,
+  `class_levels` and `user_settings`, by itself, and adds new columns (like `school` and
+  `lunch`) to older tables.
 - **`USER_HASH_SECRET`** (Worker secret): any long random string. It keys the hash of each
   username, so nobody can work out someone's user code from their username. Set it once and
   don't change it, or everyone's saved levels are lost. Without it a fixed key is used.
@@ -92,6 +93,21 @@ to jump to it. **Settings → Display → Appearance** picks Automatic, Light or
 Your grades stay in that browser. To use another device, use **Backup & data** >
 **Export backup** and **Import backup**, or just pull again there.
 
+**Bell schedule** (`/schedule`, also in the dashboard's **Menu**): the school day at a glance,
+in Plano's time zone (America/Chicago): a big clock, the current block with time elapsed and
+left, the next block with a countdown, and every block of the day with Done / Now / Next. The
+first visit asks for the school, then the lunch (A/B/C/D, for schools that split lunch). Signed-in
+users' choices are saved to their account through `POST /api/schedule` (`{ id }` reads,
+`{ id, school, lunch }` saves; only schools and lunches in `bell-schedules.json` are accepted),
+so they follow them to other devices; otherwise they stay in the browser. The **Lunch** menu at the
+top changes it; the gear changes the school. Also: **Classroom volume** (a rough microphone level,
+worked out in the browser, nothing recorded or sent), notifications 2 minutes before each bell,
+keep the screen on, full screen and appearance. Weekends show the next school day.
+
+The schedules are in `public/bell-schedules.json` (times in 24-hour `HH:MM`). A block split by
+lunch has a `lunches` object, one list of segments per lunch group. To add a school, add an entry
+there; the page and the Worker both read it.
+
 ## How pulls work
 
 Pulls sign in with plain web requests, the same ones a browser sends: ClassLink → your district's
@@ -136,6 +152,8 @@ screenshot of what the browser saw.
 
 - `public/index.html`: the home page (`/`)
 - `public/dashboard.html`: the grades dashboard (`/dashboard`: sign-in, sample student and the app)
+- `public/schedule.html`: the bell schedule (`/schedule`)
+- `public/bell-schedules.json`: every school's bell schedule and lunch groups
 - `public/privacy.html`, `public/terms.html`, `public/legal.css`: privacy policy and terms of service
 - `src/index.js`: the Worker (serves the page, handles **Pull from Skyward**)
 - `src/direct.js`: the fast sign-in with plain requests (ClassLink, district sign-in, Skyward)

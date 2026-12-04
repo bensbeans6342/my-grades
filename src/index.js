@@ -4,8 +4,9 @@ import { signInAndOpenGrades, fetchDetails, fetchClassInfo } from './direct.js';
 
 // Serves your grade page (from /public) and does one thing on request:
 // POST /api/pull with your ClassLink login -> signs in, reads Skyward, returns your grades.
-// No passwords or grades are stored here, and nothing you send is logged. The only thing kept is
-// each user's GPA level and Core choice per class (in D1), under a one-way hash of their username.
+// No passwords or grades are stored here, and nothing you send is logged. The only things kept are
+// each user's GPA level and Core choice per class and their school and lunch (in D1), under a one-way
+// hash of their username.
 
 export default {
   async fetch(request, env) {
@@ -41,6 +42,14 @@ export default {
       let body;
       try { body = await request.json(); } catch { return json({ ok: false, error: 'Bad request.' }, 400); }
       return json(await saveLevels(env, body));
+    }
+    if (url.pathname === '/api/schedule') {
+      if (request.method !== 'POST') return json({ ok: false, error: 'Use POST.' }, 405);
+      const origin = request.headers.get('Origin');
+      if (origin && origin !== url.origin) return json({ ok: false, error: 'Not allowed.' }, 403);
+      let body;
+      try { body = await request.json(); } catch { return json({ ok: false, error: 'Bad request.' }, 400); }
+      return json(await doSchedule(env, request, body));
     }
     if (url.pathname === '/api/details') {
       if (request.method !== 'POST') return json({ ok: false, error: 'Use POST.' }, 405);
@@ -102,14 +111,14 @@ const LEVELS_SQL = `CREATE TABLE IF NOT EXISTS class_levels (user_hash TEXT NOT 
   level INTEGER, core INTEGER, updated_at INTEGER NOT NULL, PRIMARY KEY (user_hash, class_key))`;
 let tableReady = false;
 const SETTINGS_SQL = `CREATE TABLE IF NOT EXISTS user_settings (user_hash TEXT PRIMARY KEY, grade_level INTEGER,
-  tutorial_done INTEGER, last_request INTEGER, last_pull INTEGER, updated_at INTEGER NOT NULL)`;
+  tutorial_done INTEGER, last_request INTEGER, last_pull INTEGER, school TEXT, lunch TEXT, updated_at INTEGER NOT NULL)`;
 async function ensureTable(env) {
   if (tableReady) return;
   await env.DB.batch([env.DB.prepare(LEVELS_SQL), env.DB.prepare(SETTINGS_SQL)]);
-  // Tables made before tutorial_done existed get the column added (fails harmlessly if it's there).
-  try { await env.DB.prepare('ALTER TABLE user_settings ADD COLUMN tutorial_done INTEGER').run(); } catch (_) {}
-  try { await env.DB.prepare('ALTER TABLE user_settings ADD COLUMN last_request INTEGER').run(); } catch (_) {}
-  try { await env.DB.prepare('ALTER TABLE user_settings ADD COLUMN last_pull INTEGER').run(); } catch (_) {}
+  // Tables made before a column existed get it added (fails harmlessly if it's there).
+  for (const col of ['tutorial_done INTEGER', 'last_request INTEGER', 'last_pull INTEGER', 'school TEXT', 'lunch TEXT']) {
+    try { await env.DB.prepare(`ALTER TABLE user_settings ADD COLUMN ${col}`).run(); } catch (_) {}
+  }
   tableReady = true;
 }
 async function userHash(env, username) {
@@ -129,8 +138,54 @@ async function loadUser(env, username) {
   const { results } = await env.DB.prepare('SELECT class_key, level, core FROM class_levels WHERE user_hash = ?').bind(id).all();
   const levels = {};
   for (const r of results || []) levels[r.class_key] = { level: r.level, core: r.core == null ? null : !!r.core };
-  const st = await env.DB.prepare('SELECT grade_level, tutorial_done FROM user_settings WHERE user_hash = ?').bind(id).first();
-  return { id, levels, gradeLevel: st && st.grade_level != null ? st.grade_level : null, tutorialDone: !!(st && st.tutorial_done) };
+  const st = await env.DB.prepare('SELECT grade_level, tutorial_done, school, lunch FROM user_settings WHERE user_hash = ?').bind(id).first();
+  return { id, levels, gradeLevel: st && st.grade_level != null ? st.grade_level : null, tutorialDone: !!(st && st.tutorial_done),
+           school: (st && st.school) || null, lunch: (st && st.lunch) || null };
+}
+
+// ---------------------------------------------------------------- school and lunch (D1)
+// The bell schedule page (/schedule) asks for a school, then a lunch, and saves them under the
+// same user code as the class levels. POST { id } reads them; POST { id, school, lunch } saves them
+// (school: null clears both). Only schools and lunches in /bell-schedules.json are accepted.
+let schoolsCache = null;
+async function knownSchools(env, request) {
+  if (schoolsCache) return schoolsCache;
+  const res = await env.ASSETS.fetch(new Request(new URL('/bell-schedules.json', request.url)));
+  const data = await res.json();
+  const out = {};
+  for (const s of data.schools || []) {
+    const lunches = new Set();
+    for (const b of s.blocks || []) for (const k of Object.keys(b.lunches || {})) lunches.add(k);
+    out[s.id] = lunches;
+  }
+  return (schoolsCache = out);
+}
+async function doSchedule(env, request, body) {
+  if (!env.DB) return { ok: false, error: 'No database is connected.' };
+  const id = typeof body?.id === 'string' ? body.id : '';
+  if (!/^[0-9a-f]{64}$/.test(id)) return { ok: false, error: 'Bad request.' };
+  await ensureTable(env);
+  if (!('school' in body)) {
+    const st = await env.DB.prepare('SELECT school, lunch FROM user_settings WHERE user_hash = ?').bind(id).first();
+    return { ok: true, school: (st && st.school) || null, lunch: (st && st.lunch) || null };
+  }
+  let school = null, lunch = null;
+  if (body.school != null) {
+    let schools;
+    try { schools = await knownSchools(env, request); } catch (_) { return { ok: false, error: "Couldn't load the schools." }; }
+    school = typeof body.school === 'string' && Object.hasOwn(schools, body.school) ? body.school : '';
+    if (!school) return { ok: false, error: 'Unknown school.' };
+    const groups = schools[school];
+    if (groups.size) {
+      lunch = typeof body.lunch === 'string' && groups.has(body.lunch) ? body.lunch : null;
+      if (body.lunch != null && !lunch) return { ok: false, error: 'Unknown lunch.' };
+    }
+  }
+  const now = Date.now();
+  await env.DB.prepare(`INSERT INTO user_settings (user_hash, school, lunch, updated_at) VALUES (?, ?, ?, ?)
+    ON CONFLICT (user_hash) DO UPDATE SET school = excluded.school, lunch = excluded.lunch, updated_at = excluded.updated_at`)
+    .bind(id, school, lunch, now).run();
+  return { ok: true, school, lunch };
 }
 // ---------------------------------------------------------------- last request and pull cooldown (D1)
 // Two times per account, under the same user code: its last grades update request (last_request,

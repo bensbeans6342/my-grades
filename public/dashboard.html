@@ -439,6 +439,7 @@ details[open]>summary::before{transform:rotate(45deg)}
     <div class="pmenu" id="profileMenu" role="menu" hidden>
       <button role="menuitemcheckbox" id="incogBtn" aria-pressed="false" aria-checked="false" title="Incognito: hide all grades (point at a grade to see it)"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.2 4.6c.3-.9 1.3-1.4 2.2-1.1l1.5.5c.7.2 1.5.2 2.2 0l1.5-.5c.9-.3 1.9.2 2.2 1.1L18.7 10H5.3z"/><rect x="2" y="10.6" width="20" height="2" rx="1"/><path d="M6.5 14.2a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm0 1.6a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM17.5 14.2a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm0 1.6a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z" fill-rule="evenodd"/><path d="M9.6 16.6c1.5-.8 3.3-.8 4.8 0l-.4 1.1a4 4 0 0 0-4 0z"/></svg><span>Incognito</span><span class="pmstate" id="incogState">Off</span></button>
       <button role="menuitem" id="openSettings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
+      <a role="menuitem" href="/schedule" title="Today's bell schedule for your school"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Bell schedule</span></a>
       <button role="menuitem" id="helpBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span>Tutorial</span></button>
       <a role="menuitem" href="https://github.com/bensbeans6342/my-grades/" target="_blank" rel="noopener" title="See exactly what this page does with your login"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>Source code</span></a>
       <hr class="pmsep" id="signOutSep">
@@ -1355,7 +1356,7 @@ function renderAccount() {
     : `<p style="margin:0 0 6px">Login not saved on this device.</p>`);
   lines.push(`<p class="small muted" style="margin:0 0 10px">${state.lastPulled ? `Pulled ${esc(fmtTime(state.lastPulled))}` : 'Not pulled yet'}</p>`);
   lines.push(`<div class="syncbox">
-    <label class="check setcheck"><input type="checkbox" id="setSync" ${syncOff() ? '' : 'checked'}> <span><b>Save my class levels and grade level to my account</b><br>
+    <label class="check setcheck"><input type="checkbox" id="setSync" ${syncOff() ? '' : 'checked'}> <span><b>Save my class levels, grade level, school and lunch to my account</b><br>
     <span class="small muted">So they follow you to other devices. <a href="/privacy#database">What's saved</a></span></span></label>
     <div class="row" style="margin-top:8px"><button class="ghost danger" id="setDelData" ${state.userId ? '' : 'disabled'}>Delete my saved data from the server</button>
     <span class="small muted" id="delDataMsg">${state.userId ? '' : 'Pull once first.'}</span></div>
@@ -1378,7 +1379,7 @@ function renderAccount() {
     $('#delDataMsg').textContent = n == null ? 'Turned off. Nothing more will be saved.' : `Turned off, and deleted ${n} saved item${n === 1 ? '' : 's'} from the server.`;
   };
   $('#setDelData').onclick = async () => {
-    if (!confirm('Delete your saved class levels and grade level from the server? They stay on this device.')) return;
+    if (!confirm('Delete your saved class levels, grade level, school and lunch from the server? They stay on this device.')) return;
     const n = await deleteServerData();
     $('#delDataMsg').textContent = n == null ? "Couldn't reach the server. Try again." : `Deleted ${n} saved item${n === 1 ? '' : 's'} from the server.`;
   };
@@ -2023,7 +2024,7 @@ function pullNow() {
 }
 
 // ---------- talking to the Worker ----------
-const AUTO_KEY = 'mygrades.auto', USE_KEY = 'mygrades.usage';
+const AUTO_KEY = 'mygrades.auto', USE_KEY = 'mygrades.usage', BELL_KEY = 'mygrades.bell';
 const loadJ = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
 const saveJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const utcDay = () => new Date().toISOString().slice(0, 10);   // Cloudflare's daily limit resets at midnight UTC
@@ -2068,6 +2069,9 @@ async function callPull(login, quick, capture, auto = false) {
   }
   // Your saved class levels (from the database), applied when the pulled classes are.
   if (j.ok && user && /^[0-9a-f]{64}$/.test(user.id || '') && !demo && !syncOff()) {
+    // School and lunch for the bell schedule (/schedule): the account's win; another account's are dropped.
+    if (user.school) saveJ(BELL_KEY, { ...loadJ(BELL_KEY, {}), school: user.school, lunch: user.lunch || null });
+    else if (state.userId && state.userId !== user.id) { try { localStorage.removeItem(BELL_KEY); } catch (e) {} }
     // Grades kept after signing out belong to that account: a different account starts fresh.
     if (state.userId && state.userId !== user.id) { state = { classes: [], scale: state.scale }; currentId = null; }
     if (state.userId !== user.id) levelsUploaded = false;
@@ -2644,7 +2648,7 @@ $('#signOutBtn').addEventListener('click', askSignOut);
 function signOut(erase) {
   setAuto(false);
   // Display preferences (tutorial seen, incognito) stay either way.
-  [LOGIN_KEY, AUTO_KEY, CAPOK_KEY, ...(erase ? [KEY, USE_KEY] : [])].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  [LOGIN_KEY, AUTO_KEY, CAPOK_KEY, ...(erase ? [KEY, USE_KEY, BELL_KEY] : [])].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
   state = load(); currentId = null; whatIf = false; manual = false; lastFailure = null; lastNotes = null;
   $('#pullMsg').textContent = ''; homeNote('');
   location.href = '/';
