@@ -7,73 +7,90 @@
 <title>Dashboard · My Grades</title>
 <link rel="icon" id="favicon" href="/favicon.svg" type="image/svg+xml">
 <style>
-:root{--bg:#f5f6f8;--card:#fff;--ink:#16181d;--muted:#667085;--line:#e3e6eb;--accent:#be185d;--accent-ink:#fff;--chip:#fdf2f8;--good:#12805c;--ok:#16181d;--warn:#b54708;--bad:#c4320a;--wi:#6e4ff6;--wi-bg:#f4f1ff}
-@media (prefers-color-scheme:dark){:root{--bg:#0e1014;--card:#161920;--ink:#e8eaf0;--muted:#98a2b3;--line:#282d38;--accent:#f472b6;--accent-ink:#0e1014;--chip:#2a1622;--good:#32d583;--ok:#e8eaf0;--warn:#fdb022;--bad:#f97066;--wi:#a492ff;--wi-bg:#1d1a2e}}
+:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--muted:#6e6e73;--line:#e3e3e8;--sep:rgba(60,60,67,.2);--fill:rgba(118,118,128,.1);--fill-2:rgba(118,118,128,.18);--fill-3:rgba(120,120,128,.22);--seg:#fff;--accent:#0071e3;--accent-ink:#fff;--ring:rgba(0,113,227,.35);--chip:#e8f1fc;--good:#248a3d;--ok:#1d1d1f;--warn:#c93400;--bad:#d70015;--on:#34c759;--wi:#8944ab;--wi-bg:#f5eefa;--side:#fbfbfd;--mat:rgba(251,251,253,.78);--mat-menu:rgba(248,248,250,.84);--shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05);--pop:0 0 0 .5px rgba(0,0,0,.08),0 12px 40px rgba(0,0,0,.16);--ease:cubic-bezier(.32,.72,0,1);--hdr:56px}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--muted:#98989d;--line:#38383a;--sep:rgba(84,84,88,.65);--fill:rgba(118,118,128,.2);--fill-2:rgba(118,118,128,.3);--fill-3:rgba(120,120,128,.36);--seg:#636366;--accent:#0a84ff;--accent-ink:#fff;--ring:rgba(10,132,255,.5);--chip:rgba(10,132,255,.2);--good:#30d158;--ok:#f5f5f7;--warn:#ff9f0a;--bad:#ff453a;--on:#30d158;--wi:#bf5af2;--wi-bg:#2a1f30;--side:#111113;--mat:rgba(22,22,23,.8);--mat-menu:rgba(44,44,46,.86);--shadow:none;--pop:0 0 0 .5px rgba(255,255,255,.12),0 12px 40px rgba(0,0,0,.6)}}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
-header h1{font-size:18px;margin:0;font-weight:650;letter-spacing:-.01em}
+body{margin:0;font:15px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;letter-spacing:-.01em;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+header{display:flex;align-items:center;gap:12px;padding:0 20px;height:var(--hdr);position:sticky;top:0;z-index:5;box-shadow:inset 0 -.5px 0 var(--sep)}
+/* The material sits on a pseudo-element so the menu inside the header can blur the page too */
+header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--mat);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+header h1{font-size:17px;margin:0;font-weight:600;letter-spacing:-.022em}
+header h1 a{display:flex;align-items:center;gap:9px}
 header .note{color:var(--muted);font-size:13px}
-.layout{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:calc(100vh - 54px)}
+.layout{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:calc(100vh - var(--hdr))}
 body.onsettings .layout{grid-template-columns:minmax(0,1fr)}
 body.onsettings .layout>aside{display:none}
 body.onsettings #settingsView{max-width:860px;margin:0 auto;width:100%}
 .backbtn{margin-right:6px;white-space:nowrap}
-aside{border-right:1px solid var(--line);padding:16px;background:var(--card)}
-main{padding:20px 24px 60px;max-width:1080px;width:100%}
-@media (max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}aside{border-right:0;border-bottom:1px solid var(--line)}main{padding:16px}}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px;font-weight:600}
-h3{font-size:16px;margin:0 0 10px}
-button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer}
-button:hover:not(:disabled){border-color:var(--muted)}
-button:disabled{opacity:.45;cursor:default}
-button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
-button.ghost{border-color:transparent;background:transparent;color:var(--muted);padding:4px 8px}
-button.ghost:hover{color:var(--ink);border-color:var(--line)}
+aside{border-right:1px solid var(--line);padding:18px 12px;background:var(--side);position:sticky;top:var(--hdr);height:calc(100vh - var(--hdr));overflow:auto;align-self:start}
+main{padding:26px 32px 64px;max-width:1080px;width:100%}
+@media (max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}aside{border-right:0;border-bottom:1px solid var(--line);position:static;height:auto}main{padding:18px 16px 48px}}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 6px;font-weight:600}
+aside h2{padding:0 10px}
+h3{font-size:17px;margin:0 0 10px;font-weight:600;letter-spacing:-.022em}
+button{font:inherit;letter-spacing:inherit;border:0;background:var(--fill);color:var(--ink);padding:7px 14px;border-radius:9px;cursor:pointer;font-weight:500;transition:transform .2s var(--ease),background-color .15s,filter .15s,box-shadow .15s}
+button:hover:not(:disabled){background:var(--fill-2)}
+/* Feedback on press, not on release */
+button:active:not(:disabled),a.btn:active{transform:scale(.97);transition-duration:.08s}
+button:disabled{opacity:.4;cursor:default}
+button.primary,button.primary:hover:not(:disabled){background:var(--accent);color:var(--accent-ink);font-weight:600}
+button.primary:hover:not(:disabled){filter:brightness(1.08)}
+button.ghost{background:transparent;color:var(--accent);padding:5px 9px}
+button.ghost:hover:not(:disabled){background:var(--fill)}
 button.danger{color:var(--bad)}
-input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 9px;min-width:0}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+input,select,textarea{font:inherit;letter-spacing:inherit;color:var(--ink);background:var(--fill);border:1px solid transparent;border-radius:9px;padding:7px 10px;min-width:0;transition:background-color .15s,box-shadow .15s}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
+button:focus-visible,a:focus-visible,summary:focus-visible,input[type=checkbox]:focus-visible,[data-id]:focus-visible{outline:3px solid var(--ring);outline-offset:1px}
+input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus{outline:0;background:var(--card);box-shadow:0 0 0 1px var(--accent),0 0 0 4px var(--ring)}
 textarea{width:100%;min-height:150px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;resize:vertical}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+.card{background:var(--card);border:0;border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow)}
 .muted{color:var(--muted)}
 .small{font-size:13px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.classlist{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:4px}
-.classlist li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent}
-.classlist li:hover{background:var(--bg)}
-.classlist li.active{background:var(--chip);border-color:var(--line)}
+.classlist{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:2px}
+.classlist li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;transition:background-color .15s,transform .2s var(--ease)}
+.classlist li:hover{background:var(--fill)}
+.classlist li:active:not(.empty){transform:scale(.98);transition-duration:.08s}
+.classlist li.active{background:var(--chip)}
+.classlist li.active .pill{background:var(--card)}
 .classlist li.empty{cursor:default;color:var(--muted)}
 .classlist .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pill{font-variant-numeric:tabular-nums;font-weight:650;font-size:13px;padding:1px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.pill{font-variant-numeric:tabular-nums;font-weight:600;font-size:13px;padding:2px 9px;border-radius:999px;background:var(--fill);letter-spacing:0}
 .good{color:var(--good)}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
 aside details{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
 aside summary{cursor:pointer;font-weight:600;font-size:14px}
 .scale-row{display:grid;grid-template-columns:60px 1fr auto;gap:6px;margin-top:6px;align-items:center}
 .titlerow{display:flex;gap:10px;align-items:center;margin-bottom:14px}
-.titlerow input.title{flex:1;font-size:22px;font-weight:650;background:transparent;border-color:transparent;padding:4px 6px;margin-left:-6px}
-.titlerow input.title:hover{border-color:var(--line)}
+.titlerow input.title{flex:1;font-size:28px;font-weight:700;letter-spacing:-.025em;background:transparent;border-color:transparent;padding:2px 8px;margin-left:-8px}
+.titlerow input.title:not([readonly]):hover{background:var(--fill)}
+.titlerow input.title[readonly]:focus{background:transparent;box-shadow:none}
 .summary{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap}
 .big .lbl{font-size:13px;color:var(--muted)}
-.big .num{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.15}
+.big .num{font-family:ui-rounded,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:36px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.15}
 .big .num .letter{font-size:22px;margin-left:6px;color:var(--muted);font-weight:650}
 .big.wi .lbl{color:var(--wi)}
 .diff{font-size:14px;font-weight:600;margin-left:8px}
 .controls{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.wibtn{font-weight:700;border:0}
-.wibtn.off{background:#d92d20;color:#fff}
-.wibtn.on{background:#84cc16;color:#1a2e05}
-.wibtn:hover:not(:disabled){filter:brightness(1.08);border:0}
+.wibtn,.wibtn:hover:not(:disabled){display:inline-flex;align-items:center;gap:10px;background:none;padding:4px 2px;font-weight:600;color:var(--ink)}
+.wibtn:active:not(:disabled){transform:none}
+.sw{position:relative;flex:none;width:44px;height:26px;border-radius:999px;background:var(--fill-3);transition:background-color .25s var(--ease)}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.04);transition:transform .35s var(--ease),width .2s var(--ease)}
+[aria-checked=true]>.sw{background:var(--wi)}
+[aria-checked=true]>.sw::after{transform:translateX(18px)}
+.wibtn:active>.sw::after{width:27px}
+.wibtn[aria-checked=true]:active>.sw::after{transform:translateX(13px)}
+
 .switch{display:inline-flex;gap:8px;align-items:center;cursor:pointer;user-select:none;font-weight:600;color:var(--wi)}
 .switch input{width:16px;height:16px;accent-color:var(--wi)}
-body.wimode .assign-card{border-color:var(--wi);background:linear-gradient(var(--wi-bg),var(--wi-bg))}
+body.wimode .assign-card{box-shadow:inset 0 0 0 1.5px var(--wi),var(--shadow);background:linear-gradient(var(--wi-bg),var(--wi-bg))}
 .banner{display:none;color:var(--wi);font-size:13px;margin:-4px 0 10px}
 body.wimode .banner{display:block}
 table{width:100%;border-collapse:collapse}
-th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;padding:6px;border-bottom:1px solid var(--line)}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:6px;border-bottom:1px solid var(--line);letter-spacing:0}
 td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr:last-child td{border-bottom:0}
 td input{width:100%;background:transparent;border-color:transparent}
-td input:hover{border-color:var(--line)}
+td input:hover{background:var(--fill)}
 td select{width:100%}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 td.num input{text-align:right}
@@ -88,14 +105,14 @@ col.c-pct{width:80px}col.c-acts{width:44px}
 #settingsView[hidden],#main[hidden]{display:none!important}
 .setcheck{display:flex;gap:10px;align-items:flex-start;font-size:14px}
 .setcheck input{margin-top:3px}
-.syncbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px;background:var(--bg)}
+.syncbox{border-radius:12px;padding:12px 14px;margin:0 0 12px;background:var(--fill)}
 #settingsView .autobox{margin-top:12px}
 #settingsView #scale{max-width:380px}
 #settingsView a{color:var(--accent)}
-.ctabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 14px;overflow-x:auto}
-.ctabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:8px 12px;color:var(--muted);font-weight:600;white-space:nowrap;margin-bottom:-1px}
-.ctabs button:hover{color:var(--ink)}
-.ctabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+.ctabs{display:flex;width:fit-content;max-width:100%;gap:2px;padding:2px;border-radius:10px;background:var(--fill);margin:0 0 16px;overflow-x:auto}
+.ctabs button,.ctabs button:hover:not(:disabled){border-radius:8px;background:none;padding:5px 16px;color:var(--ink);font-weight:500;font-size:14px;white-space:nowrap;transition:background-color .25s var(--ease),box-shadow .25s var(--ease)}
+.ctabs button:active:not(:disabled){transform:none}
+.ctabs button.on,.ctabs button.on:hover:not(:disabled){background:var(--seg);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04);font-weight:600}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .tfield{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
 .tfield input,.tfield textarea{font-weight:400;font-size:15px;color:var(--ink)}
@@ -106,8 +123,8 @@ col.c-pct{width:80px}col.c-acts{width:44px}
 .infolist{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;font-size:14px}
 .infolist dt{color:var(--muted);font-weight:600}
 .infolist dd{margin:0}
-a.btn{display:inline-flex;align-items:center;text-decoration:none;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px}
-a.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;padding:7px 14px;border-radius:9px;background:var(--fill);color:var(--ink);font-size:14px;font-weight:500;transition:transform .2s var(--ease)}
+a.btn.primary{background:var(--accent);color:var(--accent-ink);font-weight:600}
 .gpabox{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:220px}
 .gring{position:relative;width:150px;height:150px;margin:8px 0 6px}
 .gring svg{width:100%;height:100%;display:block}
@@ -134,9 +151,9 @@ tr.changed td input[data-af=score]{color:var(--wi);font-weight:700}
 tr.hypo td{background:var(--wi-bg)}
 .ro{display:block;padding:6px 9px;border:1px solid transparent}
 .lockedcat{color:var(--muted)}
-.tag{display:inline-block;font-size:11px;font-weight:700;color:var(--wi);border:1px solid var(--wi);border-radius:999px;padding:0 6px;margin-left:4px;vertical-align:middle}
+.tag{display:inline-block;font-size:11px;font-weight:600;color:var(--wi);background:var(--wi-bg);border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:middle;letter-spacing:0}
 .addrow td{padding-top:10px;border-bottom:0}
-.addrow input{background:var(--bg);border-color:var(--line)}
+.addrow input{background:var(--fill)}
 .warnline{color:var(--warn);font-size:13px;margin-top:8px}
 .result{margin-top:10px;font-size:15px}
 .result b{font-variant-numeric:tabular-nums}
@@ -160,13 +177,14 @@ details.card[open]>summary{margin-bottom:10px}
 .gpadlg select{width:190px;max-width:100%}
 .gpadlg input[type=checkbox]{width:auto}
 input.gchanged{color:var(--wi);font-weight:700}
-.autobox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;background:var(--bg)}
-.autobox label.check{display:flex;gap:8px;align-items:flex-start;font-size:14px;font-weight:600}
+.autobox{border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--fill)}
+.autobox label.check{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600}
 .autobox p{margin:6px 0 0}
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:60px 16px;z-index:20;overflow:auto}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-start;justify-content:center;padding:60px 16px;z-index:20;overflow:auto;animation:fade .25s ease-out}
+.overlay>.card{box-shadow:var(--pop);border-radius:18px;animation:rise .4s var(--ease)}
 .signin{width:100%;max-width:440px}
 .signin label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);margin-bottom:10px}
-.signin label.check{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px;margin-top:6px}
+.signin label.check{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:14px;margin-top:6px}
 .signin details{margin:4px 0 10px}
 .signin summary{cursor:pointer;color:var(--muted);margin-bottom:8px}
 .skyline{font-size:13px;color:var(--muted);margin-top:2px}
@@ -181,24 +199,29 @@ body.incog .inhost:not(.peek):not(.lit){position:relative}
 body.incog .inhost:not(.peek):not(.lit) input{color:transparent!important}
 body.incog .inhost:not(.peek):not(.lit)::after{content:attr(data-fake);position:absolute;inset:0;padding:inherit;display:flex;align-items:center;justify-content:flex-end;white-space:nowrap;overflow:hidden;color:var(--muted);filter:blur(4px);pointer-events:none}
 .profile{position:relative}
-#profileBtn{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:10px;color:var(--ink);font-weight:600;position:relative}
+#profileBtn{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:9px;color:var(--ink);font-weight:500;position:relative}
 #profileBtn svg{color:var(--muted)}
-#profileBtn[aria-expanded=true]{color:var(--ink);border-color:var(--muted)}
+#profileBtn[aria-expanded=true]{background:var(--fill-2)}
 body.incog #profileBtn::after{content:'';position:absolute;right:-1px;top:-1px;width:11px;height:11px;border-radius:50%;background:var(--wi);border:2px solid var(--card)}
-.pmenu{position:absolute;right:0;top:calc(100% + 6px);min-width:210px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(16,24,40,.14);padding:6px;z-index:30;display:flex;flex-direction:column}
+.pmenu{position:absolute;right:0;top:calc(100% + 6px);min-width:220px;background:var(--mat-menu);-webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);border-radius:12px;box-shadow:var(--pop);padding:5px;z-index:30;display:flex;flex-direction:column;transform-origin:top right;animation:menuIn .22s var(--ease)}
 .pmenu[hidden]{display:none}
 .pmenu::before{content:'';position:absolute;left:0;right:0;top:-8px;height:8px}
-.pmenu button,.pmenu a{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 10px;border-radius:8px;color:var(--ink);font-size:14px;text-align:left;text-decoration:none;font-weight:500}
-.pmenu button:hover,.pmenu a:hover,.pmenu button:focus-visible,.pmenu a:focus-visible{background:var(--bg)}
+.pmenu button,.pmenu a{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:7px 10px;border-radius:7px;color:var(--ink);font-size:14px;text-align:left;text-decoration:none;font-weight:500;transition:none}
+.pmenu button:hover:not(:disabled),.pmenu a:hover,.pmenu button:focus-visible,.pmenu a:focus-visible{background:var(--accent);color:#fff;outline:0}
+.pmenu button:hover svg,.pmenu a:hover svg,.pmenu button:hover .pmstate,.pmenu button:focus-visible svg,.pmenu a:focus-visible svg{color:#fff!important}
+.pmenu button:active:not(:disabled){transform:none}
 .pmenu svg{color:var(--muted);flex:none}
-.pmenu .pmsep{border:0;border-top:1px solid var(--line);margin:4px 2px}
+.pmenu .pmsep{border:0;border-top:1px solid var(--sep);margin:5px 8px}
 .pmenu .pmsep[hidden],.pmenu button[hidden]{display:none}
 .pmenu button.pmdanger,.pmenu button.pmdanger svg{color:var(--bad)}
+.pmenu button.pmdanger:hover:not(:disabled),.pmenu button.pmdanger:focus-visible{background:var(--bad)}
 .pmenu .pmstate{margin-left:auto;font-size:12px;color:var(--muted);font-weight:600}
 #incogBtn[aria-pressed=true] .pmstate{color:var(--wi)}
-.tour-dim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40}
-.tour-spot{position:fixed;z-index:41;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.5),0 0 0 3px var(--accent);pointer-events:none}
-.tour-card{position:fixed;z-index:42;width:min(360px,calc(100vw - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.tour-dim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;animation:fade .25s ease-out}
+.tour-spot{position:fixed;z-index:41;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.45),0 0 0 3px var(--accent);pointer-events:none}
+.tour-card{position:fixed;z-index:42;width:min(360px,calc(100vw - 24px));background:var(--card);color:var(--ink);border-radius:16px;padding:18px 20px;box-shadow:var(--pop);animation:rise .4s var(--ease)}
+/* Between steps the spotlight and card glide to the next target instead of jumping */
+.tour-card.glide,.tour-spot.glide{transition:left .45s var(--ease),top .45s var(--ease),width .45s var(--ease),height .45s var(--ease)}
 .tour-card h3{margin:0 0 6px;font-size:16px}
 .tour-card p{margin:0 0 12px;font-size:14px;line-height:1.5;color:var(--ink)}
 .tour-card .tour-foot{display:flex;align-items:center;gap:8px}
@@ -208,58 +231,102 @@ body.home>header,body.home>.layout,body.home>.sync{display:none!important}
 #home{min-height:100vh;display:flex;flex-direction:column}
 #home[hidden]{display:none}
 .hwrap{max-width:1080px;margin:0 auto;width:100%;padding:0 24px}
-.hnav{display:flex;align-items:center;gap:18px;padding-top:18px;padding-bottom:18px}
-.hnav .brand{font-weight:700;font-size:18px;letter-spacing:-.01em;margin-right:auto;display:flex;align-items:center;gap:9px}
-.hnav .brand i{width:28px;height:28px;border-radius:8px;background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;font-weight:800}
-.hnav a,.hfoot a,.legal a{color:var(--muted);text-decoration:none;font-size:14px}
+.hnav{display:flex;align-items:center;gap:22px;height:52px;position:sticky;top:0;z-index:10}
+.hnav::before{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background:var(--mat);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:inset 0 -.5px 0 var(--sep)}
+#home{overflow-x:clip}
+.hnav .brand{font-weight:600;font-size:17px;letter-spacing:-.022em;margin-right:auto;display:flex;align-items:center;gap:9px}
+header h1 i,.hnav .brand i{width:26px;height:26px;border-radius:7px;background:linear-gradient(180deg,#2b8cff,var(--accent));color:#fff;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;letter-spacing:-.02em;box-shadow:inset 0 .5px 0 rgba(255,255,255,.3)}
+.hnav a,.hfoot a,.legal a{color:var(--muted);text-decoration:none;font-size:13px}
 .hnav a:hover,.hfoot a:hover,.legal a:hover{color:var(--ink);text-decoration:underline}
-.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding-top:40px;padding-bottom:36px}
-.hero .headline{font-size:44px;line-height:1.08;letter-spacing:-.03em;margin:0 0 16px;font-weight:750}
-.hero .lede{font-size:18px;color:var(--muted);max-width:540px;margin:0}
-.cta{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 8px}
-.cta button{padding:11px 18px;font-size:16px;border-radius:10px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;padding-top:64px;padding-bottom:56px}
+.hero .headline{font-size:56px;line-height:1.05;letter-spacing:-.035em;margin:0 0 18px;font-weight:700}
+.hero .lede{font-size:21px;line-height:1.38;letter-spacing:-.01em;color:var(--muted);max-width:540px;margin:0}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin:30px 0 10px}
+.cta button{padding:12px 22px;font-size:17px;border-radius:980px}
+.cta button:not(.primary){background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.cta button:not(.primary):hover:not(:disabled){background:var(--chip)}
 .cta-alt{font-size:14px;color:var(--muted)}
-.cta-alt button{padding:0;border:0;background:none;color:var(--accent);font-size:14px;text-decoration:underline}
+.cta-alt button,.cta-alt button:hover:not(:disabled){padding:0;border:0;background:none;color:var(--accent);font-size:14px;text-decoration:underline;font-weight:400}
 #homeMsg{min-height:22px;font-size:14px;margin-top:10px}
 #homeMsg.err{color:var(--bad)}
-.mock{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 12px 32px rgba(16,24,40,.08)}
-.mock .mhead{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:8px}
-.mock .mtag{font-size:11px;font-weight:700;color:var(--wi);border:1px solid var(--wi);border-radius:999px;padding:0 7px;text-transform:none;letter-spacing:0}
+.mock{position:relative;background:var(--card);border-radius:18px;padding:40px 16px 16px;box-shadow:0 0 0 .5px var(--sep),0 24px 60px rgba(0,0,0,.12)}
+/* window controls, so the sample reads as an app window */
+.mock::before{content:"";position:absolute;top:15px;left:16px;width:12px;height:12px;border-radius:50%;background:#ff5f57;box-shadow:20px 0 #febc2e,40px 0 #28c840}
+.mock .mhead{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600;margin:0 10px 8px}
+.mock .mtag{font-size:11px;font-weight:600;color:var(--wi);background:var(--wi-bg);border-radius:999px;padding:1px 8px;text-transform:none;letter-spacing:0}
 .mock .mrow{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px}
 .mock .mrow.act{background:var(--chip)}
 .mock .mrow span:first-child{flex:1}
-.mock .mval{font-variant-numeric:tabular-nums;font-weight:650;font-size:13px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);background:var(--bg)}
-.mock .mgpa{display:flex;gap:22px;border-top:1px solid var(--line);margin-top:10px;padding:12px 10px 2px}
+.mock .mval{font-variant-numeric:tabular-nums;font-weight:600;font-size:13px;padding:2px 9px;border-radius:999px;background:var(--fill)}
+.mock .mgpa{display:flex;gap:28px;border-top:1px solid var(--line);margin-top:10px;padding:14px 10px 2px}
 .mock .mgpa div{font-size:12px;color:var(--muted)}
-.mock .mgpa b{display:block;font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.privacybox{display:flex;gap:14px;align-items:flex-start;background:var(--chip);border:1px solid var(--line);border-left:4px solid var(--good);border-radius:12px;padding:16px 18px;margin:8px 0 34px}
-.privacybox svg{flex:none;color:var(--good);margin-top:2px}
+.mock .mgpa b{display:block;font-family:ui-rounded,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:28px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.privacybox{display:flex;gap:16px;align-items:flex-start;background:var(--card);border-radius:18px;padding:20px 22px;margin:8px 0 40px;box-shadow:var(--shadow)}
+.privacybox svg{flex:none;width:42px;height:42px;padding:8px;border-radius:11px;color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}
 .privacybox h3{margin:0 0 4px;font-size:16px}
 .privacybox p{margin:0;color:var(--muted);font-size:14.5px}
 .privacybox a{color:var(--accent)}
-.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:40px}
-.feature{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.feature h3{font-size:15px;margin:0 0 4px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:48px}
+.feature{background:var(--card);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.feature .ic{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;margin-bottom:14px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.feature h3{font-size:17px;margin:0 0 4px}
 .feature p{margin:0;font-size:14px;color:var(--muted)}
-.hfoot{margin-top:auto;border-top:1px solid var(--line);padding-top:18px;padding-bottom:22px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
+.hfoot{margin-top:auto;border-top:1px solid var(--line);padding-top:18px;padding-bottom:22px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
 .hfoot .sp{margin-right:auto}
 .legal{margin:16px 0 0;display:flex;gap:10px}
 .sync.demo{background:var(--wi-bg);color:var(--ink)}
 body.demo #dataBox{display:none}
-@media (max-width:820px){.hero{grid-template-columns:1fr;gap:28px;padding-top:20px}.hero .headline{font-size:34px}}
+@media (max-width:480px){header h1 i{display:none}}
+@media (max-width:820px){.hero{grid-template-columns:1fr;gap:32px;padding-top:28px}.hero .headline{font-size:40px}}
 @media (max-width:640px){
   .hwrap{padding:0 16px}
   .hnav a.hide-sm{display:none}
   header .note{display:none}
-  header{gap:8px;padding:12px 14px}
+  header{gap:8px;padding:0 14px}
+  .hwrap.hfoot{padding-top:18px;padding-bottom:22px}
   header h1,header button{white-space:nowrap}
   #pullBtn .wide{display:none}
-  .card{overflow-x:auto;padding:14px}
+  .card{overflow-x:auto;padding:14px;border-radius:14px}
   .card table{min-width:600px}
   .preview table{min-width:0}
   .controls{margin-left:0}
-  .big .num{font-size:28px}
+  .big .num{font-size:30px}
+  .titlerow input.title{font-size:24px}
 }
+/* ---------- Apple-style motion, disclosure, switches ---------- */
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(10px) scale(.97)}}
+@keyframes menuIn{from{opacity:0;transform:scale(.94)}}
+.gpadlg{border-radius:18px;box-shadow:var(--pop)}
+.gpadlg[open]{animation:rise .4s var(--ease)}
+.gpadlg::backdrop{background:rgba(0,0,0,.4);animation:fade .25s ease-out}
+summary{list-style:none;display:flex;align-items:center;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);opacity:.55;transition:transform .3s var(--ease);margin:0 2px}
+details[open]>summary::before{transform:rotate(45deg)}
+/* On/off settings are switches, like iOS */
+.setcheck>input[type=checkbox],.autobox label.check>input[type=checkbox],.signin label.check>input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:40px;height:24px;margin:0;padding:0;border:0;border-radius:999px;background:var(--fill-3);cursor:pointer;transition:background-color .25s var(--ease)}
+.setcheck>input[type=checkbox]::before,.autobox label.check>input[type=checkbox]::before,.signin label.check>input[type=checkbox]::before{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.04);transition:transform .35s var(--ease),width .2s var(--ease)}
+.setcheck>input[type=checkbox]:checked,.autobox label.check>input[type=checkbox]:checked,.signin label.check>input[type=checkbox]:checked{background:var(--on)}
+.setcheck>input[type=checkbox]:checked::before,.autobox label.check>input[type=checkbox]:checked::before,.signin label.check>input[type=checkbox]:checked::before{transform:translateX(16px)}
+.setcheck>input[type=checkbox]:active:not(:disabled)::before,.autobox label.check>input[type=checkbox]:active:not(:disabled)::before,.signin label.check>input[type=checkbox]:active:not(:disabled)::before{width:24px}
+.setcheck>input[type=checkbox]:checked:active:not(:disabled)::before,.autobox label.check>input[type=checkbox]:checked:active:not(:disabled)::before,.signin label.check>input[type=checkbox]:checked:active:not(:disabled)::before{transform:translateX(12px)}
+.setcheck>input[type=checkbox]:disabled,.autobox label.check>input[type=checkbox]:disabled{opacity:.4;cursor:default}
+.setcheck{align-items:center}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;animation-name:fade!important}
+  button:active:not(:disabled),a.btn:active,.classlist li:active:not(.empty){transform:none}
+}
+@media (prefers-reduced-transparency:reduce){
+  header::before,.hnav::before{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .pmenu{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media (prefers-contrast:more){
+  :root{--line:#8e8e93;--sep:#8e8e93;--muted:#48484a}
+  .card,.feature,.privacybox{box-shadow:0 0 0 1px var(--line)}
+  button:not(.primary):not(.ghost):not(.wibtn){box-shadow:inset 0 0 0 1px var(--line)}
+}
+@media (prefers-contrast:more) and (prefers-color-scheme:dark){:root{--muted:#c7c7cc}}
 </style>
 </head>
 <body>
@@ -300,10 +367,10 @@ body.demo #dataBox{display:none}
       </div>
     </div>
     <div class="features">
-      <div class="feature"><h3>Every class at a glance</h3><p>Each class's grade, its assignments, and Skyward's grade for every grading period.</p></div>
-      <div class="feature"><h3>What-if scores</h3><p>Change a score or add a pretend assignment and watch your grade move. Your real grade doesn't change.</p></div>
-      <div class="feature"><h3>What do I need?</h3><p>Pick a target grade and see the score you need on the next assignment to get there.</p></div>
-      <div class="feature"><h3>GPA calculator</h3><p>Your ranking GPA (weighted, core classes) and cumulative GPA (unweighted, all classes), by the district's rules.</p></div>
+      <div class="feature" style="--c:var(--accent)"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h.01M7 12h.01M7 15h.01M10.5 9H17M10.5 12H17M10.5 15H17"/></svg></span><h3>Every class at a glance</h3><p>Each class's grade, its assignments, and Skyward's grade for every grading period.</p></div>
+      <div class="feature" style="--c:var(--wi)"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><h3>What-if scores</h3><p>Change a score or add a pretend assignment and watch your grade move. Your real grade doesn't change.</p></div>
+      <div class="feature" style="--c:var(--warn)"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg></span><h3>What do I need?</h3><p>Pick a target grade and see the score you need on the next assignment to get there.</p></div>
+      <div class="feature" style="--c:var(--good)"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg></span><h3>GPA calculator</h3><p>Your ranking GPA (weighted, core classes) and cumulative GPA (unweighted, all classes), by the district's rules.</p></div>
     </div>
   </section>
   <footer class="hwrap hfoot">
@@ -314,7 +381,7 @@ body.demo #dataBox{display:none}
 </div>
 <div id="torch" aria-hidden="true"></div>
 <header>
-  <h1><a href="/" style="color:inherit;text-decoration:none">My Grades</a></h1>
+  <h1><a href="/" style="color:inherit;text-decoration:none"><i aria-hidden="true">A+</i>My Grades</a></h1>
   <span class="note" id="hdrNote">Your grades stay on this device.</span>
   <span style="flex:1"></span>
   <span class="small muted" id="pullMsg"></span>
@@ -901,7 +968,7 @@ function refreshGPA() {
 // ---------- favicon: the letter for your overall grade ----------
 // Average of every class's grade, turned into a letter with your grading scale. Shows the plain
 // logo on the home screen, with no grades yet, or in incognito mode.
-const ICON_COLORS = { good: '#12805c', ok: '#475467', warn: '#b54708', bad: '#c4320a' };
+const ICON_COLORS = { good: '#248a3d', ok: '#636366', warn: '#c93400', bad: '#d70015' };
 let iconKey = '';
 function updateFavicon() {
   const link = document.getElementById('favicon'); if (!link) return;
@@ -1140,7 +1207,7 @@ function renderMain() {
     <div class="big"><div class="lbl">Current grade</div><div class="num" id="sumActual"></div>${skywardLine(c)}</div>
     <div class="big wi" id="wiBox"><div class="lbl">What-if grade</div><div class="num" id="sumWi"></div></div>
     <div class="controls">
-      <button id="wiToggle" data-act="wiToggle" class="wibtn ${whatIf ? 'on' : 'off'}" aria-pressed="${whatIf}" title="${whatIf ? 'Turning what-if off clears your what-if scores and pretend assignments' : 'Try different scores without changing your real grade'}">${whatIf ? 'Turn off what-if' : 'Turn on what-if'}</button>
+      <button id="wiToggle" data-act="wiToggle" class="wibtn" role="switch" aria-checked="${whatIf}" title="${whatIf ? 'Turning what-if off clears your what-if scores and pretend assignments' : 'Try different scores without changing your real grade'}"><span class="sw" aria-hidden="true"></span>What-if</button>
     </div>
   </section>
 
@@ -1546,7 +1613,11 @@ main.addEventListener('click', e => {
     // One button: turning what-if off also clears every what-if score and pretend assignment.
     whatIf = !whatIf;
     if (!whatIf) { clearWhatIf(); save(); renderSidebar(); }
-    renderMain(); $('#wiToggle')?.focus({ preventScroll: true }); return;
+    renderMain();
+    // The page is redrawn, so start the new switch in its old position and let it slide over.
+    const sw = $('#wiToggle');
+    if (sw) { sw.setAttribute('aria-checked', String(!whatIf)); sw.offsetWidth; sw.setAttribute('aria-checked', String(whatIf)); sw.focus({ preventScroll: true }); }
+    return;
   }
   if (act === 'gpaSettings') return $('#gpaDlg').showModal();
   if (act === 'gpaSettingsClose') return $('#gpaDlg').close();
@@ -2495,7 +2566,7 @@ const TOUR = [
   { title: 'Welcome to My Grades', text: 'This page shows your Skyward grades, lets you try "what-if" scores, and works out your GPA. Here\'s a quick tour. You can skip it any time.' },
   { sel: '#pullBtn', title: 'Pull from Skyward', text: 'Click here and sign in with your ClassLink username and password. The district settings are already filled in. Your password only goes to this site\'s own Worker for the pull and isn\'t stored there.' },
   { sel: '#classlist', title: 'Your classes', text: 'After a pull, every class shows up here with its grade. Click a class to see its assignments. You can also add a class by hand below.' },
-  { sel: '#wiToggle', parent: '.controls', title: 'What-if mode', text: 'Click "Turn on what-if" (red means it\'s off, green means it\'s on) to change scores or add pretend assignments and see how your grade would move. Your real grade doesn\'t change. Turning it off clears them.' },
+  { sel: '#wiToggle', parent: '.controls', title: 'What-if mode', text: 'Turn on the What-if switch to change scores or add pretend assignments and see how your grade would move. Your real grade doesn\'t change. Turning it off clears them.' },
   { sel: '#needTarget', parent: '.card', title: 'What do I need?', text: 'Enter the grade you want, and this tells you what you need on the next assignment to get there.' },
   { sel: '#classlist li[data-id="__gpa"]', alt: '#classlist', title: 'GPA calculator', text: 'Shows your ranking GPA (weighted, core classes only) and cumulative GPA (unweighted, all classes) from your period and exam grades. Change any grade to see how it would affect them.' },
   { sel: '#profileBtn', title: 'Menu', text: 'Point at or click Menu for Incognito (hides every grade behind a blurred fake number; point at a grade to see it, like a flashlight), Settings (automatic checks, grade level, grading scale, backups and more), this tutorial and the source code.' },
@@ -2559,6 +2630,7 @@ function showTourStep(i) {
       ${pos > 0 ? '<button data-tour="back">Back</button>' : ''}
       <button class="primary" data-tour="next">${last ? 'Done' : 'Next'}</button></div>`;
   card.querySelector('[data-tour=next]').focus();
+  if (card.style.left) { [card, tourEls[1]].forEach(x => x.classList.add('glide')); clearTimeout(showTourStep.t); showTourStep.t = setTimeout(() => tourEls && [card, tourEls[1]].forEach(x => x.classList.remove('glide')), 500); }
   tourReposition();
 }
 function startTour() {
