@@ -424,7 +424,7 @@ function openPicker(step) {
   const opts = $('#pickOpts');
   if (step === 'school') {
     $('#pickTitle').textContent = 'Which school?';
-    opts.innerHTML = data.schools.map(x => `<button class="opt" data-school="${esc(x.id)}" aria-current="${x.id === pref.school}">${esc(x.name)}<small>${esc(x.schoolYear || '')}</small></button>`).join('');
+    opts.innerHTML = data.schools.map(x => `<button class="opt" data-school="${esc(x.id)}" aria-current="${x.id === pref.school}">${esc(x.name)}</button>`).join('');
   } else {
     $('#pickTitle').textContent = 'Which lunch?';
     opts.innerHTML = lunchGroups(s).map(([k, segs]) => {
