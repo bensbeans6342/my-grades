@@ -163,9 +163,6 @@ tr.hypo td{background:var(--wi-bg)}
 .result b{font-variant-numeric:tabular-nums}
 .empty-state{text-align:center;padding:48px 20px}
 .empty-state p{max-width:520px;margin:8px auto 18px;color:var(--muted)}
-.steps{margin:6px 0 12px;padding-left:20px;color:var(--muted);font-size:14px}
-.preview{max-height:320px;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:10px}
-.preview td,.preview th{padding:5px 8px}
 details.card>summary{cursor:pointer;font-weight:650;font-size:16px}
 details.card[open]>summary{margin-bottom:10px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}
@@ -244,6 +241,7 @@ body.home>header,body.home>.layout,body.home>.sync{display:none!important}
 .hnav::before{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background:var(--mat);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:inset 0 -.5px 0 var(--sep)}
 #home{overflow-x:clip}
 .hnav .brand{font-weight:600;font-size:17px;letter-spacing:-.022em;margin-right:auto;display:flex;align-items:center;gap:9px}
+header h1 i svg,.hnav .brand i svg{width:100%;height:100%;display:block}
 header h1 i,.hnav .brand i{width:26px;height:26px;border-radius:7px;background:linear-gradient(180deg,#2b8cff,var(--accent));color:#fff;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;letter-spacing:-.02em;box-shadow:inset 0 .5px 0 rgba(255,255,255,.3)}
 .hnav a,.hfoot a,.legal a{color:var(--muted);text-decoration:none;font-size:13px}
 .hnav a:hover,.hfoot a:hover,.legal a:hover{color:var(--ink);text-decoration:underline}
@@ -300,7 +298,6 @@ body.demo #dataBox{display:none}
   #pullBtn .wide{display:none}
   .card{overflow-x:auto;padding:14px;border-radius:14px}
   .card table{min-width:600px}
-  .preview table{min-width:0}
   .controls{margin-left:0}
   .big .num{font-size:30px}
   .titlerow input.title{font-size:24px}
@@ -346,7 +343,7 @@ details[open]>summary::before{transform:rotate(45deg)}
 <body>
 <div id="home" hidden>
   <nav class="hwrap hnav">
-    <a class="brand" href="/" style="color:inherit;text-decoration:none"><i aria-hidden="true">A+</i>My Grades</a>
+    <a class="brand" href="/" style="color:inherit;text-decoration:none"><i aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M26.9 51.7 41.2 66 73.1 34M57.1 34h16v16" fill="none" stroke="currentColor" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>My Grades</a>
     <a href="/privacy">Privacy</a>
     <a href="/terms">Terms</a>
     <a class="hide-sm" href="https://github.com/bensbeans6342/my-grades/" target="_blank" rel="noopener">Source code</a>
@@ -395,7 +392,7 @@ details[open]>summary::before{transform:rotate(45deg)}
 </div>
 <div id="torch" aria-hidden="true"></div>
 <header>
-  <h1><a href="/" style="color:inherit;text-decoration:none"><i aria-hidden="true">A+</i>My Grades</a></h1>
+  <h1><a href="/" style="color:inherit;text-decoration:none"><i aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M26.9 51.7 41.2 66 73.1 34M57.1 34h16v16" fill="none" stroke="currentColor" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>My Grades</a></h1>
   <span style="flex:1"></span>
   <span class="small muted" id="pullMsg"></span>
   <button class="primary" id="pullBtn" hidden>Pull<span class="wide"> from Skyward</span></button>
@@ -516,7 +513,6 @@ const fmt = p => p == null ? '—' : p.toFixed(2) + '%';
 let state = load();
 let currentId = state.classes[0]?.id ?? null;
 let whatIf = false;
-let pending = null; // parsed import preview
 let eraseArmed = false;
 let demo = false;    // looking at the made-up sample student: nothing is saved
 let manual = false;  // chose "type in grades by hand" from the home screen
@@ -623,46 +619,6 @@ function tone(p) {
 const skyNum = c => { const m = String(c.skywardGrade ?? '').match(/^\d+(?:\.\d+)?/); return m ? +m[0] : null; };
 const shownPct = c => calc(c, false).pct ?? skyNum(c);
 const gradeHTML = p => `<span class="${tone(p)}">${fmt(p)}</span><span class="letter">${esc(letter(p))}</span>`;
-
-// ---------- Skyward paste parser ----------
-function parsePaste(text, c) {
-  const out = [], newCats = [];
-  let curCat = null;
-  const known = new Map(c.categories.map(k => [k.name.trim().toLowerCase(), k.name]));
-  const isJunk = f => /^[A-F][+-]?$/i.test(f) || /^-?\d+(\.\d+)?%?$/.test(f) || /^\d{1,2}\/\d{1,2}$/.test(f) || /^(\*|-|—)$/.test(f) || /^(due|assigned|score|points|grade|assignment|category)s?$/i.test(f);
-  for (const raw of text.split(/\r?\n/)) {
-    const line = raw.replace(/ /g, ' ').trim();
-    if (!line) continue;
-    // Category header, e.g. "TESTS weighted at 40.00%"
-    const wm = line.match(/^(.*?)\s*[(\-–:]?\s*weighted at\s*(\d+(?:\.\d+)?)\s*%/i);
-    if (wm) {
-      const name = wm[1].split(/\t|\s{2,}/).map(s => s.trim()).filter(Boolean)[0] || 'Category';
-      curCat = { name: titleCase(name), weight: +wm[2] };
-      if (!newCats.some(k => k.name.toLowerCase() === curCat.name.toLowerCase())) newCats.push(curCat);
-      continue;
-    }
-    const t = line.replace(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g, ' '); // strip full dates
-    const m = t.match(/(-?\d+(?:\.\d+)?)\s*out of\s*(\d+(?:\.\d+)?)/i) || t.match(/(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
-    if (!m) continue;
-    const score = +m[1], max = +m[2];
-    if (!(max > 0)) continue;
-    const before = t.slice(0, m.index), after = t.slice(m.index + m[0].length);
-    const fields = (before + '\t' + after).split(/\t|\s{2,}/).map(s => s.trim()).filter(Boolean);
-    let cat = null;
-    const nameFields = [];
-    for (const f of fields) {
-      const kn = known.get(f.toLowerCase()) || newCats.find(k => k.name.toLowerCase() === f.toLowerCase())?.name;
-      if (kn && !cat) { cat = kn; continue; }
-      if (!isJunk(f)) nameFields.push(f);
-    }
-    const beforeNames = before.split(/\t|\s{2,}/).map(s => s.trim()).filter(f => f && !isJunk(f) && f !== cat);
-    let name = (beforeNames.sort((a, b) => b.length - a.length)[0]) || nameFields.sort((a, b) => b.length - a.length)[0] || 'Assignment';
-    name = name.replace(/\s+(?:[A-F][+-]?|\d+(?:\.\d+)?%?)$/i, '').trim() || name;
-    out.push({ name, score, max, catName: cat || curCat?.name || null, keep: true });
-  }
-  return { items: out, newCats };
-}
-function titleCase(s) { return s === s.toUpperCase() ? s.toLowerCase().replace(/\b\w/g, ch => ch.toUpperCase()) : s; }
 
 // ---------- GPA ----------
 const GPA_ID = '__gpa', SETTINGS_ID = '__settings';
@@ -1049,13 +1005,13 @@ function updateChrome() {
 }
 function enterDemo() {
   demo = true; manual = false;
-  state = sampleState(); currentId = state.classes[0].id; whatIf = false; pending = null;
+  state = sampleState(); currentId = state.classes[0].id; whatIf = false;
   renderAll(); window.scrollTo(0, 0);
 }
 function exitDemo() {
   if (!demo) return;
   demo = false;
-  state = load(); currentId = state.classes[0]?.id ?? null; whatIf = false; pending = null;
+  state = load(); currentId = state.classes[0]?.id ?? null; whatIf = false;
   renderAll(); window.scrollTo(0, 0);
 }
 // A made-up student, built fresh each time and never saved.
@@ -1176,7 +1132,7 @@ function renderMain() {
       </div>`);
     assignBody = groups.join('');
   } else {
-    assignBody = table(shown, false, 'No assignments yet. Add one below or paste from Skyward.',
+    assignBody = table(shown, false, 'No assignments yet. Add one below.',
       addRow(null, false, 'Hypothetical assignment') || '');
   }
 
@@ -1256,28 +1212,10 @@ function renderMain() {
     <div class="banner">Pretend scores. Your real grade doesn't change.</div>
     ${assignBody}
   </section>
-
-
-
-  <details class="card" id="importBox" ${pending ? 'open' : ''}>
-    <summary>Paste from Skyward</summary>
-    <ol class="steps">
-      <li>In Skyward, open <b>Gradebook</b> and click this class's grade to open the list of assignments.</li>
-      <li>Select the list (drag across it, or press Ctrl+A / ⌘A) and copy it.</li>
-      <li>Paste it below and click <b>Read assignments</b>. Check the preview, then add.</li>
-    </ol>
-    <textarea id="pasteBox" placeholder="Paste here…"></textarea>
-    <div class="row" style="margin-top:8px">
-      <button data-act="parse">Read assignments</button>
-      
-    </div>
-    <div id="previewOut"></div>
-  </details>
   </div>
 
   <div class="cpane" data-pane="teacher" ${tab === 'teacher' ? '' : 'hidden'}>${teacherPane}</div>`;
   renderTeacherActions(c);
-  renderPreview();
   refreshNumbers();
 }
 
@@ -1314,7 +1252,7 @@ function switchClassTab(k) {
 let beforeSettings = null;   // where "Back" returns to
 function openSettingsPage() {
   if (currentId !== SETTINGS_ID) beforeSettings = currentId;
-  currentId = SETTINGS_ID; pending = null; renderSidebar(); renderMain(); window.scrollTo(0, 0);
+  currentId = SETTINGS_ID; renderSidebar(); renderMain(); window.scrollTo(0, 0);
 }
 function closeSettingsPage() {
   const back = beforeSettings;
@@ -1405,26 +1343,6 @@ function clearWhatIf() {
   });
 }
 
-function renderPreview() {
-  const box = $('#previewOut');
-  if (!box) return;
-  if (!pending) { box.innerHTML = ''; return; }
-  if (!pending.items.length) {
-    box.innerHTML = `<p class="warnline">No scores found. This reads lines with a score such as "18 out of 20" or "18/20". Try copying just the assignment list, or add assignments by hand.</p>`;
-    return;
-  }
-  const catNote = pending.newCats.length ? `<p class="small muted">Categories found: ${pending.newCats.map(k => `${esc(k.name)} (${k.weight}%)`).join(', ')}. They'll be added to this class.</p>` : '';
-  box.innerHTML = `${catNote}
-    <div class="preview"><table>
-      <thead><tr><th></th><th>Assignment</th><th>Category</th><th class="num">Score</th><th class="num">Out of</th></tr></thead>
-      <tbody>${pending.items.map((it, i) => `<tr><td><input type="checkbox" data-pi="${i}" ${it.keep ? 'checked' : ''}></td><td>${esc(it.name)}</td><td>${esc(it.catName || '—')}</td><td class="num">${it.score}</td><td class="num">${it.max}</td></tr>`).join('')}</tbody>
-    </table></div>
-    <div class="row" style="margin-top:8px">
-      <button class="primary" data-act="importSel">Add ${pending.items.filter(x => x.keep).length} assignments</button>
-      <button class="ghost" data-act="cancelImport">Cancel</button>
-    </div>`;
-}
-
 function refreshNumbers() {
   const c = cur();
   renderSidebar();
@@ -1473,14 +1391,14 @@ function renderAll() { renderSidebar(); renderScale(); renderMain(); }
 $('#classlist').addEventListener('click', e => {
   const li = e.target.closest('li[data-id]');
   if (!li) return;
-  currentId = li.dataset.id; pending = null; renderSidebar(); renderMain();
+  currentId = li.dataset.id; renderSidebar(); renderMain();
 });
 function addClass(inp) {
   const name = inp.value.trim();
   if (!name) { inp.focus(); return; }
   const c = { id: uid(), name, mode: 'weighted', assignments: [],
               categories: [{ id: uid(), name: 'Major', weight: 60 }, { id: uid(), name: 'Daily/Minor', weight: 40 }] };
-  state.classes.push(c); currentId = c.id; inp.value = ''; pending = null; beforeSettings = c.id;
+  state.classes.push(c); currentId = c.id; inp.value = ''; beforeSettings = c.id;
   save(); renderSidebar(); renderMain();
 }
 function renderClassSettings() {
@@ -1527,7 +1445,7 @@ $('#importFile').addEventListener('change', async e => {
   try {
     const s = JSON.parse(await f.text());
     if (!s || !Array.isArray(s.classes)) throw new Error('bad');
-    state = normalize(s); currentId = state.classes[0]?.id ?? null; pending = null; whatIf = false;
+    state = normalize(s); currentId = state.classes[0]?.id ?? null; whatIf = false;
     save(); renderAll();
   } catch (err) {
     $('#importBtn').textContent = 'Not a valid backup file';
@@ -1543,7 +1461,7 @@ $('#eraseBtn').addEventListener('click', () => {
     return;
   }
   eraseArmed = false; b.textContent = 'Erase everything';
-  state = { classes: [], scale: DEFAULT_SCALE.map(x => ({...x})) }; currentId = null; pending = null; whatIf = false; manual = false;
+  state = { classes: [], scale: DEFAULT_SCALE.map(x => ({...x})) }; currentId = null; whatIf = false; manual = false;
   save(); renderAll();
 });
 
@@ -1619,11 +1537,6 @@ main.addEventListener('change', e => {
     if (a && a.hypo) { a.cat = t.value || null; save(); renderMain(); }
     return;
   }
-  if (t.dataset.pi != null && pending) {
-    pending.items[+t.dataset.pi].keep = t.checked;
-    const b = main.querySelector('[data-act="importSel"]');
-    if (b) b.textContent = `Add ${pending.items.filter(x => x.keep).length} assignments`;
-  }
 });
 main.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
@@ -1661,18 +1574,11 @@ main.addEventListener('click', e => {
     case 'delClass': {
       if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Click again to delete'; setTimeout(() => { if (b.isConnected) { b.dataset.armed = ''; b.textContent = 'Delete class'; } }, 4000); return; }
       state.classes = state.classes.filter(x => x.id !== c.id);
-      currentId = state.classes[0]?.id ?? null; pending = null; save(); renderSidebar(); renderMain(); return;
+      currentId = state.classes[0]?.id ?? null; save(); renderSidebar(); renderMain(); return;
     }
     case 'delA': if (a && a.hypo) { c.assignments = c.assignments.filter(x => x !== a); save(); renderMain(); } return;
     case 'addA': return addAssignment(b.closest('tr.addrow'));
     case 'need': return calcNeed();
-    case 'parse': {
-      const text = $('#pasteBox').value;
-      pending = parsePaste(text, c);
-      renderPreview(); return;
-    }
-    case 'cancelImport': pending = null; $('#pasteBox').value = ''; renderPreview(); return;
-    case 'importSel': return importPending();
   }
 });
 
@@ -1701,26 +1607,6 @@ function calcNeed() {
   if (x <= 0) out.innerHTML = `You'll stay at or above <b>${target}%</b> even with a 0 on a${catName} assignment out of ${N}.`;
   else if (x > N) out.innerHTML = `You'd need <b>${x.toFixed(1)} / ${N}</b> (${(x / N * 100).toFixed(1)}%). That's more than the assignment is worth, so ${target}% isn't reachable with one${catName} assignment of ${N} points.`;
   else out.innerHTML = `You need at least <b>${x.toFixed(1)} / ${N}</b> (<b>${(x / N * 100).toFixed(1)}%</b>) on the next${catName} assignment to reach ${target}%.`;
-}
-function importPending() {
-  const c = cur(); if (!c || !pending) return;
-  const have = new Set(c.assignments.filter(a => !a.hypo).map(a => a.name.trim().toLowerCase()));
-  const chosen = pending.items.filter(x => x.keep && !have.has(x.name.trim().toLowerCase()));
-  const catByName = name => {
-    if (!name) return null;
-    let k = c.categories.find(k => k.name.trim().toLowerCase() === name.toLowerCase());
-    if (!k) {
-      const nc = pending.newCats.find(n => n.name.toLowerCase() === name.toLowerCase());
-      k = { id: uid(), name, weight: nc ? nc.weight : null };
-      c.categories.push(k);
-    }
-    return k.id;
-  };
-  pending.newCats.forEach(n => catByName(n.name));
-  if (pending.newCats.length) c.mode = 'weighted';
-  chosen.forEach(it => c.assignments.push({ id: uid(), name: it.name, score: it.score, max: it.max, cat: catByName(it.catName) }));
-  pending = null;
-  save(); renderMain();
 }
 // ---------- grades pulled by skyward_grades.py (grades-data.js) ----------
 let sky = window.SKYWARD_DATA;
@@ -1794,7 +1680,7 @@ function applySkyward() {
   state.lastPulled = sky.pulledAt;
   if (STUDENT_OK(sky.student)) state.student = { gradeLevel: sky.student.gradeLevel || null, gradYear: sky.student.gradYear || null, at: sky.pulledAt };
   if (!cur() && currentId !== GPA_ID) currentId = state.classes[0]?.id ?? null;
-  whatIf = false; pending = null;
+  whatIf = false;
   save(); renderAll(); showSync();
 }
 function showSync() {
@@ -2475,7 +2361,7 @@ function signOut() {
   setAuto(false);
   // Forget the login and the grades. Display preferences (tutorial seen, incognito) stay.
   [KEY, LOGIN_KEY, AUTO_KEY, USE_KEY, CAPOK_KEY].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
-  state = load(); currentId = null; pending = null; whatIf = false; manual = false; lastFailure = null; lastNotes = null;
+  state = load(); currentId = null; whatIf = false; manual = false; lastFailure = null; lastNotes = null;
   $('#pullMsg').textContent = ''; homeNote('');
   location.href = '/';
 }
