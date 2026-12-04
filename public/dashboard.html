@@ -35,8 +35,11 @@ button:active:not(:disabled),a.btn:active{transform:scale(.97);transition-durati
 button:disabled{opacity:.4;cursor:default}
 button.primary,button.primary:hover:not(:disabled){background:var(--accent);color:var(--accent-ink);font-weight:600}
 button.primary:hover:not(:disabled){filter:brightness(1.08)}
-button.ghost{background:transparent;color:var(--accent);padding:5px 9px}
-button.ghost:hover:not(:disabled){background:var(--fill)}
+button.ghost{background:transparent;color:var(--muted);padding:5px 9px}
+button.ghost:hover:not(:disabled){background:var(--fill);color:var(--ink)}
+button.ghost.danger{color:var(--bad)}
+button.linkbtn,button.linkbtn:hover:not(:disabled){background:none;padding:0;border-radius:0;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+button.linkbtn:active:not(:disabled){transform:none}
 button.danger{color:var(--bad)}
 input,select,textarea{font:inherit;letter-spacing:inherit;color:var(--ink);background:var(--fill);border:1px solid transparent;border-radius:9px;padding:7px 10px;min-width:0;transition:background-color .15s,box-shadow .15s}
 input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
@@ -51,7 +54,7 @@ textarea{width:100%;min-height:150px;font-family:ui-monospace,Menlo,Consolas,mon
 .classlist li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;transition:background-color .15s,transform .2s var(--ease)}
 .classlist li:hover{background:var(--fill)}
 .classlist li:active:not(.empty){transform:scale(.98);transition-duration:.08s}
-.classlist li.active{background:var(--chip)}
+.classlist li.active{background:var(--fill-2)}
 .classlist li.active .pill{background:var(--card)}
 .classlist li.empty{cursor:default;color:var(--muted)}
 .classlist .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -125,6 +128,7 @@ col.c-pct{width:80px}col.c-acts{width:44px}
 .infolist dd{margin:0}
 a.btn{display:inline-flex;align-items:center;text-decoration:none;padding:7px 14px;border-radius:9px;background:var(--fill);color:var(--ink);font-size:14px;font-weight:500;transition:transform .2s var(--ease)}
 a.btn.primary{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.lbl[title]{cursor:help}
 .gpabox{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:220px}
 .gring{position:relative;width:150px;height:150px;margin:8px 0 6px}
 .gring svg{width:100%;height:100%;display:block}
@@ -172,6 +176,11 @@ details.card[open]>summary{margin-bottom:10px}
 .gpatable td input{width:70px}
 .semhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .semhead h3{margin:0}
+#studentBox{padding-top:12px;padding-bottom:12px}
+#studentBox .row{align-items:flex-start}
+.rules{flex:1;min-width:0}
+.rules>summary{cursor:pointer;padding:6px 0}
+.rules p{max-width:640px}
 .gpadlg{width:min(560px,calc(100vw - 24px));max-height:85vh;overflow:auto;color:var(--ink);margin:auto}
 .gpadlg::backdrop{background:rgba(0,0,0,.45)}
 .gpadlg select{width:190px;max-width:100%}
@@ -274,6 +283,9 @@ header h1 i,.hnav .brand i{width:26px;height:26px;border-radius:7px;background:l
 .hfoot{margin-top:auto;border-top:1px solid var(--line);padding-top:18px;padding-bottom:22px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
 .hfoot .sp{margin-right:auto}
 .legal{margin:16px 0 0;display:flex;gap:10px}
+.sidenote{margin:0 10px 12px}
+.sidenote:empty{display:none}
+aside details{margin-top:4px}
 .sync.demo{background:var(--wi-bg);color:var(--ink)}
 body.demo #dataBox{display:none}
 @media (max-width:480px){header h1 i{display:none}}
@@ -313,6 +325,8 @@ details[open]>summary::before{transform:rotate(45deg)}
 .setcheck>input[type=checkbox]:checked:active:not(:disabled)::before,.autobox label.check>input[type=checkbox]:checked:active:not(:disabled)::before,.signin label.check>input[type=checkbox]:checked:active:not(:disabled)::before{transform:translateX(12px)}
 .setcheck>input[type=checkbox]:disabled,.autobox label.check>input[type=checkbox]:disabled{opacity:.4;cursor:default}
 .setcheck{align-items:center}
+.setclass{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.setclass:last-child{margin-bottom:12px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:.01ms!important;animation-name:fade!important}
   button:active:not(:disabled),a.btn:active,.classlist li:active:not(.empty){transform:none}
@@ -382,7 +396,6 @@ details[open]>summary::before{transform:rotate(45deg)}
 <div id="torch" aria-hidden="true"></div>
 <header>
   <h1><a href="/" style="color:inherit;text-decoration:none"><i aria-hidden="true">A+</i>My Grades</a></h1>
-  <span class="note" id="hdrNote">Your grades stay on this device.</span>
   <span style="flex:1"></span>
   <span class="small muted" id="pullMsg"></span>
   <button class="primary" id="pullBtn" hidden>Pull<span class="wide"> from Skyward</span></button>
@@ -400,23 +413,20 @@ details[open]>summary::before{transform:rotate(45deg)}
 </header>
 <div class="sync" id="syncBanner" hidden></div>
 <div class="sync demo" id="demoBanner" hidden>
-  <span><b>Sample student.</b> Everything here is made up, and nothing you change is saved.</span>
-  <button class="primary" id="demoSignIn">Sign in with your account</button>
+  <span><b>Sample student.</b> <span class="muted">Nothing here is real.</span></span>
+  <button id="demoSignIn">Sign in with your account</button>
   <button class="ghost" id="demoExit">Back to home</button>
 </div>
 <div class="layout">
   <aside>
     <h2>Classes</h2>
     <ul class="classlist" id="classlist"></ul>
-    <div class="row">
-      <input id="newClass" placeholder="New class name" style="flex:1">
-      <button class="primary" id="addClass">Add</button>
-    </div>
+    <p class="small muted sidenote" id="classNote">To change classes, go to <button class="linkbtn" id="classNoteSettings" type="button">Settings</button> or pull again.</p>
+    <p class="small muted sidenote" id="lastPulled"></p>
+    <div id="pullStatus" class="small sidenote"></div>
 
     <details id="skyHelp">
       <summary>Update from Skyward</summary>
-      <p class="small muted" id="lastPulled">Not pulled from Skyward yet.</p>
-      <div id="pullStatus" class="small"></div>
       <ol class="steps small" id="localSteps">
         <li>In this folder, double-click <b>Update grades (Windows).bat</b> or <b>Update grades (Mac).command</b>.</li>
         <li>Enter your ClassLink username and password when it asks. A browser window signs in and reads your grades.</li>
@@ -438,14 +448,20 @@ details[open]>summary::before{transform:rotate(45deg)}
     </section>
 
     <section class="card">
+      <h3>Classes</h3>
+      <div id="setClasses"></div>
+      <div class="row"><input id="setNewClass" placeholder="Class name" style="flex:1;max-width:320px"><button id="setAddClass">Add class</button></div>
+    </section>
+
+    <section class="card">
       <h3>Student</h3>
       <label class="small muted row" style="gap:8px">Grade level <select id="setGradeSel" aria-label="Grade level"></select></label>
-      <p class="small muted" id="setGradeNote" style="margin:8px 0 0">Picks which year's GPA rules are used. Skyward usually fills this in. A grade level you pick is saved to your account after you pull.</p>
+      <p class="small muted" id="setGradeNote" style="margin:8px 0 0"></p>
     </section>
 
     <section class="card">
       <h3>Grading scale</h3>
-      <p class="small muted" style="margin:-4px 0 10px">The lowest percent for each letter grade, used for the letters next to every grade.</p>
+      <p class="small muted" style="margin:-4px 0 10px">Lowest percent for each letter.</p>
       <div id="scale"></div>
       <div class="row" style="margin-top:8px">
         <button id="addGrade">+ Add letter</button>
@@ -455,13 +471,13 @@ details[open]>summary::before{transform:rotate(45deg)}
 
     <section class="card">
       <h3>Display</h3>
-      <label class="check setcheck"><input type="checkbox" id="setIncog"> <span><b>Incognito mode</b><br><span class="small muted">Hide every grade behind a blurred fake number. Point at grades to see them, like a flashlight (tap a grade on a phone). Same as Incognito in the menu at the top right.</span></span></label>
+      <label class="check setcheck"><input type="checkbox" id="setIncog"> <span><b>Incognito mode</b><br><span class="small muted">Blur every grade. Point at one to see it.</span></span></label>
       <div class="row" style="margin-top:12px"><button id="setTour">Show the tutorial again</button></div>
     </section>
 
     <section class="card" id="dataBox">
       <h3>Backup &amp; data</h3>
-      <p class="small muted">Grades are saved only in this browser's local storage. Class GPA levels are also saved on the server after you pull, so they follow you. Export a backup file to move grades to another device.</p>
+      <p class="small muted">Move your grades to another device with a backup file.</p>
       <div class="row">
         <button id="exportBtn">Export backup</button>
         <button id="importBtn">Import backup</button>
@@ -840,7 +856,7 @@ function renderGPA() {
   const guessedTag = c => courseInfo(srcName(c)) ? '' : ' <span class="tag" title="Not found in the Plano ISD course guide, so its level and core status are guessed from the name. Check them in Settings.">guessed</span>';
   const semTable = (sem, si) => `
   <section class="card">
-    <div class="semhead"><h3>${sem.name} <span class="muted small" id="gpaSem${si}"></span></h3><button data-act="gpaSettings" title="Change GPA levels and core classes">⚙ Settings</button></div>
+    <div class="semhead"><h3>${sem.name}</h3><button data-act="gpaSettings" title="Change GPA levels and core classes">⚙ Settings</button></div>
     <table class="gpatable">
       <thead><tr><th>Class</th>${sem.parts.map(([l, n]) => `<th class="num">${n}<br><span class="muted">${l}</span></th>`).join('')}<th class="num">Semester</th><th class="num" title="Weighted points, core classes only">Ranking pts</th><th class="num" title="Unweighted points (4.0 scale)">Cumulative pts</th></tr></thead>
       <tbody>${classes.map(c => `<tr data-gcid="${c.id}">
@@ -857,13 +873,13 @@ function renderGPA() {
   m.innerHTML = `
   <div class="titlerow"><input class="title" value="GPA calculator" readonly tabindex="-1" aria-label="GPA calculator"><button class="ghost" data-act="gpaReset" id="gpaReset">Reset to Skyward grades</button></div>
   <section class="card summary">
-    <div class="big gpabox"><div class="lbl">Ranking GPA <span class="small">(weighted, core classes)</span></div><div class="gring" id="gpaRankRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaRank"></div><div class="gof">out of 5.00</div></div></div><div class="gpamax" id="gpaRankMax"></div><div class="skyline" id="gpaRankSems"></div></div>
-    <div class="big gpabox"><div class="lbl">Cumulative GPA <span class="small">(unweighted, all classes)</span></div><div class="gring" id="gpaCumRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaCum"></div><div class="gof">out of 5.00</div></div></div><div class="gpamax" id="gpaCumMax"></div><div class="skyline" id="gpaCumSems"></div></div>
-    <div class="big gpabox"><div class="lbl">Weighted cumulative GPA <span class="small">(weighted, all classes)</span></div><div class="gring" id="gpaWcumRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaWcum"></div><div class="gof">out of 5.00</div></div></div><div class="gpamax" id="gpaWcumMax"></div><div class="skyline" id="gpaWcumSems"></div></div>
-    <p class="ringkey small muted"><span class="k got"></span>Earned <span class="k miss"></span>Possible but not earned <span class="k none"></span>Not possible with these classes (out of 5.00)</p>
+    <div class="big gpabox"><div class="lbl" title="Weighted, core classes only">Ranking GPA</div><div class="gring" id="gpaRankRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaRank"></div><div class="gof">out of 5.00</div></div></div><div class="gpamax" id="gpaRankMax"></div><div class="skyline" id="gpaRankSems"></div></div>
+    <div class="big gpabox"><div class="lbl" title="Unweighted, all classes">Cumulative GPA</div><div class="gring" id="gpaCumRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaCum"></div><div class="gof">out of 5.00</div></div></div><div class="gpamax" id="gpaCumMax"></div><div class="skyline" id="gpaCumSems"></div></div>
+    <div class="big gpabox"><div class="lbl" title="Weighted, all classes. Not an official district GPA.">Weighted cumulative GPA</div><div class="gring" id="gpaWcumRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaWcum"></div><div class="gof">out of 5.00</div></div></div><div class="gpamax" id="gpaWcumMax"></div><div class="skyline" id="gpaWcumSems"></div></div>
+    <p class="ringkey small muted"><span class="k got"></span>Earned <span class="k miss"></span>Possible <span class="k none"></span>Not possible</p>
   </section>
   <section class="card" id="studentBox"></section>
-  <p class="small muted" style="margin:-6px 2px 14px">Grades are filled in from Skyward. If you've tried what-if scores in a class, its current period uses that what-if grade instead. Change any of them to see what happens. Changed ones are purple.</p>
+
   ${SEMS.map(semTable).join('')}
   <details class="card">
     <summary>How it's calculated</summary>
@@ -875,6 +891,7 @@ function renderGPA() {
       <li><b>Ranking GPA</b> is weighted: each core class (math, science, history/social studies, English) gets points from its level's column (5.0, 4.5 or 4.0), then they're averaged.</li>
       <li><b>Cumulative GPA</b> is unweighted: every class that counts gets points from the 4.0 Regular column, whatever its level, then they're averaged.</li>
       <li>Each class's level and whether it counts toward the ranking GPA come from Plano ISD's Academic Planning Guide (classes of 2030 &amp; 2031): ranking GPA counts the English, math, social studies and science courses the guide marks "Rank". A few other courses count too, such as AP Computer Science A, PLTW engineering, Food Science, Forensic Science and Accounting II Honors.</li>
+      <li>Grades come from Skyward. If you've tried what-if scores in a class, its current period uses that what-if grade. Type in any grade to see what happens; changed ones are purple.</li>
       <li>Classes marked <span class="tag">guessed</span> aren't in the guide under that name, so their level and core status are guessed from the name. Change the level or tick <b>Core</b> in <b>Settings</b> above a semester table to fix them.</li>
       <li><b>Weighted cumulative GPA</b> isn't a district GPA; it's shown for reference. It uses every class the cumulative GPA counts, but each gets points from its level's column (5.0, 4.5 or 4.0), like the ranking GPA.</li>
       <li><b>Max possible</b> is what each GPA would be if every semester grade so far were 100: the top of each class's level column (5.0, 4.5 or 4.0) for ranking and weighted cumulative, and 4.0 for cumulative.</li>
@@ -887,7 +904,7 @@ function renderGPA() {
     </table>
   </details>
   <dialog id="gpaDlg" class="card gpadlg" aria-labelledby="gpaDlgTitle">
-    <div class="semhead"><h3 id="gpaDlgTitle">GPA settings</h3><button class="primary" data-act="gpaSettingsClose">Done</button></div>
+    <div class="semhead"><h3 id="gpaDlgTitle">GPA settings</h3><button data-act="gpaSettingsClose">Done</button></div>
     <table>
       <thead><tr><th>Class</th><th>GPA level</th><th title="Core classes (math, science, history, English) count toward the ranking GPA">Core</th></tr></thead>
       <tbody>${classes.map(c => `<tr data-gcid="${c.id}">
@@ -900,6 +917,7 @@ function renderGPA() {
   if (dlgOpen) $('#gpaDlg').showModal();
   refreshGPA();
 }
+let rulesOpen = false;
 function renderStudentBox() {
   const box = $('#studentBox'); if (!box) return;
   const st = studentInfo(), sk = state.student || {};
@@ -911,9 +929,10 @@ function renderStudentBox() {
   if (st.gradeLevel && st.gradeLevel < 11) notes.push('The district first calculates the ranking GPA in the fall of 11th grade. Until then, this is a preview.');
   if (!st.gradeLevel && !st.gradYear) notes.push("Skyward didn't show a grade level on the last pull. Pick one so the right year's rules are used.");
   box.innerHTML = `<div class="row" style="justify-content:space-between">
-      <div><b>${st.gradeLevel ? 'Grade ' + st.gradeLevel : 'Grade level unknown'}</b>${st.gradYear ? ` · Class of ${st.gradYear}` : ''}${st.source ? ` <span class="muted small">· ${st.source === 'you' ? 'set by you' : 'from Skyward'}</span>` : ''}</div>
-      <label class="small muted row" style="gap:6px">Grade level <select id="gradeSel" aria-label="Grade level">${opts}</select></label>
-    </div>${notes.map(n => `<p class="small muted" style="margin:8px 0 0">${n}</p>`).join('')}`;
+      <details class="rules" ${rulesOpen ? 'open' : ''}><summary><b>${st.gradeLevel ? 'Grade ' + st.gradeLevel : 'Grade level unknown'}</b>${st.gradYear ? `<span class="muted">· Class of ${st.gradYear}</span>` : ''}</summary>
+        ${notes.map(n => `<p class="small muted" style="margin:8px 0 0">${n}</p>`).join('')}</details>
+      <select id="gradeSel" aria-label="Grade level">${opts}</select>
+    </div>`;
 }
 function refreshGPA() {
   renderSidebar();
@@ -924,7 +943,7 @@ function refreshGPA() {
   $('#gpaRank').textContent = fmtGpa(sum.rank.overall);
   $('#gpaCum').textContent = fmtGpa(sum.cum.overall);
   const maxLine = (r, mx) => mx.overall == null ? '' : `Max possible: <b>${fmtGpa(mx.overall)}</b>`
-    + (r.overall != null ? ` <span class="muted">(${(mx.overall - r.overall).toFixed(2)} below)</span>` : '');
+    + (r.overall != null ? ` <span class="muted">(−${(mx.overall - r.overall).toFixed(2)})</span>` : '');
   drawRing('#gpaRankRing', sum.rank.overall, sum.rankMax.overall);
   drawRing('#gpaCumRing', sum.cum.overall, sum.cumMax.overall);
   drawRing('#gpaWcumRing', sum.wcum.overall, sum.wcumMax.overall);
@@ -1086,8 +1105,8 @@ function renderMain() {
   if (!c) {
     m.innerHTML = `<div class="card empty-state">
       <h3>Add your first class</h3>
-      <p>Type a class name on the left, then pull or paste your assignments from Skyward. You'll see your real grade, try what-if scores, and work out what you need on the next assignment.</p>
-      <button data-act="sample">Look at a sample student</button>
+      <div class="row" style="justify-content:center;margin:14px 0 10px"><input id="firstClass" placeholder="Class name" style="width:240px"><button data-act="addFirst">Add</button></div>
+      <button class="ghost" data-act="sample">Look at a sample student</button>
     </div>`;
     return;
   }
@@ -1128,7 +1147,7 @@ function renderMain() {
           ${showCat ? `<td><select data-na="cat"><option value="">—</option>${catOpts(c.categories[0]?.id)}</select></td>` : ''}
           <td class="num"><input data-na="score" inputmode="decimal" placeholder="Score"></td>
           <td class="num"><input data-na="max" inputmode="decimal" placeholder="Out of"></td>
-          <td colspan="2" class="acts"><button class="primary" data-act="addA">Add</button></td>
+          <td colspan="2" class="acts"><button data-act="addA">Add</button></td>
         </tr>`;
   const table = (items, showCat, empty, add) => `<table class="atable">
       <colgroup><col>${showCat ? '<col class="c-cat">' : ''}<col class="c-score"><col class="c-max"><col class="c-pct"><col class="c-acts"></colgroup>
@@ -1155,10 +1174,10 @@ function renderMain() {
         <div class="cathead"><h4>No category</h4><span class="muted small">doesn't count</span></div>
         ${table(loose, true, '', '')}
       </div>`);
-    assignBody = groups.join('') + (whatIf ? '' : `<p class="muted small" style="margin:8px 2px 0">Assignments already put in can't be changed. Turn on what-if to try different scores or add a hypothetical assignment.</p>`);
+    assignBody = groups.join('');
   } else {
     assignBody = table(shown, false, 'No assignments yet. Add one below or paste from Skyward.',
-      addRow(null, false, 'Hypothetical assignment') || `<tr class="addrow"><td colspan="5" class="muted small">Assignments already put in can't be changed. Turn on what-if to try different scores or add a hypothetical assignment.</td></tr>`);
+      addRow(null, false, 'Hypothetical assignment') || '');
   }
 
   const catRows = c.categories.map(k => `<tr data-cid="${k.id}">
@@ -1173,9 +1192,7 @@ function renderMain() {
       <input data-tf="${f}" type="${type}" value="${esc(T[f] || '')}" placeholder="${ph}" autocomplete="off"></label>`;
   const teacherPane = `
   <section class="card">
-    <h3>Teacher contact information</h3>
-    ${T.fromSky ? '<p class="small muted" style="margin:-4px 0 12px">Filled in from Skyward where it was shown. You can change anything here; your changes are kept when you pull again.</p>'
-      : '<p class="small muted" style="margin:-4px 0 12px">Skyward\'s grades page didn\'t show a teacher for this class, so type it in. It\'s saved in this browser and kept when you pull again.</p>'}
+    <h3>Teacher</h3>
     <div class="tgrid">
       ${tField('name', 'Teacher', 'text', 'e.g. Ms. Smith')}
       ${tField('email', 'Email', 'email', 'name@school.org')}
@@ -1190,14 +1207,12 @@ function renderMain() {
     <h3>Class information</h3>
     <dl class="infolist">${[['Building', 'building'], ['Period', 'period'], ['Section', 'section'], ['Course days', 'days'], ['Scheduled dates', 'dates'], ['Time', 'time']]
       .filter(([, k]) => c.skyInfo[k]).map(([l, k]) => `<dt>${l}</dt><dd>${esc(c.skyInfo[k])}</dd>`).join('')}</dl>
-    <p class="small muted" style="margin:8px 0 0">From Skyward.</p>
   </section>` : ''}`;
   const tab = CLASS_TABS.some(x => x[0] === classTab) ? classTab : 'grades';
 
   m.innerHTML = `
   <div class="titlerow">
     <input class="title" data-f="name" value="${esc(c.name)}" aria-label="Class name">
-    <button class="ghost danger" data-act="delClass">Delete class</button>
   </div>
   <nav class="ctabs" role="tablist" aria-label="Class pages">
     ${CLASS_TABS.map(([k, l]) => `<button role="tab" data-ctab="${k}" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}">${l}</button>`).join('')}
@@ -1220,12 +1235,11 @@ function renderMain() {
       <thead><tr><th>Category</th><th class="num">Weight %</th><th class="num">Grade</th><th></th></tr></thead>
       <tbody>${catRows || '<tr><td colspan="4" class="muted small">No categories yet.</td></tr>'}</tbody>
     </table>
-    <p class="small muted" style="margin:8px 2px 0">Set by the district: Major 60%, Daily/Minor 40%. These can't be changed.</p>
     <div class="warnline" id="weightWarn"></div>
   </section>` : `
-  <section class="card"><h3>Categories</h3><p class="small muted" style="margin:0">This class isn't split into categories, so every assignment counts by its points. See the <b>Assignments</b> page.</p></section>`}
-<section class="card">
-    <h3>What do I need?</h3>
+  <section class="card"><h3>Categories</h3><p class="small muted" style="margin:0">None. Every assignment counts by its points.</p></section>`}
+<details class="card" id="needBox" ${needOpen ? 'open' : ''}>
+    <summary>What do I need?</summary>
     <div class="grid2">
       <label>Target grade %<input id="needTarget" inputmode="decimal" value="${esc(sortedScale()[0]?.min ?? 90)}"></label>
       ${cats ? `<label>Category<select id="needCat">${catOpts(c.categories[0]?.id)}</select></label>` : ''}
@@ -1233,14 +1247,13 @@ function renderMain() {
       <button data-act="need">Calculate</button>
     </div>
     <div class="result" id="needOut"></div>
-    <div class="muted small" style="margin-top:6px">Counts any what-if scores you've entered.</div>
-  </section>
+  </details>
   </div>
 
   <div class="cpane" data-pane="assignments" ${tab === 'assignments' ? '' : 'hidden'}>
   <section class="card assign-card">
     <h3>Assignments</h3>
-    <div class="banner">What-if mode: score changes and new assignments here are only hypothetical and won't change your real grade. Turning what-if off clears them.</div>
+    <div class="banner">Pretend scores. Your real grade doesn't change.</div>
     ${assignBody}
   </section>
 
@@ -1255,8 +1268,8 @@ function renderMain() {
     </ol>
     <textarea id="pasteBox" placeholder="Paste here…"></textarea>
     <div class="row" style="margin-top:8px">
-      <button class="primary" data-act="parse">Read assignments</button>
-      <span class="small muted">Only adds new assignments. Ones already in this class are skipped and can't be changed.</span>
+      <button data-act="parse">Read assignments</button>
+      
     </div>
     <div id="previewOut"></div>
   </details>
@@ -1270,7 +1283,7 @@ function renderMain() {
 
 // ---------- class pages (tabs) and teacher contact ----------
 const CLASS_TABS = [['grades', 'Grades & categories'], ['assignments', 'Assignments'], ['teacher', 'Teacher contact']];
-let classTab = 'grades';
+let classTab = 'grades', needOpen = false;
 // What you typed wins; otherwise whatever Skyward showed.
 function teacherOf(c) {
   const mine = c.teacher || {}, sky = c.skyTeacher || {}, out = {};
@@ -1315,15 +1328,15 @@ function renderAccount() {
   const lines = [];
   lines.push(saved.password
     ? `<p style="margin:0 0 6px">Login saved on this device${saved.username ? ` for <b>${esc(saved.username)}</b>` : ''}. <button class="ghost" id="forgetLogin">Forget it</button></p>`
-    : `<p style="margin:0 0 6px">Your login isn't saved on this device, so you sign in each time you pull. Tick <b>Remember my login</b> when signing in to save it.</p>`);
-  lines.push(`<p class="small muted" style="margin:0 0 10px">${state.lastPulled ? `Last pulled from Skyward: ${esc(fmtTime(state.lastPulled))}.` : 'Not pulled from Skyward yet.'}${state.userId ? ' Class GPA levels are saved to your account, so they follow you to other devices.' : ''}</p>`);
+    : `<p style="margin:0 0 6px">Login not saved on this device.</p>`);
+  lines.push(`<p class="small muted" style="margin:0 0 10px">${state.lastPulled ? `Pulled ${esc(fmtTime(state.lastPulled))}` : 'Not pulled yet'}</p>`);
   lines.push(`<div class="syncbox">
     <label class="check setcheck"><input type="checkbox" id="setSync" ${syncOff() ? '' : 'checked'}> <span><b>Save my class levels and grade level to my account</b><br>
-    <span class="small muted">Saved on the server under a scrambled code made from your username (never the username itself), so they follow you to other devices. <a href="/privacy#database">What's saved</a></span></span></label>
+    <span class="small muted">So they follow you to other devices. <a href="/privacy#database">What's saved</a></span></span></label>
     <div class="row" style="margin-top:8px"><button class="ghost danger" id="setDelData" ${state.userId ? '' : 'disabled'}>Delete my saved data from the server</button>
-    <span class="small muted" id="delDataMsg">${state.userId ? '' : 'Pull from Skyward once first so this device knows which account to delete.'}</span></div>
+    <span class="small muted" id="delDataMsg">${state.userId ? '' : 'Pull once first.'}</span></div>
   </div>`);
-  lines.push(`<div class="row"><button class="primary" id="setPull">Pull from Skyward</button><button class="ghost danger" id="setSignOut" title="Forget your login and erase your grades from this browser">Sign out</button></div>`);
+  lines.push(`<div class="row"><button id="setPull">Pull from Skyward</button><button class="ghost danger" id="setSignOut" title="Forget your login and erase your grades from this browser">Sign out</button></div>`);
   box.innerHTML = lines.join('');
   const fl = $('#forgetLogin');
   if (fl) fl.onclick = () => { const s = loadLogin(); delete s.password; delete s.username; saveLogin(s); setAuto(false); showServerStatus(); };
@@ -1369,8 +1382,9 @@ function renderSettings() {
   const st = studentInfo(), sk = state.student || {};
   const auto = sk.gradeLevel ? `From Skyward (grade ${sk.gradeLevel})` : sk.gradYear ? `From Skyward (class of ${sk.gradYear})` : 'Not set';
   $('#setGradeSel').innerHTML = [`<option value="">${esc(auto)}</option>`, ...[9, 10, 11, 12].map(g => `<option value="${g}" ${state.studentOv?.gradeLevel === g ? 'selected' : ''}>Grade ${g}</option>`)].join('');
-  $('#setGradeNote').textContent = st.rules ? `Using the GPA rules for the ${RULES[st.rules].name}.` : "Picks which year's GPA rules are used. Skyward usually fills this in.";
+  $('#setGradeNote').textContent = st.rules ? `Using the GPA rules for the ${RULES[st.rules].name}.` : '';
   $('#setIncog').checked = incogOn();
+  renderClassSettings();
   $('#setAccountCard').hidden = demo;
   renderScale();
   if (serverMode) showServerStatus(); else renderAccount();
@@ -1382,6 +1396,7 @@ $('#settingsView').addEventListener('change', e => {
 });
 $('#openSettings').addEventListener('click', openSettingsPage);
 $('#closeSettings').addEventListener('click', closeSettingsPage);
+$('#classNoteSettings').addEventListener('click', openSettingsPage);
 
 function clearWhatIf() {
   state.classes.forEach(k => {
@@ -1460,16 +1475,29 @@ $('#classlist').addEventListener('click', e => {
   if (!li) return;
   currentId = li.dataset.id; pending = null; renderSidebar(); renderMain();
 });
-function addClass() {
-  const inp = $('#newClass'), name = inp.value.trim();
+function addClass(inp) {
+  const name = inp.value.trim();
   if (!name) { inp.focus(); return; }
   const c = { id: uid(), name, mode: 'weighted', assignments: [],
               categories: [{ id: uid(), name: 'Major', weight: 60 }, { id: uid(), name: 'Daily/Minor', weight: 40 }] };
-  state.classes.push(c); currentId = c.id; inp.value = ''; pending = null;
+  state.classes.push(c); currentId = c.id; inp.value = ''; pending = null; beforeSettings = c.id;
   save(); renderSidebar(); renderMain();
 }
-$('#addClass').addEventListener('click', addClass);
-$('#newClass').addEventListener('keydown', e => { if (e.key === 'Enter') addClass(); });
+function renderClassSettings() {
+  const box = $('#setClasses'); if (!box) return;
+  box.innerHTML = state.classes.map(c => `<div class="setclass" data-scid="${c.id}"><span>${esc(c.name)}</span><button class="ghost danger" data-delclass>Remove</button></div>`).join('')
+    || '<p class="small muted" style="margin:0 0 10px">No classes yet.</p>';
+}
+$('#setClasses').addEventListener('click', e => {
+  const b = e.target.closest('[data-delclass]'); if (!b) return;
+  if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Click again to remove'; setTimeout(() => { if (b.isConnected) { b.dataset.armed = ''; b.textContent = 'Remove'; } }, 4000); return; }
+  const id = b.closest('[data-scid]').dataset.scid;
+  state.classes = state.classes.filter(x => x.id !== id);
+  if (beforeSettings === id) beforeSettings = null;
+  save(); renderSidebar(); renderClassSettings();
+});
+$('#setAddClass').addEventListener('click', () => { addClass($('#setNewClass')); currentId = SETTINGS_ID; renderSidebar(); renderMain(); });
+$('#setNewClass').addEventListener('keydown', e => { if (e.key === 'Enter') $('#setAddClass').click(); });
 
 $('#scale').addEventListener('input', e => {
   const row = e.target.closest('[data-gi]'); if (!row) return;
@@ -1600,14 +1628,18 @@ main.addEventListener('change', e => {
 main.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   if (e.target.dataset.na) addAssignment(e.target.closest('tr.addrow'));
+  if (e.target.id === 'firstClass') addClass(e.target);
   if (['needTarget', 'needN'].includes(e.target.id)) calcNeed();
 });
 main.addEventListener('click', e => {
+  if (e.target.closest('.rules > summary')) rulesOpen = !e.target.closest('.rules').open;
+  if (e.target.closest('#needBox > summary')) needOpen = !$('#needBox').open;
   const tb = e.target.closest('[data-ctab]');
   if (tb) { switchClassTab(tb.dataset.ctab); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, c = cur();
   if (act === 'sample') return enterDemo();
+  if (act === 'addFirst') return addClass($('#firstClass'));
   if (act === 'copyEmail') { const T = cur() && teacherOf(cur()); if (T && T.email) { navigator.clipboard?.writeText(T.email).then(() => { b.textContent = 'Copied'; setTimeout(() => { if (b.isConnected) b.textContent = 'Copy email'; }, 1500); }).catch(() => {}); } return; }
   if (act === 'wiToggle') {
     // One button: turning what-if off also clears every what-if score and pretend assignment.
@@ -1767,7 +1799,7 @@ function applySkyward() {
 }
 function showSync() {
   const b = $('#syncBanner');
-  if (state.lastPulled) $('#lastPulled').textContent = `Last pulled from Skyward: ${fmtTime(state.lastPulled)}.`;
+  if (state.lastPulled) $('#lastPulled').textContent = `Pulled ${fmtTime(state.lastPulled)}`;
   if (sky && Array.isArray(sky.classes) && sky.classes.length && sky.pulledAt && sky.pulledAt !== state.lastPulled) {
     b.hidden = false;
     b.innerHTML = `<span>New grades from Skyward (pulled ${esc(fmtTime(sky.pulledAt))}, ${sky.classes.length} class${sky.classes.length > 1 ? 'es' : ''}).</span>
@@ -1779,7 +1811,8 @@ function showSync() {
 
 // ---------- Cloudflare mode: sign in from this page; no login or grades are stored on the server ----------
 const LOGIN_KEY = 'mygrades.login';
-const loadLogin = () => { try { return JSON.parse(localStorage.getItem(LOGIN_KEY)) || {}; } catch (e) { return {}; } };
+const CLASSLINK_URL = 'https://launchpad.classlink.com/pisd';
+const loadLogin = () => { let s = {}; try { s = JSON.parse(localStorage.getItem(LOGIN_KEY)) || {}; } catch (e) {} if (!s.classlinkUrl) s.classlinkUrl = CLASSLINK_URL; return s; };
 const saveLogin = o => { try { localStorage.setItem(LOGIN_KEY, JSON.stringify(o)); } catch (e) {} };
 // Pre-fill district settings from the Worker (set as secrets in Cloudflare, not in the public code).
 const loadDefaults = () => fetch('/api/defaults').then(r => (r.ok ? r.json() : {})).then(d => {
@@ -1809,10 +1842,9 @@ function showServerStatus() {
   let hs = autoStatusHTML(saved), ht = '';
   checkCapture(saved.username);
   if (captureOk) ht += `<div><b class="small">Capture sign-in</b>
-    <p class="small muted">If pulls start failing because ClassLink or Skyward changed something, this records one sign-in (using a browser on Cloudflare, about a minute) so it can be fixed. Your password, login, cookies and sign-in tokens are removed.</p>
+    <p class="small muted">If pulls stop working, record one sign-in so it can be fixed. Your password and cookies are removed.</p>
     <p><button id="captureBtn">Capture sign-in</button></p>${capNote ? `<p class="small ${/^Saved/.test(capNote) ? 'good' : 'warnline'}">${esc(capNote)}</p>` : ''}</div>`;
-  box.innerHTML = h || '<p class="small muted">Settings for pulling, like automatic checks, are on the <a href="#" id="toSettings">Settings</a> page.</p>';
-  const ts = $('#toSettings'); if (ts) ts.onclick = e => { e.preventDefault(); openSettingsPage(); };
+  box.innerHTML = h;
   $('#syncSettings').innerHTML = hs;
   $('#troubleSettings').innerHTML = ht;
   $('#troubleCard').hidden = !ht;
@@ -1845,10 +1877,10 @@ function openSignIn(opts = {}) {
   const ov = document.createElement('div');
   ov.id = 'signin'; ov.className = 'overlay';
   ov.innerHTML = `<form class="card signin" autocomplete="on">
-    <h3>Sign in to pull your grades</h3>
-    <label>ClassLink address<input name="classlinkUrl" required inputmode="url" placeholder="https://launchpad.classlink.com/yourdistrict" value="${esc(saved.classlinkUrl || '')}"></label>
-    <label>ClassLink username<input name="username" autocomplete="username" required placeholder="Username or school email" value="${esc(saved.username || '')}"><span class="small muted" style="font-weight:400">Your username works with or without the <b>@</b> email part.</span></label>
-    <label>ClassLink password<input name="password" type="password" autocomplete="current-password" required></label>
+    <h3>Sign in with ClassLink</h3>
+
+    <label>Username<input name="username" autocomplete="username" required placeholder="Username or school email" value="${esc(saved.username || '')}"></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
     <details ${!saved.launchUrl || saved.gradesUrl || saved.term ? 'open' : ''}><summary class="small">More options</summary>
       <label>Skyward link in ClassLink<input name="launchUrl" inputmode="url" placeholder="https://idp.classlink.com/sso/select/..." value="${esc(saved.launchUrl || '')}"></label>
       <label>ClassLink code (if needed)<input name="tenantCode" placeholder="e.g. yourdistrict" value="${esc(saved.tenantCode || '')}"></label>
@@ -1857,19 +1889,18 @@ function openSignIn(opts = {}) {
       <label>Term (optional, e.g. Q2)<input name="term" value="${esc(saved.term || '')}"></label>
     </details>
     <label class="check"><input type="checkbox" name="remember" ${saved.password || !saved.noRemember ? 'checked' : ''}> Remember my login on this device</label>
-    <p class="small muted">If you tick this, your password is saved unencrypted in this browser, so anyone who uses this browser could find it. Either way, it's only sent to your own Worker for this pull and isn't stored on Cloudflare. <a href="https://github.com/bensbeans6342/my-grades/" target="_blank" rel="noopener">Check the code on GitHub</a> or read the <a href="/privacy" target="_blank">privacy policy</a>.</p>
+    <p class="small muted">Kept only in this browser, unencrypted. Never stored on the server.</p>
     <div class="row"><button class="primary" type="submit">Pull grades</button><button type="button" class="ghost" id="cancelSignin">Cancel</button></div>
   </form>`;
   document.body.appendChild(ov);
   const form = ov.querySelector('form');
-  (saved.classlinkUrl ? (saved.username ? form.password : form.username) : form.classlinkUrl).focus();
+  (saved.username ? form.password : form.username).focus();
   $('#cancelSignin').onclick = () => ov.remove();
   ov.addEventListener('keydown', e => { if (e.key === 'Escape') ov.remove(); });
   form.onsubmit = e => {
     e.preventDefault();
     const f = form.elements;
-    let cl = f.classlinkUrl.value.trim();
-    if (cl && !/^https?:\/\//i.test(cl)) cl = 'https://' + cl;
+    const cl = saved.classlinkUrl;
     const login = { classlinkUrl: cl, gradesUrl: f.gradesUrl.value.trim(), term: f.term.value.trim(),
                     launchUrl: f.launchUrl.value.trim(), tenantCode: f.tenantCode.value.trim(), userDomain: f.userDomain.value.trim(),
                     username: f.username.value.trim(), password: f.password.value };
@@ -2401,11 +2432,10 @@ function setAuto(on) {
 function autoStatusHTML(saved) {
   const a = loadJ(AUTO_KEY, {});
   const used = usageToday();
-  let h = `<div class="autobox"><label class="check"><input type="checkbox" id="autoToggle" ${a.on ? 'checked' : ''} ${saved.password ? '' : 'disabled'}> Check for new grades every 15–20 minutes while this page is open</label>`;
-  if (!saved.password) h += `<p class="small muted">Needs a saved login: pull once with <b>Remember my login</b> ticked.</p>`;
+  let h = `<div class="autobox"><label class="check"><input type="checkbox" id="autoToggle" ${a.on ? 'checked' : ''} ${saved.password ? '' : 'disabled'}> Check for new grades automatically</label>`;
+  if (!saved.password) h += `<p class="small muted">Needs a saved login.</p>`;
   else if (a.on) {
-    h += `<p class="small muted">Last checked: ${a.lastChecked ? hhmm(a.lastChecked) : 'not yet'}${a.next ? ` · next check about ${hhmm(a.next)}` : ''}<br>`
-       + `Each check reads the grades table (a few seconds); assignments are fetched when something changes. You'll get a notification if you allow them.</p>`;
+    h += `<p class="small muted">Last checked: ${a.lastChecked ? hhmm(a.lastChecked) : 'not yet'}${a.next ? ` · next check about ${hhmm(a.next)}` : ''}</p>`;
   }
   if (used > 0) h += `<p class="small muted">Browser time used today by Capture sign-in: ${(used / 60000).toFixed(1)} of ${FREE_MS / 60000} free minutes (resets 6 PM Central).</p>`;
   if (autoNote) h += `<p class="small ${/^New/.test(autoNote) ? 'good' : 'warnline'}">${esc(autoNote)}</p>`;
@@ -2416,10 +2446,10 @@ if (sky && sky.source === 'colab') {
   $('#localNote').textContent = 'Opened from the Colab notebook.';
 }
 if (serverMode) {
-  $('#hdrNote').textContent = 'Your grades are saved only in this browser.';
   $('#pullBtn').hidden = false;
   $('#pullBtn').onclick = pullNow;
   loadDefaults();
+  $('#skyHelp').hidden = true;
   $('#localSteps').innerHTML = '<li>Click <b>Pull from Skyward</b> at the top and sign in with your ClassLink login.</li><li>Your grades are saved in this browser. Pull again whenever you want fresh ones.</li>';
   $('#localNote').textContent = 'Pulls use plain requests and take a few seconds.';
   showServerStatus();
@@ -2432,9 +2462,9 @@ if (serverMode) {
 
 // ---------- home screen buttons, sample banner, sign out ----------
 setBusy(false);
-$('#homeSignIn').onclick = () => { if (serverMode) pullNow(); else { manual = true; renderAll(); $('#newClass').focus(); } };
+$('#homeSignIn').onclick = () => { if (serverMode) pullNow(); else { manual = true; renderAll(); $('#firstClass')?.focus(); } };
 $('#homeSample').onclick = enterDemo;
-$('#homeManual').onclick = () => { manual = true; renderAll(); $('#newClass').focus(); };
+$('#homeManual').onclick = () => { manual = true; renderAll(); $('#firstClass')?.focus(); };
 $('#demoExit').onclick = () => { exitDemo(); if (isHome()) location.href = '/'; };
 $('#demoSignIn').textContent = serverMode ? 'Sign in with your account' : 'Use my own grades';
 $('#demoSignIn').onclick = () => { exitDemo(); if (serverMode) pullNow(); else { manual = true; renderAll(); } };
@@ -2564,10 +2594,10 @@ try { if (localStorage.getItem(INCOG_KEY)) setIncog(true); } catch (e) {}
 const TOUR_KEY = 'mygrades.tourDone';
 const TOUR = [
   { title: 'Welcome to My Grades', text: 'This page shows your Skyward grades, lets you try "what-if" scores, and works out your GPA. Here\'s a quick tour. You can skip it any time.' },
-  { sel: '#pullBtn', title: 'Pull from Skyward', text: 'Click here and sign in with your ClassLink username and password. The district settings are already filled in. Your password only goes to this site\'s own Worker for the pull and isn\'t stored there.' },
-  { sel: '#classlist', title: 'Your classes', text: 'After a pull, every class shows up here with its grade. Click a class to see its assignments. You can also add a class by hand below.' },
+  { sel: '#pullBtn', title: 'Pull from Skyward', text: 'Click here and sign in with your ClassLink username and password. Your password only goes to this site\'s own Worker for the pull and isn\'t stored there.' },
+  { sel: '#classlist', title: 'Your classes', text: 'After a pull, every class shows up here with its grade. Click a class to see its assignments. To add or remove a class, use Settings.' },
   { sel: '#wiToggle', parent: '.controls', title: 'What-if mode', text: 'Turn on the What-if switch to change scores or add pretend assignments and see how your grade would move. Your real grade doesn\'t change. Turning it off clears them.' },
-  { sel: '#needTarget', parent: '.card', title: 'What do I need?', text: 'Enter the grade you want, and this tells you what you need on the next assignment to get there.' },
+  { sel: '#needBox', title: 'What do I need?', text: 'Open this to see the score you need on the next assignment to reach a grade.' },
   { sel: '#classlist li[data-id="__gpa"]', alt: '#classlist', title: 'GPA calculator', text: 'Shows your ranking GPA (weighted, core classes only) and cumulative GPA (unweighted, all classes) from your period and exam grades. Change any grade to see how it would affect them.' },
   { sel: '#profileBtn', title: 'Menu', text: 'Point at or click Menu for Incognito (hides every grade behind a blurred fake number; point at a grade to see it, like a flashlight), Settings (automatic checks, grade level, grading scale, backups and more), this tutorial and the source code.' },
   { title: 'You\'re all set', text: 'Click the ? button at the top any time to see this tour again.' },

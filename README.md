@@ -54,8 +54,8 @@ at `/privacy` and `/terms`. The site sets no cookies; everything is in the brows
 
 
 1. Open your page and click **Pull from Skyward**.
-2. Enter your ClassLink address (e.g. `https://launchpad.classlink.com/yourdistrict`),
-   username and password.
+2. Enter your ClassLink username and password. The ClassLink address is always
+   `https://launchpad.classlink.com/pisd` (set as `CLASSLINK_URL` in the dashboard).
    - **More options**: if it gets stuck on the Skyward home page, paste the address of
      your Grading tab (copy it from your browser's address bar while you're on it).
      You can also pick a term like `NW1` (default: the current, highlighted term).
