@@ -77,6 +77,11 @@ Academic Planning Guide (classes of 2030 & 2031); classes not found there are ma
 Either can be changed with the **Settings** button above each semester table. Type in any grade, like a semester exam score, to see
 how it changes both GPAs.
 
+**Goals** (under the GPA calculator): set a goal for the ranking, weighted cumulative or unweighted
+cumulative GPA and see the semester grade each class needs this semester to reach it, plus the average
+needed on the rest of the semester. **Alerts** (top of the sidebar) lists missing assignments; click one
+to jump to it. **Settings → Display → Appearance** picks Automatic, Light or Dark for the whole site.
+
 Your grades stay in that browser. To use another device, use **Backup & data** >
 **Export backup** and **Import backup**, or just pull again there.
 

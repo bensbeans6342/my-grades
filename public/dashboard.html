@@ -4,11 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem('mygrades.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <title>Dashboard · My Grades</title>
 <link rel="icon" id="favicon" href="/favicon.svg" type="image/svg+xml">
 <style>
 :root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--muted:#6e6e73;--line:#e3e3e8;--sep:rgba(60,60,67,.2);--fill:rgba(118,118,128,.1);--fill-2:rgba(118,118,128,.18);--fill-3:rgba(120,120,128,.22);--seg:#fff;--accent:#0071e3;--accent-ink:#fff;--ring:rgba(0,113,227,.35);--chip:#e8f1fc;--good:#248a3d;--ok:#1d1d1f;--warn:#c93400;--bad:#d70015;--on:#34c759;--wi:#8944ab;--wi-bg:#f5eefa;--side:#fbfbfd;--mat:rgba(251,251,253,.78);--mat-menu:rgba(248,248,250,.84);--shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05);--pop:0 0 0 .5px rgba(0,0,0,.08),0 12px 40px rgba(0,0,0,.16);--ease:cubic-bezier(.32,.72,0,1);--hdr:56px}
-@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--muted:#98989d;--line:#38383a;--sep:rgba(84,84,88,.65);--fill:rgba(118,118,128,.2);--fill-2:rgba(118,118,128,.3);--fill-3:rgba(120,120,128,.36);--seg:#636366;--accent:#0a84ff;--accent-ink:#fff;--ring:rgba(10,132,255,.5);--chip:rgba(10,132,255,.2);--good:#30d158;--ok:#f5f5f7;--warn:#ff9f0a;--bad:#ff453a;--on:#30d158;--wi:#bf5af2;--wi-bg:#2a1f30;--side:#111113;--mat:rgba(22,22,23,.8);--mat-menu:rgba(44,44,46,.86);--shadow:none;--pop:0 0 0 .5px rgba(255,255,255,.12),0 12px 40px rgba(0,0,0,.6)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--muted:#98989d;--line:#38383a;--sep:rgba(84,84,88,.65);--fill:rgba(118,118,128,.2);--fill-2:rgba(118,118,128,.3);--fill-3:rgba(120,120,128,.36);--seg:#636366;--accent:#0a84ff;--accent-ink:#fff;--ring:rgba(10,132,255,.5);--chip:rgba(10,132,255,.2);--good:#30d158;--ok:#f5f5f7;--warn:#ff9f0a;--bad:#ff453a;--on:#30d158;--wi:#bf5af2;--wi-bg:#2a1f30;--side:#111113;--mat:rgba(22,22,23,.8);--mat-menu:rgba(44,44,46,.86);--shadow:none;--pop:0 0 0 .5px rgba(255,255,255,.12),0 12px 40px rgba(0,0,0,.6)}}
+:root[data-theme=dark]{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--muted:#98989d;--line:#38383a;--sep:rgba(84,84,88,.65);--fill:rgba(118,118,128,.2);--fill-2:rgba(118,118,128,.3);--fill-3:rgba(120,120,128,.36);--seg:#636366;--accent:#0a84ff;--accent-ink:#fff;--ring:rgba(10,132,255,.5);--chip:rgba(10,132,255,.2);--good:#30d158;--ok:#f5f5f7;--warn:#ff9f0a;--bad:#ff453a;--on:#30d158;--wi:#bf5af2;--wi-bg:#2a1f30;--side:#111113;--mat:rgba(22,22,23,.8);--mat-menu:rgba(44,44,46,.86);--shadow:none;--pop:0 0 0 .5px rgba(255,255,255,.12),0 12px 40px rgba(0,0,0,.6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;letter-spacing:-.01em;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 header{display:flex;align-items:center;gap:12px;padding:0 20px;height:var(--hdr);position:sticky;top:0;z-index:5;box-shadow:inset 0 -.5px 0 var(--sep)}
@@ -63,6 +66,21 @@ textarea{width:100%;min-height:150px;font-family:ui-monospace,Menlo,Consolas,mon
 .classlist li.active .pill{background:var(--card)}
 .classlist li.empty{cursor:default;color:var(--muted)}
 .classlist .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Alerts: missing assignments, above the class list */
+.alertlist li{align-items:flex-start}
+.alertlist .adot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--bad);margin-top:8px}
+.alertlist .nm{display:flex;flex-direction:column;gap:1px}
+.alertlist .atitle,.alertlist .asub{overflow:hidden;text-overflow:ellipsis}
+.alertlist .asub{font-size:12px;color:var(--muted)}
+/* Goals page */
+.goalsum{align-items:flex-start;justify-content:space-around}
+.goalbox{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:190px;flex:1}
+.goalin{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:8px 0 4px}
+.goalin input{width:80px;text-align:center}
+.goalcell{line-height:1.25}
+.goalcell .up{font-weight:700}
+.goalcell .keep{color:var(--muted)}
+.goalcell .rest{display:block;font-size:11px;color:var(--muted);font-weight:400;white-space:nowrap}
 .pill{font-variant-numeric:tabular-nums;font-weight:600;font-size:13px;padding:2px 9px;border-radius:999px;background:var(--fill);letter-spacing:0}
 .good{color:var(--good)}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
 aside details{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
@@ -113,6 +131,7 @@ col.c-pct{width:80px}col.c-acts{width:44px}
 .catgroup+.catgroup{margin-top:18px}
 #settingsView[hidden],#main[hidden]{display:none!important}
 .setcheck{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.settheme{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;margin-bottom:14px}
 .setcheck input{margin-top:3px}
 .syncbox{border-radius:12px;padding:12px 14px;margin:0 0 12px;background:var(--fill)}
 #settingsView .autobox{margin-top:12px}
@@ -145,7 +164,8 @@ a.btn.primary{background:var(--accent);color:var(--accent-ink);font-weight:600}
 body.incog .gring:not(.lit) .seg.got,body.incog .gring:not(.lit) .seg.miss{stroke:var(--line)}
 #torch{position:fixed;inset:0;pointer-events:none;z-index:25;display:none;
   background:radial-gradient(circle at var(--tx,-999px) var(--ty,-999px),rgba(255,236,170,.16) 0,rgba(255,236,170,.10) 55px,transparent 80px,rgba(0,0,0,.05) 110px)}
-@media (prefers-color-scheme:dark){#torch{background:radial-gradient(circle at var(--tx,-999px) var(--ty,-999px),rgba(255,236,170,.10) 0,rgba(255,236,170,.06) 55px,transparent 80px,rgba(0,0,0,.25) 110px)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #torch{background:radial-gradient(circle at var(--tx,-999px) var(--ty,-999px),rgba(255,236,170,.10) 0,rgba(255,236,170,.06) 55px,transparent 80px,rgba(0,0,0,.25) 110px)}}
+:root[data-theme=dark] #torch{background:radial-gradient(circle at var(--tx,-999px) var(--ty,-999px),rgba(255,236,170,.10) 0,rgba(255,236,170,.06) 55px,transparent 80px,rgba(0,0,0,.25) 110px)}
 body.incog.torchon #torch{display:block}
 .gring .gcenter{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .gring .gof{font-size:11px;color:var(--muted)}
@@ -345,7 +365,8 @@ details[open]>summary::before{transform:rotate(45deg)}
   .card,.feature,.privacybox{box-shadow:0 0 0 1px var(--line)}
   button:not(.primary):not(.ghost):not(.wibtn){box-shadow:inset 0 0 0 1px var(--line)}
 }
-@media (prefers-contrast:more) and (prefers-color-scheme:dark){:root{--muted:#c7c7cc}}
+@media (prefers-contrast:more) and (prefers-color-scheme:dark){:root:not([data-theme=light]){--muted:#c7c7cc}}
+@media (prefers-contrast:more){:root[data-theme=dark]{--muted:#c7c7cc}}
 </style>
 </head>
 <body>
@@ -424,6 +445,7 @@ details[open]>summary::before{transform:rotate(45deg)}
 </div>
 <div class="layout">
   <aside>
+    <section id="alerts" hidden><h2>Alerts</h2><ul class="classlist alertlist" id="alertlist"></ul></section>
     <h2>Classes</h2>
     <ul class="classlist" id="classlist"></ul>
     <p class="small muted sidenote" id="classNote">To change classes, go to <button class="linkbtn" id="classNoteSettings" type="button">Settings</button> or pull again.</p>
@@ -476,6 +498,7 @@ details[open]>summary::before{transform:rotate(45deg)}
 
     <section class="card">
       <h3>Display</h3>
+      <label class="settheme"><span><b>Appearance</b><br><span class="small muted">Automatic matches your device.</span></span><select id="setTheme" aria-label="Appearance"><option value="">Automatic</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
       <label class="check setcheck"><input type="checkbox" id="setIncog"> <span><b>Incognito mode</b><br><span class="small muted">Blur every grade. Point at one to see it.</span></span></label>
       <div class="row" style="margin-top:12px"><button id="setTour">Show the tutorial again</button></div>
     </section>
@@ -629,7 +652,7 @@ const shownPct = c => calc(c, false).pct ?? skyNum(c);
 const gradeHTML = p => `<span class="${tone(p)}">${fmt(p)}</span><span class="letter">${esc(letter(p))}</span>`;
 
 // ---------- GPA ----------
-const GPA_ID = '__gpa', SETTINGS_ID = '__settings';
+const GPA_ID = '__gpa', GOALS_ID = '__goals', SETTINGS_ID = '__settings';
 // Semester grade = Period 1 x 40% + Period 2 x 40% + Semester exam x 20%
 const SEMS = [
   { name: 'Semester 1', parts: [['NW1', 'Period 1', 0.4], ['NW2', 'Period 2', 0.4], ['SE1', 'Exam', 0.2]], sky: 'S1' },
@@ -980,10 +1003,26 @@ function renderSidebar() {
   const ul = $('#classlist');
   const gs = state.classes.length ? gpaSummary() : null;
   const gpaLi = state.classes.length ? `<li data-id="${GPA_ID}" class="${currentId === GPA_ID ? 'active' : ''}"><span class="nm"><b>GPA calculator</b></span><span class="pill" title="Ranking GPA (weighted, core classes)">${gs && gs.rank.overall != null ? gs.rank.overall.toFixed(2) : '—'}</span></li>` : '';
-  ul.innerHTML = gpaLi + (state.classes.length ? state.classes.map(c => {
+  const goalsLi = state.classes.length ? `<li data-id="${GOALS_ID}" class="${currentId === GOALS_ID ? 'active' : ''}"><span class="nm"><b>Goals</b></span></li>` : '';
+  renderAlerts();
+  ul.innerHTML = gpaLi + goalsLi + (state.classes.length ? state.classes.map(c => {
     const p = shownPct(c);
     return `<li data-id="${c.id}" class="${c.id === currentId ? 'active' : ''}"><span class="nm">${esc(c.name)}</span><span class="pill ${tone(p)}">${p == null ? '—' : p.toFixed(2)}</span></li>`;
   }).join('') : '<li class="empty">No classes yet</li>');
+}
+// Alerts: every missing assignment. Skyward's count can be higher than the ones it marked
+// (or grades were pulled before they were marked): those show as a count for the class.
+function renderAlerts() {
+  const list = [];
+  state.classes.forEach(c => {
+    const marked = c.assignments.filter(a => a.missing && !a.hypo);
+    marked.forEach(a => list.push({ cid: c.id, aid: a.id, title: a.name, sub: c.name }));
+    const more = (c.missing || 0) - marked.length;
+    if (more > 0) list.push({ cid: c.id, aid: '', title: `${more} missing assignment${more === 1 ? '' : 's'}`, sub: c.name });
+  });
+  $('#alerts').hidden = !list.length;
+  $('#alertlist').innerHTML = list.map(x => `<li data-cid="${x.cid}" data-aid="${x.aid}" title="Missing: click to see it"><span class="adot" aria-hidden="true"></span>`
+    + `<span class="nm"><span class="atitle">${esc(x.title)}</span><span class="asub">${esc(x.sub)} · missing</span></span></li>`).join('');
 }
 function renderScale() {
   $('#scale').innerHTML = state.scale.map((g, i) => `
@@ -1070,8 +1109,9 @@ function renderMain() {
   $('#main').hidden = onSettings; $('#settingsView').hidden = !onSettings;
   document.body.classList.toggle('onsettings', onSettings);
   if (onSettings) { document.body.classList.remove('wimode'); return renderSettings(); }
-  document.body.classList.toggle('wimode', whatIf && currentId !== GPA_ID);
+  document.body.classList.toggle('wimode', whatIf && currentId !== GPA_ID && currentId !== GOALS_ID);
   if (currentId === GPA_ID) return renderGPA();
+  if (currentId === GOALS_ID) return renderGoals();
   const m = $('#main'), c = cur();
   if (!c) {
     m.innerHTML = `<div class="card empty-state">
@@ -1259,10 +1299,10 @@ function renderTeacherActions(c) {
 }
 // "N missing assignments" → the Assignments tab, scrolled to the missing one(s), which flash.
 // Grades pulled before missing ones were marked: a score of 0 is the likely one.
-function gotoMissing(c) {
+function gotoMissing(c, aid = null) {
   if (!c) return;
   switchClassTab('assignments');
-  let miss = c.assignments.filter(a => a.missing && !a.hypo);
+  let miss = aid ? c.assignments.filter(a => a.id === aid) : c.assignments.filter(a => a.missing && !a.hypo);
   if (!miss.length) miss = c.assignments.filter(a => !a.hypo && a.score === 0);
   const rows = miss.map(a => main.querySelector(`tr[data-aid="${a.id}"]`)).filter(Boolean);
   if (!rows.length) return;
@@ -1285,7 +1325,7 @@ function openSettingsPage() {
 }
 function closeSettingsPage() {
   const back = beforeSettings;
-  currentId = back === GPA_ID || state.classes.some(c => c.id === back) ? back : (state.classes.length ? GPA_ID : null);
+  currentId = back === GPA_ID || back === GOALS_ID || state.classes.some(c => c.id === back) ? back : (state.classes.length ? GPA_ID : null);
   renderSidebar(); renderMain(); window.scrollTo(0, 0);
 }
 function renderAccount() {
@@ -1351,6 +1391,7 @@ function renderSettings() {
   $('#setGradeSel').innerHTML = [`<option value="">${esc(auto)}</option>`, ...[9, 10, 11, 12].map(g => `<option value="${g}" ${state.studentOv?.gradeLevel === g ? 'selected' : ''}>Grade ${g}</option>`)].join('');
   $('#setGradeNote').textContent = st.rules ? `Using the GPA rules for the ${RULES[st.rules].name}.` : '';
   $('#setIncog').checked = incogOn();
+  $('#setTheme').value = document.documentElement.getAttribute('data-theme') || '';
   renderClassSettings();
   $('#setAccountCard').hidden = demo;
   renderScale();
@@ -1360,7 +1401,15 @@ $('#settingsView').addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'setGradeSel') { if (t.value) state.studentOv = { gradeLevel: +t.value }; else delete state.studentOv; save(); saveGradeLevel(); renderSidebar(); renderSettings(); }
   else if (t.id === 'setIncog') setIncog(t.checked);
+  else if (t.id === 'setTheme') setTheme(t.value);
 });
+// Light / dark: Automatic follows the device. Saved on this device and used on every page of the site.
+const THEME_KEY = 'mygrades.theme';
+function setTheme(t) {
+  if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+  else document.documentElement.removeAttribute('data-theme');
+  try { if (t) localStorage.setItem(THEME_KEY, t); else localStorage.removeItem(THEME_KEY); } catch (e) {}
+}
 $('#openSettings').addEventListener('click', openSettingsPage);
 $('#closeSettings').addEventListener('click', closeSettingsPage);
 $('#classNoteSettings').addEventListener('click', openSettingsPage);
@@ -1417,6 +1466,11 @@ function refreshNumbers() {
 function renderAll() { renderSidebar(); renderScale(); renderMain(); }
 
 // ---------- events: sidebar ----------
+$('#alertlist').addEventListener('click', e => {
+  const li = e.target.closest('li[data-cid]'); if (!li) return;
+  currentId = li.dataset.cid; renderSidebar(); renderMain();
+  gotoMissing(cur(), li.dataset.aid || null);
+});
 $('#classlist').addEventListener('click', e => {
   const li = e.target.closest('li[data-id]');
   if (!li) return;
@@ -1612,6 +1666,123 @@ main.addEventListener('click', e => {
   }
 });
 
+// ---------- goals ----------
+// A goal for any of the three GPAs. The plan starts from this semester's grades and raises the
+// classes that are closest to their next GPA step (most points per grade point) until the goal is met.
+const GOAL_KINDS = [
+  { k: 'rank', name: 'Ranking GPA', short: 'Ranking', scale: 5, hint: 'Weighted, core classes only' },
+  { k: 'wcum', name: 'Weighted Cumulative GPA', short: 'Weighted cum.', scale: 5, hint: 'Weighted, all classes' },
+  { k: 'cum', name: 'Unweighted Cumulative GPA', short: 'Unweighted cum.', scale: 4, hint: 'Unweighted (4.0 scale), all classes' },
+];
+const CUTOFFS = GPA_TABLE.map(r => r[0]).sort((a, b) => a - b);   // 70, 71, 73 … 97
+// The semester being planned: the latest one with any grade.
+function planSem() {
+  let s = -1;
+  state.classes.forEach(c => SEMS.forEach((sem, i) => { if (semGrade(c, sem)) s = Math.max(s, i); }));
+  return s;
+}
+// What's settled in a class's semester (graded periods before the current one) and what's still open.
+function openParts(c, sem) {
+  let known = 0, open = 0; const names = [];
+  for (const [label, name, wt] of sem.parts) {
+    const v = termVal(c, label);
+    if (v == null || label === c.term) { open += wt; names.push(name); } else known += v * wt;
+  }
+  return { known, open, names };
+}
+function goalPlan(kind, target) {
+  const rule = RULES[studentInfo().rules], ps = planSem();
+  let fixed = 0, n = 0; const adj = [];
+  state.classes.forEach(c => {
+    const lv = levelOf(c); if (!lv) return;
+    const inCum = !(rule && rule.notCum && rule.notCum.test(srcName(c)));
+    if (kind === 'rank' ? !isCore(c) : !inCum) return;
+    const pl = kind === 'cum' ? 1 : lv;
+    SEMS.forEach((sem, si) => {
+      const g = semGrade(c, sem); if (!g) return;
+      n++;
+      const op = si === ps ? openParts(c, sem) : null;
+      if (op && op.open > 0) {
+        const base = Math.round(g.avg);
+        adj.push({ c, pl, op, base, t: base, max: Math.round(op.known + 100 * op.open) });
+      } else fixed += gpaPoints(g.avg, pl);
+    });
+  });
+  if (!n) return null;
+  const gpa = () => (fixed + adj.reduce((s, a) => s + gpaPoints(a.t, a.pl), 0)) / n;
+  const now = gpa();
+  while (gpa() < target - 1e-9) {
+    let pick = null;
+    for (const a of adj) {
+      const nx = CUTOFFS.find(x => x > a.t);
+      if (nx == null || nx > a.max) continue;
+      const gain = gpaPoints(nx, a.pl) - gpaPoints(a.t, a.pl), cost = nx - a.t;
+      if (gain <= 0) continue;
+      const r = cost / gain;
+      if (!pick || r < pick.r - 1e-9 || (Math.abs(r - pick.r) < 1e-9 && cost < pick.cost)) pick = { a, nx, r, cost };
+    }
+    if (!pick) break;
+    pick.a.t = pick.nx;
+  }
+  const best = (fixed + adj.reduce((s, a) => s + gpaPoints(a.max, a.pl), 0)) / n;
+  return { now, reached: gpa() >= target - 1e-9, best, adj };
+}
+function goalCell(p, c) {
+  const a = p && p.adj.find(x => x.c === c);
+  if (!a) return `<td class="num muted" title="Doesn't count toward this GPA">—</td>`;
+  const floor = [...CUTOFFS].reverse().find(x => x <= a.t);
+  if (floor == null) return `<td class="num muted">—</td>`;
+  const rest = Math.ceil((floor - 0.5 - a.op.known) / a.op.open);
+  const up = a.t > a.base;
+  const tip = `${up ? 'Higher than now' : 'Stay at or above this'}. ${rest > 0 ? `Needs a ${rest}+ average on ${a.op.names.join(' & ')}.` : 'Any score on the rest gets there.'}`;
+  return `<td class="num pct goalcell" title="${esc(tip)}"><span class="${up ? 'up' : 'keep'}">${floor}+</span>`
+    + `<span class="rest">${rest > 0 ? `${rest}+ avg` : 'any score'}</span></td>`;
+}
+function renderGoals() {
+  const m = $('#main'), g = state.goals || {}, sum = gpaSummary();
+  m.innerHTML = `
+  <div class="titlerow"><input class="title" value="Goals" readonly tabindex="-1" aria-label="Goals"></div>
+  <section class="card summary goalsum">
+    ${GOAL_KINDS.map(K => `<div class="big goalbox">
+      <div class="lbl" title="${K.hint}">${K.name}</div>
+      <div class="num">${fmtGpa(sum[K.k].overall)}</div>
+      <label class="goalin">Goal<input data-goal="${K.k}" inputmode="decimal" placeholder="—" value="${g[K.k] != null ? g[K.k].toFixed(2) : ''}" aria-label="${K.name} goal"></label>
+      <div class="gpamax" id="goalStat-${K.k}"></div>
+    </div>`).join('')}
+  </section>
+  <section class="card" id="goalPlan"></section>`;
+  renderGoalPlan();
+}
+function renderGoalPlan() {
+  const box = $('#goalPlan'); if (!box) return;
+  const g = state.goals || {}, plans = {};
+  GOAL_KINDS.forEach(K => {
+    const el = $('#goalStat-' + K.k), t = g[K.k];
+    if (t == null) { el.innerHTML = ''; return; }
+    const p = plans[K.k] = goalPlan(K.k, t);
+    el.innerHTML = !p ? '<span class="muted">No grades yet</span>'
+      : p.now >= t - 1e-9 ? '<span class="good">On track</span>'
+      : p.reached ? `<span class="muted">${(t - p.now).toFixed(2)} to go · reachable</span>`
+      : `<span class="warn">Not reachable this semester · best ${fmtGpa(p.best)}</span>`;
+  });
+  const set = GOAL_KINDS.filter(K => plans[K.k]);
+  const ps = planSem(), sem = SEMS[ps];
+  const rows = !sem ? [] : state.classes.filter(c => levelOf(c) && semGrade(c, sem) && openParts(c, sem).open > 0);
+  if (!set.length) { box.innerHTML = '<h3>Grades you need</h3><p class="small muted">Set a goal to see the semester grade each class needs.</p>'; return; }
+  if (!rows.length) { box.innerHTML = '<h3>Grades you need</h3><p class="small muted">Every semester grade so far is final. Check back when the next semester starts.</p>'; return; }
+  box.innerHTML = `<h3>Grades you need · ${sem.name}</h3>
+    <table class="goaltable"><thead><tr><th>Class</th><th class="num">Now</th>${set.map(K => `<th class="num" title="${K.name} goal ${g[K.k].toFixed(2)}">${K.short}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(c => { const now = semGrade(c, sem).avg; return `<tr><td>${esc(c.name)}</td><td class="num pct ${tone(now)}">${now.toFixed(2)}</td>${set.map(K => goalCell(plans[K.k], c)).join('')}</tr>`; }).join('')}</tbody></table>
+    <p class="small muted" style="margin:10px 0 0">Semester grade to get, with the average you'd need on the rest of the semester. <b>Bold</b> means higher than now.</p>`;
+}
+main.addEventListener('input', e => {
+  const t = e.target; if (currentId !== GOALS_ID || !t.dataset.goal) return;
+  const K = GOAL_KINDS.find(x => x.k === t.dataset.goal), v = num(t.value);
+  state.goals = state.goals || {};
+  if (v != null && v > 0 && v <= K.scale) state.goals[K.k] = v; else delete state.goals[K.k];
+  save(); renderGoalPlan();
+});
+
 function addAssignment(row) {
   const c = cur(); if (!c || !whatIf || !row) return;
   const f = k => row.querySelector(`[data-na="${k}"]`);
@@ -1711,7 +1882,7 @@ function applySkyward() {
   applySavedLevels();
   state.lastPulled = sky.pulledAt;
   if (STUDENT_OK(sky.student)) state.student = { gradeLevel: sky.student.gradeLevel || null, gradYear: sky.student.gradYear || null, at: sky.pulledAt };
-  if (!cur() && currentId !== GPA_ID) currentId = state.classes.length ? GPA_ID : null;
+  if (!cur() && currentId !== GPA_ID && currentId !== GOALS_ID) currentId = state.classes.length ? GPA_ID : null;
   whatIf = false;
   save(); renderAll(); showSync();
 }
