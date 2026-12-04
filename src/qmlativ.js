@@ -216,7 +216,8 @@ export function parseQDetails(d) {
       name = cand.length ? cand.reduce((a, b) => (b.length > a.length ? b : a)) : 'Assignment';
     }
     const cat = catText ? catByName(titleCase(catText.trim())) : current;
-    assignments.push({ id: uid(), name, score, max, cat: cat ? cat.id : null });
+    const missing = cells.some(c => /^missing$/i.test(String(c || '').trim()));
+    assignments.push({ id: uid(), name, score, max, cat: cat ? cat.id : null, ...(missing ? { missing: true } : {}) });
   }
   const weighted = categories.length > 0 && categories.every(k => k.weight != null && k.weight > 0);
   return { categories, assignments, mode: weighted ? 'weighted' : 'points' };

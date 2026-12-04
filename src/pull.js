@@ -258,7 +258,8 @@ export function parseDialog(d) {
     const before = cells.slice(0, idx).map(c => c.replace(FULL_DATE_RE, '').trim())
       .filter(c => c && !JUNK_RE.test(c) && !catNames.has(c.toLowerCase()));
     const aname = before.length ? before.reduce((a, b) => (b.length > a.length ? b : a)) : 'Assignment';
-    assignments.push({ id: uid(), name: aname, score, max, cat: current ? current.id : null });
+    const missing = cells.some(c => /^missing$/i.test(String(c || '').trim()));
+    assignments.push({ id: uid(), name: aname, score, max, cat: current ? current.id : null, ...(missing ? { missing: true } : {}) });
   }
   return { name, categories, assignments };
 }

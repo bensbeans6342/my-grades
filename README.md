@@ -70,8 +70,8 @@ a browser tab, because your login isn't stored on Cloudflare. They pause before 
 
 **GPA calculator** (top of the class list): two GPAs, by semester and overall, using the
 district's rules. **Ranking GPA** is weighted (Distinguished 5.0 / Honors 4.5 / Regular 4.0) and
-counts only core classes: math, science, history/social studies and English. **Cumulative GPA** is
-unweighted (4.0 scale) and counts every class. Each grading period is Major 60% / Daily-Minor 40%;
+counts only core classes: math, science, history/social studies and English. **Unweighted Cumulative GPA** is
+on a 4.0 scale and counts every class. Each grading period is Major 60% / Daily-Minor 40%;
 each semester is Period 1 40% + Period 2 40% + Semester exam 20%. Levels and core classes come from Plano ISD's
 Academic Planning Guide (classes of 2030 & 2031); classes not found there are marked **guessed**.
 Either can be changed with the **Settings** button above each semester table. Type in any grade, like a semester exam score, to see

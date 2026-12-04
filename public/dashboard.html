@@ -40,6 +40,11 @@ button.ghost:hover:not(:disabled){background:var(--fill);color:var(--ink)}
 button.ghost.danger{color:var(--bad)}
 button.linkbtn,button.linkbtn:hover:not(:disabled){background:none;padding:0;border-radius:0;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px}
 button.linkbtn:active:not(:disabled){transform:none}
+button.linkbtn.bad,button.linkbtn.bad:hover:not(:disabled){color:var(--bad);font-weight:inherit}
+.tag.misstag{color:var(--bad);background:rgba(215,0,21,.1)}
+tr.flash>td{animation:missflash 2.6s var(--ease)}
+@keyframes missflash{0%,45%{background:rgba(215,0,21,.13)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){tr.flash>td{animation:none;background:rgba(215,0,21,.13)}}
 button.danger{color:var(--bad)}
 input,select,textarea{font:inherit;letter-spacing:inherit;color:var(--ink);background:var(--fill);border:1px solid transparent;border-radius:9px;padding:7px 10px;min-width:0;transition:background-color .15s,box-shadow .15s}
 input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
@@ -67,6 +72,7 @@ aside summary{cursor:pointer;font-weight:600;font-size:14px}
 .titlerow input.title{flex:1;font-size:28px;font-weight:700;letter-spacing:-.025em;background:transparent;border-color:transparent;padding:2px 8px;margin-left:-8px}
 .titlerow input.title:not([readonly]):hover{background:var(--fill)}
 .titlerow input.title[readonly]:focus{background:transparent;box-shadow:none}
+.lvchip{flex:none;font-size:13px;font-weight:600;color:var(--muted);background:var(--fill);border-radius:999px;padding:4px 11px;white-space:nowrap;font-variant-numeric:tabular-nums;cursor:default}
 .summary{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap}
 .big .lbl{font-size:13px;color:var(--muted)}
 .big .num{font-family:ui-rounded,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:36px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.15}
@@ -301,6 +307,8 @@ body.demo #dataBox{display:none}
   .controls{margin-left:0}
   .big .num{font-size:30px}
   .titlerow input.title{font-size:24px}
+  .clsrow{flex-wrap:wrap;row-gap:4px}
+  .clsrow input.title{flex-basis:100%}
 }
 /* ---------- Apple-style motion, disclosure, switches ---------- */
 @keyframes fade{from{opacity:0}}
@@ -366,7 +374,7 @@ details[open]>summary::before{transform:rotate(45deg)}
       <div class="mrow"><span>Algebra II</span><span class="mval ok">81.79</span></div>
       <div class="mrow"><span>Chemistry</span><span class="mval good">91.90</span></div>
       <div class="mrow"><span>Spanish II</span><span class="mval good">95.37</span></div>
-      <div class="mgpa"><div>Ranking GPA<b>3.73</b></div><div>Cumulative GPA<b>3.44</b></div></div>
+      <div class="mgpa"><div>Ranking GPA<b>3.73</b></div><div>Unweighted Cumulative GPA<b>3.44</b></div></div>
     </div>
   </section>
   <section class="hwrap">
@@ -381,7 +389,7 @@ details[open]>summary::before{transform:rotate(45deg)}
       <div class="feature" style="--c:var(--accent)"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h.01M7 12h.01M7 15h.01M10.5 9H17M10.5 12H17M10.5 15H17"/></svg></span><h3>Every class at a glance</h3><p>Each class's grade, its assignments, and Skyward's grade for every grading period.</p></div>
       <div class="feature" style="--c:var(--wi)"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><h3>What-if scores</h3><p>Change a score or add a pretend assignment and watch your grade move. Your real grade doesn't change.</p></div>
       <div class="feature" style="--c:var(--warn)"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg></span><h3>What do I need?</h3><p>Pick a target grade and see the score you need on the next assignment to get there.</p></div>
-      <div class="feature" style="--c:var(--good)"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg></span><h3>GPA calculator</h3><p>Your ranking GPA (weighted, core classes) and cumulative GPA (unweighted, all classes), by the district's rules.</p></div>
+      <div class="feature" style="--c:var(--good)"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg></span><h3>GPA calculator</h3><p>Your ranking GPA (weighted, core classes) and weighted and unweighted cumulative GPA (all classes), by the district's rules.</p></div>
     </div>
   </section>
   <footer class="hwrap hfoot">
@@ -511,7 +519,7 @@ const fmt = p => p == null ? '—' : p.toFixed(2) + '%';
 
 // ---------- state ----------
 let state = load();
-let currentId = state.classes[0]?.id ?? null;
+let currentId = state.classes.length ? '__gpa' : null; // start on the GPA calculator (GPA_ID, defined below)
 let whatIf = false;
 let eraseArmed = false;
 let demo = false;    // looking at the made-up sample student: nothing is saved
@@ -695,6 +703,13 @@ function courseInfo(name) {
   return info;
 }
 const levelOf = c => (c.gpa && c.gpa.level != null ? c.gpa.level : (courseInfo(srcName(c))?.level ?? guessLevel(srcName(c))));
+// The class's GPA weight, shown next to its name on the class page.
+function levelChip(c) {
+  const lv = levelOf(c), guessed = !(c.gpa && c.gpa.level != null) && !courseInfo(srcName(c));
+  const how = 'Change it with Settings on the GPA calculator.';
+  const title = lv ? `GPA weight${guessed ? ', guessed from the class name' : ''}. ${how}` : `Doesn't count toward GPA. ${how}`;
+  return `<span class="lvchip" title="${title}">${lv ? 'Weight ' + LEVELS[lv].replace(' | ', ' · ') : 'Not in GPA'}</span>`;
+}
 function gpaPoints(grade, level) {
   if (grade == null || !level) return null;
   const g = Math.round(grade);
@@ -790,19 +805,19 @@ function gpaSummary() {
   return { rank: done(rank), cum: done(cum), rankMax: done(rankMax), cumMax: done(cumMax), wcum: done(wcum), wcumMax: done(wcumMax) };
 }
 const fmtGpa = g => (g == null ? '—' : g.toFixed(2));
-// A ring around a GPA, on a 0–5 scale: green = points earned, red = points still possible but
+// A ring around a GPA, out of `scale` (5.0, or 4.0 for the unweighted GPA): green = points earned, red = points still possible but
 // not earned (up to the max possible), gray = points not possible with these classes' levels.
-function drawRing(sel, got, max) {
+function drawRing(sel, got, max, scale = 5) {
   const box = $(sel); if (!box) return;
-  const C = 2 * Math.PI * 50, clamp = v => Math.max(0, Math.min(5, v || 0));
+  const C = 2 * Math.PI * 50, clamp = v => Math.max(0, Math.min(scale, v || 0));
   const g = got == null ? 0 : clamp(got), m = max == null ? 0 : Math.max(g, clamp(max));
   const seg = (from, to, cls) => to - from <= 0.0001 ? '' :
-    `<circle class="seg ${cls}" cx="60" cy="60" r="50" stroke-dasharray="${(to - from) / 5 * C} ${C}" stroke-dashoffset="${-from / 5 * C}"/>`;
+    `<circle class="seg ${cls}" cx="60" cy="60" r="50" stroke-dasharray="${(to - from) / scale * C} ${C}" stroke-dashoffset="${-from / scale * C}"/>`;
   box.querySelector('svg').innerHTML = `<g transform="rotate(-90 60 60)">`
     + `<circle class="seg none" cx="60" cy="60" r="50"/>`
     + seg(0, g, 'got') + seg(g, m, 'miss') + `</g>`;
   box.title = got == null ? 'No grades yet'
-    : `Earned ${g.toFixed(2)} of 5.00 (green) · ${(m - g).toFixed(2)} more possible (red) · ${(5 - m).toFixed(2)} not possible with these classes (gray)`;
+    : `Earned ${g.toFixed(2)} of ${scale.toFixed(2)} (green) · ${(m - g).toFixed(2)} more possible (red) · ${(scale - m).toFixed(2)} not possible with these classes (gray)`;
 }
 
 function renderGPA() {
@@ -814,7 +829,7 @@ function renderGPA() {
   <section class="card">
     <div class="semhead"><h3>${sem.name}</h3><button data-act="gpaSettings" title="Change GPA levels and core classes">⚙ Settings</button></div>
     <table class="gpatable">
-      <thead><tr><th>Class</th>${sem.parts.map(([l, n]) => `<th class="num">${n}<br><span class="muted">${l}</span></th>`).join('')}<th class="num">Semester</th><th class="num" title="Weighted points, core classes only">Ranking pts</th><th class="num" title="Unweighted points (4.0 scale)">Cumulative pts</th></tr></thead>
+      <thead><tr><th>Class</th>${sem.parts.map(([l, n]) => `<th class="num">${n}<br><span class="muted">${l}</span></th>`).join('')}<th class="num">Semester</th><th class="num" title="Weighted points, core classes only">Ranking pts</th><th class="num" title="Weighted points (from each class's level column), every class that counts">Cumulative pts</th></tr></thead>
       <tbody>${classes.map(c => `<tr data-gcid="${c.id}">
         <td>${esc(c.name)}${guessedTag(c)}</td>
         ${sem.parts.map(([l]) => {
@@ -830,8 +845,8 @@ function renderGPA() {
   <div class="titlerow"><input class="title" value="GPA calculator" readonly tabindex="-1" aria-label="GPA calculator"><button class="ghost" data-act="gpaReset" id="gpaReset">Reset to Skyward grades</button></div>
   <section class="card summary">
     <div class="big gpabox"><div class="lbl" title="Weighted, core classes only">Ranking GPA</div><div class="gring" id="gpaRankRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaRank"></div><div class="gof">out of 5.00</div></div></div><div class="gpamax" id="gpaRankMax"></div><div class="skyline" id="gpaRankSems"></div></div>
-    <div class="big gpabox"><div class="lbl" title="Unweighted, all classes">Cumulative GPA</div><div class="gring" id="gpaCumRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaCum"></div><div class="gof">out of 5.00</div></div></div><div class="gpamax" id="gpaCumMax"></div><div class="skyline" id="gpaCumSems"></div></div>
-    <div class="big gpabox"><div class="lbl" title="Weighted, all classes. Not an official district GPA.">Weighted cumulative GPA</div><div class="gring" id="gpaWcumRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaWcum"></div><div class="gof">out of 5.00</div></div></div><div class="gpamax" id="gpaWcumMax"></div><div class="skyline" id="gpaWcumSems"></div></div>
+    <div class="big gpabox"><div class="lbl" title="Unweighted, all classes">Unweighted Cumulative GPA</div><div class="gring" id="gpaCumRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaCum"></div><div class="gof">out of 4.00</div></div></div><div class="gpamax" id="gpaCumMax"></div><div class="skyline" id="gpaCumSems"></div></div>
+    <div class="big gpabox"><div class="lbl" title="Weighted, all classes. Not an official district GPA.">Weighted Cumulative GPA</div><div class="gring" id="gpaWcumRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaWcum"></div><div class="gof">out of 5.00</div></div></div><div class="gpamax" id="gpaWcumMax"></div><div class="skyline" id="gpaWcumSems"></div></div>
     <p class="ringkey small muted"><span class="k got"></span>Earned <span class="k miss"></span>Possible <span class="k none"></span>Not possible</p>
   </section>
   <section class="card" id="studentBox"></section>
@@ -845,12 +860,12 @@ function renderGPA() {
       <li>Semester grade: <b>Period 1 = 40%</b>, <b>Period 2 = 40%</b>, <b>Semester exam = 20%</b>. Before the exam, it's the average of the periods so far.</li>
       <li>Each semester grade is rounded to a whole number and looked up below.</li>
       <li><b>Ranking GPA</b> is weighted: each core class (math, science, history/social studies, English) gets points from its level's column (5.0, 4.5 or 4.0), then they're averaged.</li>
-      <li><b>Cumulative GPA</b> is unweighted: every class that counts gets points from the 4.0 Regular column, whatever its level, then they're averaged.</li>
+      <li><b>Unweighted Cumulative GPA</b> is on a 4.0 scale: every class that counts gets points from the 4.0 Regular column, whatever its level, then they're averaged.</li>
       <li>Each class's level and whether it counts toward the ranking GPA come from Plano ISD's Academic Planning Guide (classes of 2030 &amp; 2031): ranking GPA counts the English, math, social studies and science courses the guide marks "Rank". A few other courses count too, such as AP Computer Science A, PLTW engineering, Food Science, Forensic Science and Accounting II Honors.</li>
       <li>Grades come from Skyward. If you've tried what-if scores in a class, its current period uses that what-if grade. Type in any grade to see what happens; changed ones are purple.</li>
       <li>Classes marked <span class="tag">guessed</span> aren't in the guide under that name, so their level and core status are guessed from the name. Change the level or tick <b>Core</b> in <b>Settings</b> above a semester table to fix them.</li>
-      <li><b>Weighted cumulative GPA</b> isn't a district GPA; it's shown for reference. It uses every class the cumulative GPA counts, but each gets points from its level's column (5.0, 4.5 or 4.0), like the ranking GPA.</li>
-      <li><b>Max possible</b> is what each GPA would be if every semester grade so far were 100: the top of each class's level column (5.0, 4.5 or 4.0) for ranking and weighted cumulative, and 4.0 for cumulative.</li>
+      <li><b>Weighted Cumulative GPA</b> isn't a district GPA; it's shown for reference. It uses every class the unweighted cumulative GPA counts, but each gets points from its level's column (5.0, 4.5 or 4.0), like the ranking GPA.</li>
+      <li><b>Max possible</b> is what each GPA would be if every semester grade so far were 100: the top of each class's level column (5.0, 4.5 or 4.0) for ranking and weighted cumulative, and 4.0 for unweighted cumulative.</li>
       <li>Levels: 3 = 5.0 Distinguished, 2 = 4.5 Honors, 1 = 4.0 Regular. Classes the guide doesn't count (like Student Senate) and Advisory don't count.</li>
     </ul>
     <table class="gpatable small">
@@ -901,7 +916,7 @@ function refreshGPA() {
   const maxLine = (r, mx) => mx.overall == null ? '' : `Max possible: <b>${fmtGpa(mx.overall)}</b>`
     + (r.overall != null ? ` <span class="muted">(−${(mx.overall - r.overall).toFixed(2)})</span>` : '');
   drawRing('#gpaRankRing', sum.rank.overall, sum.rankMax.overall);
-  drawRing('#gpaCumRing', sum.cum.overall, sum.cumMax.overall);
+  drawRing('#gpaCumRing', sum.cum.overall, sum.cumMax.overall, 4);
   drawRing('#gpaWcumRing', sum.wcum.overall, sum.wcumMax.overall);
   $('#gpaRankMax').innerHTML = maxLine(sum.rank, sum.rankMax);
   $('#gpaCumMax').innerHTML = maxLine(sum.cum, sum.cumMax);
@@ -910,12 +925,12 @@ function refreshGPA() {
   $('#gpaWcumMax').title = 'Your weighted cumulative GPA if every class you have so far had a 100, given each class\'s level';
   $('#gpaWcumSems').textContent = semLine(sum.wcum);
   $('#gpaRankMax').title = 'Your ranking GPA if every core class you have so far had a 100, given each class\'s level';
-  $('#gpaCumMax').title = 'Your cumulative GPA if every class you have so far had a 100';
+  $('#gpaCumMax').title = 'Your unweighted cumulative GPA if every class you have so far had a 100';
   $('#gpaRankSems').textContent = semLine(sum.rank);
   $('#gpaCumSems').textContent = semLine(sum.cum);
   SEMS.forEach((sem, si) => {
     const lab = $('#gpaSem' + si);
-    if (lab) lab.textContent = sum.cum.counts[si] ? `· Ranking ${fmtGpa(sum.rank.sems[si])} · Cumulative ${fmtGpa(sum.cum.sems[si])} · Weighted cumulative ${fmtGpa(sum.wcum.sems[si])}` : '';
+    if (lab) lab.textContent = sum.cum.counts[si] ? `· Ranking ${fmtGpa(sum.rank.sems[si])} · Unweighted cumulative ${fmtGpa(sum.cum.sems[si])} · Weighted cumulative ${fmtGpa(sum.wcum.sems[si])}` : '';
   });
   document.querySelectorAll('.gpatable tr[data-gcid]').forEach(tr => {
     const c = state.classes.find(x => x.id === tr.dataset.gcid); if (!c) return;
@@ -930,7 +945,7 @@ function refreshGPA() {
       pts.textContent = lv && isCore(c) ? gpaPoints(g.avg, lv).toFixed(1) : '—';
       pts.title = !lv ? "Doesn't count" : isCore(c) ? '' : 'Not a core class, so not in the ranking GPA';
       const rule = RULES[studentInfo().rules], outCum = !!(rule && rule.notCum && rule.notCum.test(srcName(c)));
-      cum.textContent = lv && !outCum ? gpaPoints(g.avg, 1).toFixed(1) : '—';
+      cum.textContent = lv && !outCum ? gpaPoints(g.avg, lv).toFixed(1) : '—';
       cum.title = outCum ? "Online and eSchool courses don't count toward the cumulative GPA under these rules" : '';
     });
     tr.classList.toggle('excl', !lv);
@@ -984,7 +999,7 @@ function skywardLine(c) {
   if (Array.isArray(c.termGrades) && c.termGrades.length) {
     parts.push('Skyward: ' + c.termGrades.map(t => t.label === c.term ? `<b>${esc(t.label)} ${esc(t.grade)}</b>` : `${esc(t.label)} ${esc(t.grade)}`).join(' · '));
   } else if (c.skywardGrade) parts.push(`Skyward shows ${esc(c.skywardGrade)}${c.term ? ` (${esc(c.term)})` : ''}`);
-  if (c.missing) parts.push(`<span class="bad">${c.missing} missing assignment${c.missing === 1 ? '' : 's'}</span>`);
+  if (c.missing) parts.push(`<button type="button" class="linkbtn bad" data-act="gotoMissing" title="Show ${c.missing === 1 ? 'it' : 'them'}">${c.missing} missing assignment${c.missing === 1 ? '' : 's'}</button>`);
   if (c.period) parts.push(esc(c.period));
   return parts.length ? `<div class="skyline">${parts.join(' · ')}</div>` : '';
 }
@@ -1005,20 +1020,20 @@ function updateChrome() {
 }
 function enterDemo() {
   demo = true; manual = false;
-  state = sampleState(); currentId = state.classes[0].id; whatIf = false;
+  state = sampleState(); currentId = GPA_ID; whatIf = false;
   renderAll(); window.scrollTo(0, 0);
 }
 function exitDemo() {
   if (!demo) return;
   demo = false;
-  state = load(); currentId = state.classes[0]?.id ?? null; whatIf = false;
+  state = load(); currentId = state.classes.length ? GPA_ID : null; whatIf = false;
   renderAll(); window.scrollTo(0, 0);
 }
 // A made-up student, built fresh each time and never saved.
 function sampleState() {
   const mk = (name, period, nw1, majors, dailies, missing = 0) => {
     const M = uid(), D = uid();
-    const list = (rows, cat) => rows.map(([n, s, m]) => ({ id: uid(), name: n, score: s, max: m, cat }));
+    const list = (rows, cat) => rows.map(([n, s, m, miss]) => ({ id: uid(), name: n, score: s, max: m, cat, ...(miss ? { missing: true } : {}) }));
     return { id: uid(), name, period, missing, mode: 'weighted', term: 'NW2', nw1,
              categories: [{ id: M, name: 'Major', weight: 60 }, { id: D, name: 'Daily/Minor', weight: 40 }],
              assignments: [...list(majors, M), ...list(dailies, D)] };
@@ -1029,7 +1044,7 @@ function sampleState() {
       [['Migration flows map', 10, 10], ['Reading quiz: Diffusion', 8, 10], ['Vocab check', 9, 10], ['Case study: Rust Belt', 18, 20]]),
     mk('English II Honors', 'Period 1', 89,
       [['Literary analysis essay', 86, 100], ['Poetry unit test', 82, 100]],
-      [['Annotations', 10, 10], ['Socratic seminar', 18, 20], ['Vocab quiz 4', 7, 10], ['Reading journal', 0, 10]], 1),
+      [['Annotations', 10, 10], ['Socratic seminar', 18, 20], ['Vocab quiz 4', 7, 10], ['Reading journal', 0, 10, true]], 1),
     mk('Algebra II', 'Period 3', 82,
       [['Unit 3 Test: Quadratics', 78, 100], ['Modeling project', 85, 100]],
       [['HW 3.1', 10, 10], ['HW 3.2', 9, 10], ['Warm-ups', 14, 20], ['Exit ticket', 4, 5]]),
@@ -1089,7 +1104,7 @@ function renderMain() {
       ? `<input data-af="score" inputmode="decimal" value="${esc(a.wi != null ? a.wi : (a.score ?? ''))}" placeholder="—" aria-label="What-if score">`
       : `<span class="ro rscore">${esc(a.score ?? '—')}</span>`;
     return `<tr data-aid="${a.id}" class="${whatIf && a.wi != null ? 'changed' : ''}">
-      <td><span class="ro">${esc(a.name)}</span></td>
+      <td>${a.missing ? `<div class="row" style="flex-wrap:nowrap"><span class="ro">${esc(a.name)}</span><span class="tag misstag">missing</span></div>` : `<span class="ro">${esc(a.name)}</span>`}</td>
       ${showCat ? `<td><span class="ro lockedcat">${catName(a.cat)}</span></td>` : ''}
       <td class="num">${score}</td>
       <td class="num"><span class="ro">${esc(a.max ?? '—')}</span></td>
@@ -1098,11 +1113,11 @@ function renderMain() {
     </tr>`;
   };
   // What-if add row; catId fixes the new assignment's category (the table it's in).
-  const addRow = (catId, showCat, label) => !whatIf ? '' : `<tr class="addrow" data-addcat="${catId || ''}">
-          <td><input data-na="name" placeholder="${label}"></td>
+  const addRow = (catId, showCat) => !whatIf ? '' : `<tr class="addrow" data-addcat="${catId || ''}">
+          <td><input data-na="name" placeholder="Assignment Name"></td>
           ${showCat ? `<td><select data-na="cat"><option value="">—</option>${catOpts(c.categories[0]?.id)}</select></td>` : ''}
           <td class="num"><input data-na="score" inputmode="decimal" placeholder="Score"></td>
-          <td class="num"><input data-na="max" inputmode="decimal" placeholder="Out of"></td>
+          <td class="num"><input data-na="max" inputmode="decimal" placeholder="Out of" value="100"></td>
           <td colspan="2" class="acts"><button data-act="addA">Add</button></td>
         </tr>`;
   const table = (items, showCat, empty, add) => `<table class="atable">
@@ -1122,7 +1137,7 @@ function renderMain() {
       const label = /major/i.test(k.name || '') ? 'Major grades' : /minor|daily/i.test(k.name || '') ? 'Minor grades' : esc(k.name);
       return `<div class="catgroup">
         <div class="cathead"><h4>${label}</h4><span class="muted small">${esc(k.weight ?? '—')}% of grade</span><span class="catgrade pct" data-catpct="${k.id}"></span></div>
-        ${table(items, false, `No ${label.toLowerCase()} yet.`, addRow(k.id, false, `Hypothetical ${/major|minor|daily/i.test(k.name || '') ? label.toLowerCase().replace(/s$/, '') : 'assignment'}`))}
+        ${table(items, false, `No ${label.toLowerCase()} yet.`, addRow(k.id, false))}
       </div>`;
     });
     const loose = shown.filter(a => !c.categories.some(k => k.id === a.cat));
@@ -1133,7 +1148,7 @@ function renderMain() {
     assignBody = groups.join('');
   } else {
     assignBody = table(shown, false, 'No assignments yet. Add one below.',
-      addRow(null, false, 'Hypothetical assignment') || '');
+      addRow(null, false) || '');
   }
 
   const catRows = c.categories.map(k => `<tr data-cid="${k.id}">
@@ -1167,8 +1182,9 @@ function renderMain() {
   const tab = CLASS_TABS.some(x => x[0] === classTab) ? classTab : 'grades';
 
   m.innerHTML = `
-  <div class="titlerow">
+  <div class="titlerow clsrow">
     <input class="title" data-f="name" value="${esc(c.name)}" aria-label="Class name">
+    ${levelChip(c)}
   </div>
   <nav class="ctabs" role="tablist" aria-label="Class pages">
     ${CLASS_TABS.map(([k, l]) => `<button role="tab" data-ctab="${k}" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}">${l}</button>`).join('')}
@@ -1241,6 +1257,19 @@ function renderTeacherActions(c) {
   if (T.phone && /\d{3}/.test(T.phone)) acts.push(`<a class="btn" href="tel:${esc(T.phone.replace(/[^\d+]/g, ''))}">Call</a>`);
   box.innerHTML = acts.join('');
 }
+// "N missing assignments" → the Assignments tab, scrolled to the missing one(s), which flash.
+// Grades pulled before missing ones were marked: a score of 0 is the likely one.
+function gotoMissing(c) {
+  if (!c) return;
+  switchClassTab('assignments');
+  let miss = c.assignments.filter(a => a.missing && !a.hypo);
+  if (!miss.length) miss = c.assignments.filter(a => !a.hypo && a.score === 0);
+  const rows = miss.map(a => main.querySelector(`tr[data-aid="${a.id}"]`)).filter(Boolean);
+  if (!rows.length) return;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  rows[0].scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+  rows.forEach(tr => { tr.classList.remove('flash'); void tr.offsetWidth; tr.classList.add('flash'); });
+}
 function switchClassTab(k) {
   classTab = k;
   document.querySelectorAll('[data-ctab]').forEach(b => { const on = b.dataset.ctab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
@@ -1256,7 +1285,7 @@ function openSettingsPage() {
 }
 function closeSettingsPage() {
   const back = beforeSettings;
-  currentId = back === GPA_ID || state.classes.some(c => c.id === back) ? back : (state.classes[0]?.id ?? null);
+  currentId = back === GPA_ID || state.classes.some(c => c.id === back) ? back : (state.classes.length ? GPA_ID : null);
   renderSidebar(); renderMain(); window.scrollTo(0, 0);
 }
 function renderAccount() {
@@ -1445,7 +1474,7 @@ $('#importFile').addEventListener('change', async e => {
   try {
     const s = JSON.parse(await f.text());
     if (!s || !Array.isArray(s.classes)) throw new Error('bad');
-    state = normalize(s); currentId = state.classes[0]?.id ?? null; whatIf = false;
+    state = normalize(s); currentId = state.classes.length ? GPA_ID : null; whatIf = false;
     save(); renderAll();
   } catch (err) {
     $('#importBtn').textContent = 'Not a valid backup file';
@@ -1552,6 +1581,7 @@ main.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, c = cur();
   if (act === 'sample') return enterDemo();
+  if (act === 'gotoMissing') return gotoMissing(c);
   if (act === 'addFirst') return addClass($('#firstClass'));
   if (act === 'copyEmail') { const T = cur() && teacherOf(cur()); if (T && T.email) { navigator.clipboard?.writeText(T.email).then(() => { b.textContent = 'Copied'; setTimeout(() => { if (b.isConnected) b.textContent = 'Copy email'; }, 1500); }).catch(() => {}); } return; }
   if (act === 'wiToggle') {
@@ -1585,11 +1615,13 @@ main.addEventListener('click', e => {
 function addAssignment(row) {
   const c = cur(); if (!c || !whatIf || !row) return;
   const f = k => row.querySelector(`[data-na="${k}"]`);
-  const name = f('name').value.trim();
   const max = num(f('max').value);
-  if (!name) { f('name').focus(); return; }
   if (!(max > 0)) { f('max').focus(); return; }
   const cat = row.dataset.addcat || f('cat')?.value || null;
+  // The name is optional: a blank one is named after the table it's added to.
+  const kn = c.categories.find(k => k.id === cat)?.name || '';
+  const name = f('name').value.trim()
+    || (/major/i.test(kn) ? 'Untitled Major Grade' : /minor|daily/i.test(kn) ? 'Untitled Minor Grade' : 'Untitled Assignment');
   const a = { id: uid(), name, score: num(f('score').value), max, cat, hypo: true };
   c.assignments.push(a);
   save(); renderMain();
@@ -1679,7 +1711,7 @@ function applySkyward() {
   applySavedLevels();
   state.lastPulled = sky.pulledAt;
   if (STUDENT_OK(sky.student)) state.student = { gradeLevel: sky.student.gradeLevel || null, gradYear: sky.student.gradYear || null, at: sky.pulledAt };
-  if (!cur() && currentId !== GPA_ID) currentId = state.classes[0]?.id ?? null;
+  if (!cur() && currentId !== GPA_ID) currentId = state.classes.length ? GPA_ID : null;
   whatIf = false;
   save(); renderAll(); showSync();
 }
@@ -1767,7 +1799,7 @@ function openSignIn(opts = {}) {
 
     <label>Username<input name="username" autocomplete="username" required placeholder="Username or school email" value="${esc(saved.username || '')}"></label>
     <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
-    <details ${!saved.launchUrl || saved.gradesUrl || saved.term ? 'open' : ''}><summary class="small">More options</summary>
+    <details><summary class="small">More options</summary>
       <label>Skyward link in ClassLink<input name="launchUrl" inputmode="url" placeholder="https://idp.classlink.com/sso/select/..." value="${esc(saved.launchUrl || '')}"></label>
       <label>ClassLink code (if needed)<input name="tenantCode" placeholder="e.g. yourdistrict" value="${esc(saved.tenantCode || '')}"></label>
       <label>Username domain (if needed)<input name="userDomain" placeholder="e.g. ad.yourdistrict.edu" value="${esc(saved.userDomain || '')}"></label>
@@ -1971,14 +2003,15 @@ function parseSkywardAssignments(html) {
   const labels = hdr ? [...hdr.querySelectorAll('td, th')].filter(c => !c.classList.contains('browseHeaderSpacer')).map(cellText) : [];
   const col = re => labels.findIndex(l => re.test(l));
   const iName = col(/description|assignment|name/i), iPts = col(/points/i), iScore = col(/^score|^grade|^%|percent/i);
-  const iMax = col(/possible|out of|total|max/i);
+  const iMax = col(/possible|out of|total|max/i), iMiss = col(/missing/i);
   const categories = [], assignments = [];
   let current = null;
   let rows = [...doc.querySelectorAll('tr[id*="_unlockedRow"]')];
   if (!rows.length) rows = [...doc.querySelectorAll('tr')].filter(tr => tr.querySelector(':scope > td.browseDataCell'));
   for (const tr of rows) {
     const cells = [...tr.querySelectorAll(':scope > td.browseDataCell')].map(cellText);
-    let name = cells[iName >= 0 ? iName : 1] || '';
+    const nameAt = iName >= 0 ? iName : 1;
+    let name = cells[nameAt] || '';
     if (/segmentedBrowseParentRow/.test(tr.className)) {
       if (name) {
         // Only a percent that's labeled as a weight counts ("Weighted at 60%", "Weight: 60%").
@@ -1998,9 +2031,16 @@ function parseSkywardAssignments(html) {
     else if (iPts >= 0 && iMax >= 0 && numOf(cells[iPts]) != null && numOf(cells[iMax]) > 0) { score = numOf(cells[iPts]); max = numOf(cells[iMax]); }
     else if (iScore >= 0 && numOf(cells[iScore]) != null) { score = numOf(cells[iScore]); max = 100; }
     else { for (const c of cells) { if (/^\d{1,2}\/\d{1,2}(\/\d{2,4})?$/.test(c.trim())) continue; const x = scoreOf(c); if (x) { [score, max] = x; break; } } }   // skip dates like 10/4
-    if (!name) name = cells.find(c => c && numOf(c) == null) || '';
-    if (!name || score == null || !(max > 0)) continue;
-    assignments.push({ id: uid(), name, score, max, cat: current ? current.id : null });
+    // Skyward flags a missing assignment with "Missing" (as text, or an icon with that title or label).
+    const missing = (iMiss >= 0 && /^(missing|yes|y|x|✓|✔)$/i.test((cells[iMiss] || '').trim()))
+      || cells.some((t, i) => i !== nameAt && /^missing$/i.test(t.trim()))
+      || !!tr.querySelector('[title*="missing" i], [aria-label*="missing" i], [alt*="missing" i], [class*="missing" i]');
+    if (!name) name = cells.find(c => c && numOf(c) == null && !/^missing$/i.test(c.trim())) || '';
+    if (!name) continue;
+    // A missing one is kept even with no score yet, so it can be shown; it doesn't count until it has one.
+    if (missing && score == null && iMax >= 0) max = numOf(cells[iMax]);
+    if (!missing && (score == null || !(max > 0))) continue;
+    assignments.push({ id: uid(), name, score, max, cat: current ? current.id : null, ...(missing ? { missing: true } : {}) });
   }
   return { categories, assignments };
 }
@@ -2484,11 +2524,12 @@ const TOUR = [
   { sel: '#classlist', title: 'Your classes', text: 'After a pull, every class shows up here with its grade. Click a class to see its assignments. To add or remove a class, use Settings.' },
   { sel: '#wiToggle', parent: '.controls', title: 'What-if mode', text: 'Turn on the What-if switch to change scores or add pretend assignments and see how your grade would move. Your real grade doesn\'t change. Turning it off clears them.' },
   { sel: '#needBox', title: 'What do I need?', text: 'Open this to see the score you need on the next assignment to reach a grade.' },
-  { sel: '#classlist li[data-id="__gpa"]', alt: '#classlist', title: 'GPA calculator', text: 'Shows your ranking GPA (weighted, core classes only) and cumulative GPA (unweighted, all classes) from your period and exam grades. Change any grade to see how it would affect them.' },
+  { sel: '#classlist li[data-id="__gpa"]', alt: '#classlist', title: 'GPA calculator', text: 'Shows your ranking GPA (weighted, core classes only) and unweighted cumulative GPA (all classes) from your period and exam grades. Change any grade to see how it would affect them.' },
   { sel: '#profileBtn', title: 'Menu', text: 'Point at or click Menu for Incognito (hides every grade behind a blurred fake number; point at a grade to see it, like a flashlight), Settings (automatic checks, grade level, grading scale, backups and more), this tutorial and the source code.' },
   { title: 'You\'re all set', text: 'Click the ? button at the top any time to see this tour again.' },
 ];
 let tourEls = null;
+let tourReturn = null; // page to go back to when the tour ends
 function endTour() {
   if (tourEls) tourEls.forEach(el => el.remove());
   tourEls = null;
@@ -2497,6 +2538,7 @@ function endTour() {
   let first = false;
   try { first = !localStorage.getItem(TOUR_KEY); localStorage.setItem(TOUR_KEY, '1'); } catch (e) {}
   if (first) saveTutorialDone();
+  if (tourReturn) { currentId = tourReturn; tourReturn = null; renderSidebar(); renderMain(); }
 }
 let tourStep = 0;
 function tourKeys(e) {
@@ -2600,7 +2642,11 @@ function maybeTour() {
   if (tourChecked) return;
   tourChecked = true;
   try {
-    if (!localStorage.getItem(TOUR_KEY)) setTimeout(() => { if (!isHome() && !tourEls && !document.getElementById('signin')) startTour(); }, 400);
+    if (!localStorage.getItem(TOUR_KEY)) setTimeout(() => {
+      if (isHome() || tourEls || document.getElementById('signin')) return;
+      if (currentId === GPA_ID && state.classes.length) { tourReturn = GPA_ID; currentId = state.classes[0].id; renderSidebar(); renderMain(); }
+      startTour();
+    }, 400);
   } catch (e) {}
 }
 
