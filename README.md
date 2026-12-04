@@ -68,6 +68,13 @@ the assignment details and shows a notification. Checks only run while the page 
 a browser tab, because your login isn't stored on Cloudflare. They pause before the free
 10 minutes a day of browser time runs out, and stop after 3 failed checks in a row.
 
+**Limits per account** (kept in D1 under the hashed user code, so they hold across devices):
+automatic checks, including the one on page reload, wait 15 minutes after the account's last request,
+and every pull has a 3-minute cooldown after the last one that worked (a failed sign-in doesn't
+start it). During the cooldown the Pull button is gray, fills with blue as time runs out and
+shows **In Cooldown... (Ns left)**. A check that finds new grades fetches the assignments with
+the same sign-in, so it counts as one pull.
+
 **GPA calculator** (top of the class list): two GPAs, by semester and overall, using the
 district's rules. **Ranking GPA** is weighted (Distinguished 5.0 / Honors 4.5 / Regular 4.0) and
 counts only core classes: math, science, history/social studies and English. **Unweighted Cumulative GPA** is

@@ -36,6 +36,10 @@ button:hover:not(:disabled){background:var(--fill-2)}
 /* Feedback on press, not on release */
 button:active:not(:disabled),a.btn:active{transform:scale(.97);transition-duration:.08s}
 button:disabled{opacity:.4;cursor:default}
+/* Pull cooldown: gray, filling with blue from the left as the 3 minutes run out */
+button.cooling,button.cooling:disabled{opacity:1;color:#fff;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;
+  background:linear-gradient(90deg,var(--accent) 0 calc(var(--cdp,0) * 100%),#8e8e93 calc(var(--cdp,0) * 100%) 100%)}
+@media (max-width:480px){#pullBtn.cooling{font-size:12.5px;line-height:1.15;padding:4px 10px}#pullBtn.cooling .cdleft{display:block}}
 button.primary,button.primary:hover:not(:disabled){background:var(--accent);color:var(--accent-ink);font-weight:600}
 button.primary:hover:not(:disabled){filter:brightness(1.08)}
 button.ghost{background:transparent;color:var(--muted);padding:5px 9px}
@@ -403,7 +407,7 @@ details[open]>summary::before{transform:rotate(45deg)}
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
       <div>
         <h3>Your data stays on this device</h3>
-        <p>Your grades are stored only in this browser's local storage, with no copy on our server. The only things saved there are the GPA level you pick for each class and when your grades were last requested, under a scrambled code made from your username. Your ClassLink password is passed through only to sign in for the pull you start, then dropped; it's never saved on the server. <a href="/privacy">Read the privacy policy</a>.</p>
+        <p>Your grades are stored only in this browser's local storage, with no copy on our server. The only things saved there are the GPA level you pick for each class and when your grades were last requested and pulled, under a scrambled code made from your username. Your ClassLink password is passed through only to sign in for the pull you start, then dropped; it's never saved on the server. <a href="/privacy">Read the privacy policy</a>.</p>
       </div>
     </div>
     <div class="features">
@@ -1366,6 +1370,7 @@ function renderAccount() {
     $('#delDataMsg').textContent = n == null ? "Couldn't reach the server. Try again." : `Deleted ${n} saved item${n === 1 ? '' : 's'} from the server.`;
   };
   $('#setPull').onclick = () => pullNow();
+  updateCooldown();
   let armed = false;
   $('#setSignOut').onclick = e => {
     const b = e.currentTarget;
@@ -2002,6 +2007,9 @@ function openSignIn(opts = {}) {
 }
 
 function pullNow() {
+  if (cooldownLeft() > 0) {   // the header button is counting down; say so where the click came from too
+    updateCooldown(); homeNote(`In Cooldown... (${Math.ceil(cooldownLeft() / 1000)}s left)`); return;
+  }
   const s = loadLogin();
   if (s.classlinkUrl && s.launchUrl && s.username && s.password) doPull(s); else openSignIn();
 }
@@ -2033,13 +2041,23 @@ async function callPull(login, quick, capture, auto = false) {
   } catch (e) {
     j = { ok: false, error: "Couldn't reach your Worker. Check your connection.", offline: true };
   }
-  if (j.skipped || j.offline) { const a = loadJ(AUTO_KEY, {}); a.lastRequest = j.skipped ? (j.lastRequest || t0) : prevAsk; saveJ(AUTO_KEY, a); }
-  if (j.skipped) return j;
+  if (j.skipped || j.offline || j.cooldown) {
+    const a = loadJ(AUTO_KEY, {}); a.lastRequest = j.skipped ? (j.lastRequest || t0) : prevAsk;
+    if (j.lastPull) a.lastPull = Math.max(a.lastPull || 0, j.lastPull);
+    saveJ(AUTO_KEY, a);
+  }
+  if (j.skipped || j.cooldown) { updateCooldown(); return j; }
+  // A pull that worked starts this account's 3-minute cooldown.
+  if (j.ok) { const a = loadJ(AUTO_KEY, {}); a.lastPull = j.lastPull || Date.now(); saveJ(AUTO_KEY, a); }
   // Only the browser fallback uses Cloudflare's daily browser time; the fast path doesn't.
   if (!j.offline) addUsage(j.browserMs != null ? j.browserMs : (j.elapsedMs || Date.now() - t0));
   if (j.ok && !demo) checkCapture(login.username);
   const user = j.ok ? j.user : null;
-  if (j.ok && j.mode === 'direct') j = await finishDirect(j, login, quick);
+  if (j.ok && j.mode === 'direct') {
+    const raw = j;
+    j = await finishDirect(raw, login, quick);
+    if (quick && j.ok) j.raw = raw;   // its sign-in can fetch the assignments too, without a second pull
+  }
   // Your saved class levels (from the database), applied when the pulled classes are.
   if (j.ok && user && /^[0-9a-f]{64}$/.test(user.id || '') && !demo && !syncOff()) {
     if (state.userId !== user.id) levelsUploaded = false;
@@ -2327,9 +2345,35 @@ async function finishDirect(j, login, quick) {
 function setBusy(on, text) {
   pulling = on;
   const btn = $('#pullBtn');
-  btn.disabled = on; btn.textContent = on ? (text || 'Pulling...') : 'Pull from Skyward';
+  btn.disabled = on; btn.classList.remove('cooling');
+  if (on) btn.textContent = text || 'Pulling...'; else btn.innerHTML = 'Pull<span class="wide"> from Skyward</span>';
   const hb = $('#homeSignIn');
   if (hb) { hb.disabled = on; hb.textContent = on ? 'Signing in...' : (serverMode ? 'Sign in with ClassLink' : 'Get started'); }
+  if (!on) updateCooldown();
+}
+// ---------- pull cooldown: 3 minutes per account after each pull that worked ----------
+// The Pull buttons turn gray and fill with blue as the time runs out, with a countdown.
+const PULL_COOLDOWN = 3 * 60 * 1000;
+const cooldownLeft = () => Math.max(0, (loadJ(AUTO_KEY, {}).lastPull || 0) + PULL_COOLDOWN - Date.now());
+let cdTimer = null;
+function updateCooldown() {
+  clearTimeout(cdTimer); cdTimer = null;
+  if (pulling) return;
+  const left = Math.min(cooldownLeft(), PULL_COOLDOWN);
+  const btns = [['#pullBtn', 'Pull<span class="wide"> from Skyward</span>'], ['#setPull', 'Pull from Skyward']];
+  for (const [sel, label] of btns) {
+    const b = $(sel); if (!b) continue;
+    if (left > 0) {
+      b.disabled = true; b.classList.add('cooling');
+      b.style.setProperty('--cdp', (1 - left / PULL_COOLDOWN).toFixed(4));
+      b.innerHTML = `In Cooldown... <span class="cdleft">(${Math.ceil(left / 1000)}s left)</span>`;   // two lines on phones
+      b.title = 'Grades were pulled less than 3 minutes ago';
+    } else if (b.classList.contains('cooling')) {
+      b.disabled = false; b.classList.remove('cooling'); b.style.removeProperty('--cdp');
+      b.innerHTML = label; b.title = '';
+    }
+  }
+  if (left > 0) cdTimer = setTimeout(updateCooldown, (left % 1000) || 1000);
 }
 // Pull messages also show on the home screen, where the header is hidden.
 function homeNote(text, isErr) {
@@ -2348,6 +2392,10 @@ async function doPull(login) {
   msg.textContent = 'Signing in to Skyward. This takes about a minute.';
   homeNote('Signing in to Skyward. This takes a few seconds.');
   const j = await callPull(login, false);
+  if (j.cooldown) {   // pulled less than 3 minutes ago (maybe on another device): the button counts down
+    msg.textContent = ''; homeNote(`In Cooldown... (${Math.ceil(cooldownLeft() / 1000)}s left)`);
+    setBusy(false); showServerStatus(); return;
+  }
   if (!j.ok) homeNote(`Couldn't pull your grades: ${j.error || 'unknown error'}`, true); else homeNote('');
   if (j.ok) {
     sky = j.data; lastFailure = null; lastNotes = { notes: j.notes, detailsHtml: j.detailsHtml }; applySkyward();
@@ -2489,8 +2537,8 @@ async function autoCheck() {
   setBusy(true, 'Checking...');
   $('#pullMsg').textContent = 'Checking for new grades...';
   const q = await callPull(login, true, false, true);
-  if (q.skipped) {   // asked for less than 15 minutes ago (maybe on another device): wait until 15 minutes after that
-    setBusy(false); $('#pullMsg').textContent = ''; scheduleAuto(Math.max(60 * 1000, autoWait() + 5000)); return;
+  if (q.skipped || q.cooldown) {   // asked for recently (maybe on another device): wait until 15 minutes after that
+    setBusy(false); $('#pullMsg').textContent = ''; scheduleAuto(Math.max(60 * 1000, autoWait() + 5000, cooldownLeft() + 5000)); return;
   }
   const a = loadJ(AUTO_KEY, {});
   if (!q.ok && q.offline) {
@@ -2519,7 +2567,8 @@ async function autoCheck() {
   // Something changed: get the assignment details too.
   setBusy(true, 'Getting details...');
   $('#pullMsg').textContent = 'New grades found. Getting the details...';
-  const full = await callPull(login, false);
+  // The assignments come from the check's own sign-in, so it isn't a second pull.
+  const full = q.raw ? await finishDirect(q.raw, login, false) : null;
   if (full && full.ok) { sky = full.data; lastNotes = { notes: full.notes, detailsHtml: full.detailsHtml }; applySkyward(); }
   else applyQuick(q.data);
   announce(changes);
