@@ -22,6 +22,10 @@ export default {
       if (input?.capture === true && !(await canCapture(env, input.username))) {
         return json({ ok: false, error: "Capture sign-in isn't available for this account." }, 403);
       }
+      // Each account's last grades update request. Automatic ones (a page reload, a timed check)
+      // are skipped if any device asked for that account in the last 15 minutes.
+      const gate = await checkLastRequest(env, input);
+      if (gate) return json(gate);
       const result = await doPull(env, input);
       if (result.ok && input?.capture !== true && input?.noSync !== true) {
         try { result.user = await loadUser(env, input.username); } catch (_) { /* levels are optional */ }
@@ -96,12 +100,13 @@ const LEVELS_SQL = `CREATE TABLE IF NOT EXISTS class_levels (user_hash TEXT NOT 
   level INTEGER, core INTEGER, updated_at INTEGER NOT NULL, PRIMARY KEY (user_hash, class_key))`;
 let tableReady = false;
 const SETTINGS_SQL = `CREATE TABLE IF NOT EXISTS user_settings (user_hash TEXT PRIMARY KEY, grade_level INTEGER,
-  tutorial_done INTEGER, updated_at INTEGER NOT NULL)`;
+  tutorial_done INTEGER, last_request INTEGER, updated_at INTEGER NOT NULL)`;
 async function ensureTable(env) {
   if (tableReady) return;
   await env.DB.batch([env.DB.prepare(LEVELS_SQL), env.DB.prepare(SETTINGS_SQL)]);
   // Tables made before tutorial_done existed get the column added (fails harmlessly if it's there).
   try { await env.DB.prepare('ALTER TABLE user_settings ADD COLUMN tutorial_done INTEGER').run(); } catch (_) {}
+  try { await env.DB.prepare('ALTER TABLE user_settings ADD COLUMN last_request INTEGER').run(); } catch (_) {}
   tableReady = true;
 }
 async function userHash(env, username) {
@@ -123,6 +128,29 @@ async function loadUser(env, username) {
   for (const r of results || []) levels[r.class_key] = { level: r.level, core: r.core == null ? null : !!r.core };
   const st = await env.DB.prepare('SELECT grade_level, tutorial_done FROM user_settings WHERE user_hash = ?').bind(id).first();
   return { id, levels, gradeLevel: st && st.grade_level != null ? st.grade_level : null, tutorialDone: !!(st && st.tutorial_done) };
+}
+// ---------------------------------------------------------------- last update request (D1)
+// The time of each account's last grades update request, under the same user code. An automatic
+// request (auto: true) within 15 minutes of the last one is answered with { skipped, lastRequest }
+// without signing in; any other request is recorded and goes ahead. Accounts that turned off
+// saving (noSync) aren't looked up or recorded. If the database fails, the pull goes ahead.
+const AUTO_GAP_MS = 15 * 60 * 1000;
+async function checkLastRequest(env, input) {
+  if (!env.DB || !input || input.noSync === true) return null;
+  try {
+    const id = await userHash(env, typeof input.username === 'string' ? input.username : '');
+    if (!id) return null;
+    await ensureTable(env);
+    const now = Date.now();
+    const row = await env.DB.prepare('SELECT last_request FROM user_settings WHERE user_hash = ?').bind(id).first();
+    const last = (row && row.last_request) || 0;
+    if (input.auto === true && now - last < AUTO_GAP_MS) {
+      return { ok: false, skipped: true, lastRequest: last, error: 'Grades were requested less than 15 minutes ago.' };
+    }
+    await env.DB.prepare(`INSERT INTO user_settings (user_hash, last_request, updated_at) VALUES (?, ?, ?)
+      ON CONFLICT (user_hash) DO UPDATE SET last_request = excluded.last_request, updated_at = excluded.updated_at`).bind(id, now, now).run();
+  } catch (_) { /* the pull still goes ahead */ }
+  return null;
 }
 async function saveLevels(env, body) {
   if (!env.DB) return { ok: false, error: 'No database is connected.' };
