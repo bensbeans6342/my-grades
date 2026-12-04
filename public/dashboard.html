@@ -503,7 +503,6 @@ details[open]>summary::before{transform:rotate(45deg)}
     <section class="card">
       <h3>Display</h3>
       <label class="settheme"><span><b>Appearance</b><br><span class="small muted">Automatic matches your device.</span></span><select id="setTheme" aria-label="Appearance"><option value="">Automatic</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
-      <label class="check setcheck"><input type="checkbox" id="setIncog"> <span><b>Incognito mode</b><br><span class="small muted">Blur every grade. Point at one to see it.</span></span></label>
       <div class="row" style="margin-top:12px"><button id="setTour">Show the tutorial again</button></div>
     </section>
 
@@ -1395,7 +1394,6 @@ function renderSettings() {
   const auto = sk.gradeLevel ? `From Skyward (grade ${sk.gradeLevel})` : sk.gradYear ? `From Skyward (class of ${sk.gradYear})` : 'Not set';
   $('#setGradeSel').innerHTML = [`<option value="">${esc(auto)}</option>`, ...[9, 10, 11, 12].map(g => `<option value="${g}" ${state.studentOv?.gradeLevel === g ? 'selected' : ''}>Grade ${g}</option>`)].join('');
   $('#setGradeNote').textContent = st.rules ? `Using the GPA rules for the ${RULES[st.rules].name}.` : '';
-  $('#setIncog').checked = incogOn();
   $('#setTheme').value = document.documentElement.getAttribute('data-theme') || '';
   renderClassSettings();
   $('#setAccountCard').hidden = demo;
@@ -1405,7 +1403,6 @@ function renderSettings() {
 $('#settingsView').addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'setGradeSel') { if (t.value) state.studentOv = { gradeLevel: +t.value }; else delete state.studentOv; save(); saveGradeLevel(); renderSidebar(); renderSettings(); }
-  else if (t.id === 'setIncog') setIncog(t.checked);
   else if (t.id === 'setTheme') setTheme(t.value);
 });
 // Light / dark: Automatic follows the device. Saved on this device and used on every page of the site.
@@ -2692,7 +2689,6 @@ function setIncog(on) {
   $('#incogBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
   $('#incogBtn').setAttribute('aria-checked', on ? 'true' : 'false');
   $('#incogState').textContent = on ? 'On' : 'Off';
-  const si = $('#setIncog'); if (si) si.checked = on;
   $('#incogBtn').title = on ? 'Incognito is on: click to show all grades' : 'Incognito: hide all grades (point at a grade to see it)';
   document.querySelectorAll('.peek, .lit').forEach(el => el.classList.remove('peek', 'lit'));
   if (on && typeof queueLight === 'function') queueLight();
