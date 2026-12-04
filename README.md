@@ -94,14 +94,15 @@ Your grades stay in that browser. To use another device, use **Backup & data** >
 **Export backup** and **Import backup**, or just pull again there.
 
 **Bell schedule** (`/schedule`, also in the dashboard's **Menu**): the school day at a glance,
-in Plano's time zone (America/Chicago): a big clock, the current block with time elapsed and
-left, the next block with a countdown, and every block of the day with Done / Now / Next. The
+in Plano's time zone (America/Chicago), in the same style as the dashboard: the clock, the current
+block with the time left, the next block with a countdown, and every block of the day with Done / Now / Next. The
 first visit asks for the school, then the lunch (A/B/C/D, for schools that split lunch). Signed-in
 users' choices are saved to their account through `POST /api/schedule` (`{ id }` reads,
 `{ id, school, lunch }` saves; only schools and lunches in `bell-schedules.json` are accepted),
-so they follow them to other devices; otherwise they stay in the browser. The **Lunch** menu at the
-top changes it; the gear changes the school. Also: notifications 2 minutes before each bell,
-keep the screen on, full screen and appearance. Weekends show the next school day.
+so they follow them to other devices; otherwise they stay in the browser. The **Lunch** menu next
+to the school's name changes the lunch, and **Change school** (or **Menu** >
+**School and lunch**) changes the school. **Menu** also has bell alerts (2 minutes before each
+bell), keep the screen on, full screen and appearance. Weekends show the next school day.
 
 The schedules are in `public/bell-schedules.json` (times in 24-hour `HH:MM`). A block split by
 lunch has a `lunches` object, one list of segments per lunch group. To add a school, add an entry

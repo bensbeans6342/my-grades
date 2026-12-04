@@ -8,187 +8,194 @@
 <title>Bell schedule · My Grades</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
-:root{--bg:#dde7da;--blob1:#c3d9bc;--blob2:#eef3ea;--blob3:#b3ceae;--card:rgba(255,255,255,.86);--solid:#fff;--ink:#0f1a12;--muted:#5d6a60;--soft:#eef3ee;--line:#dce5dc;--chip:#f1f5f0;--green:#3c8a48;--green-ink:#2c7638;--tint:#e3f0e2;--tint-2:#cfe5cc;--shadow:0 1px 2px rgba(16,40,20,.04),0 12px 32px rgba(16,40,20,.07);--ring:rgba(60,138,72,.45)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a100c;--blob1:#15251a;--blob2:#0d1710;--blob3:#1b301f;--card:rgba(22,29,24,.88);--solid:#18201a;--ink:#edf3ed;--muted:#98a59b;--soft:rgba(255,255,255,.045);--line:rgba(255,255,255,.08);--chip:rgba(255,255,255,.06);--green:#4fbf62;--green-ink:#74d684;--tint:rgba(79,191,98,.13);--tint-2:rgba(79,191,98,.24);--shadow:none}}
-:root[data-theme=dark]{--bg:#0a100c;--blob1:#15251a;--blob2:#0d1710;--blob3:#1b301f;--card:rgba(22,29,24,.88);--solid:#18201a;--ink:#edf3ed;--muted:#98a59b;--soft:rgba(255,255,255,.045);--line:rgba(255,255,255,.08);--chip:rgba(255,255,255,.06);--green:#4fbf62;--green-ink:#74d684;--tint:rgba(79,191,98,.13);--tint-2:rgba(79,191,98,.24);--shadow:none}
+/* Same look as the grades dashboard (/dashboard): its colors, header, menu, cards and tables. */
+:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--muted:#6e6e73;--line:#e3e3e8;--sep:rgba(60,60,67,.2);--fill:rgba(118,118,128,.1);--fill-2:rgba(118,118,128,.18);--fill-3:rgba(120,120,128,.22);--seg:#fff;--accent:#0071e3;--accent-ink:#fff;--ring:rgba(0,113,227,.35);--chip:#e8f1fc;--good:#248a3d;--ok:#1d1d1f;--warn:#c93400;--bad:#d70015;--on:#34c759;--wi:#8944ab;--wi-bg:#f5eefa;--side:#fbfbfd;--mat:rgba(251,251,253,.78);--mat-menu:rgba(248,248,250,.84);--shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05);--pop:0 0 0 .5px rgba(0,0,0,.08),0 12px 40px rgba(0,0,0,.16);--ease:cubic-bezier(.32,.72,0,1);--hdr:56px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--muted:#98989d;--line:#38383a;--sep:rgba(84,84,88,.65);--fill:rgba(118,118,128,.2);--fill-2:rgba(118,118,128,.3);--fill-3:rgba(120,120,128,.36);--seg:#636366;--accent:#0a84ff;--accent-ink:#fff;--ring:rgba(10,132,255,.5);--chip:rgba(10,132,255,.2);--good:#30d158;--ok:#f5f5f7;--warn:#ff9f0a;--bad:#ff453a;--on:#30d158;--wi:#bf5af2;--wi-bg:#2a1f30;--side:#111113;--mat:rgba(22,22,23,.8);--mat-menu:rgba(44,44,46,.86);--shadow:none;--pop:0 0 0 .5px rgba(255,255,255,.12),0 12px 40px rgba(0,0,0,.6)}}
+:root[data-theme=dark]{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--muted:#98989d;--line:#38383a;--sep:rgba(84,84,88,.65);--fill:rgba(118,118,128,.2);--fill-2:rgba(118,118,128,.3);--fill-3:rgba(120,120,128,.36);--seg:#636366;--accent:#0a84ff;--accent-ink:#fff;--ring:rgba(10,132,255,.5);--chip:rgba(10,132,255,.2);--good:#30d158;--ok:#f5f5f7;--warn:#ff9f0a;--bad:#ff453a;--on:#30d158;--wi:#bf5af2;--wi-bg:#2a1f30;--side:#111113;--mat:rgba(22,22,23,.8);--mat-menu:rgba(44,44,46,.86);--shadow:none;--pop:0 0 0 .5px rgba(255,255,255,.12),0 12px 40px rgba(0,0,0,.6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
-/* Sizes are in rem and the root size grows with the window, so a big screen looks like a small one, only larger. */
-html{font-size:clamp(13px,.4vw + 7px,17px)}
-body{margin:0;min-height:100vh;font:1rem/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;letter-spacing:-.01em;color:var(--ink);-webkit-font-smoothing:antialiased;background:var(--bg);background-image:radial-gradient(55vw 45vh at 8% 0%,var(--blob1),transparent 70%),radial-gradient(45vw 60vh at 95% 25%,var(--blob3),transparent 70%),radial-gradient(70vw 55vh at 45% 105%,var(--blob2),transparent 70%),radial-gradient(35vw 35vh at 60% 45%,var(--blob1),transparent 70%);background-attachment:fixed}
-button,select{font:inherit;color:inherit}
-a{color:var(--green-ink)}
-:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
-.page{max-width:2600px;margin:0 auto;padding:1.3rem 1.65rem 2.4rem}
-.glass{background:var(--card);-webkit-backdrop-filter:saturate(160%) blur(24px);backdrop-filter:saturate(160%) blur(24px);box-shadow:var(--shadow)}
+body{margin:0;font:15px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;letter-spacing:-.01em;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+header{display:flex;align-items:center;gap:12px;padding:0 20px;height:var(--hdr);position:sticky;top:0;z-index:5;box-shadow:inset 0 -.5px 0 var(--sep)}
+header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--mat);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+header h1{font-size:17px;margin:0;font-weight:600;letter-spacing:-.022em}
+header h1 a{display:flex;align-items:center;gap:9px;color:inherit;text-decoration:none}
+header h1 i{width:26px;height:26px;border-radius:7px;background:linear-gradient(180deg,#2b8cff,var(--accent));color:#fff;display:inline-flex;align-items:center;justify-content:center;font-style:normal;box-shadow:inset 0 .5px 0 rgba(255,255,255,.3)}
+header h1 i svg{width:100%;height:100%;display:block}
+main{padding:26px 32px 64px;max-width:1080px;margin:0 auto}
+h3{font-size:17px;margin:0;font-weight:600;letter-spacing:-.022em}
+button{font:inherit;letter-spacing:inherit;border:0;background:var(--fill);color:var(--ink);padding:7px 14px;border-radius:9px;cursor:pointer;font-weight:500;transition:transform .2s var(--ease),background-color .15s,filter .15s,box-shadow .15s}
+button:hover:not(:disabled){background:var(--fill-2)}
+button:active:not(:disabled),a.btn:active{transform:scale(.97);transition-duration:.08s}
+button.primary,button.primary:hover:not(:disabled){background:var(--accent);color:var(--accent-ink);font-weight:600}
+button.primary:hover:not(:disabled){filter:brightness(1.08)}
+button.ghost{background:transparent;color:var(--muted);padding:5px 9px}
+button.ghost:hover:not(:disabled){background:var(--fill);color:var(--ink)}
+button[hidden]{display:none}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;padding:7px 14px;border-radius:9px;background:var(--fill);color:var(--ink);font-weight:500;transition:transform .2s var(--ease),background-color .15s}
+a.btn:hover{background:var(--fill-2)}
+select{font:inherit;letter-spacing:inherit;color:var(--ink);background:var(--fill);border:1px solid transparent;border-radius:9px;padding:7px 10px;min-width:0;cursor:pointer}
+select:focus{outline:0;background:var(--card);box-shadow:0 0 0 1px var(--accent),0 0 0 4px var(--ring)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--ring);outline-offset:1px}
+a{color:var(--accent)}
+.card{background:var(--card);border:0;border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.pill{display:inline-block;font-variant-numeric:tabular-nums;font-weight:600;font-size:13px;padding:2px 9px;border-radius:999px;background:var(--fill);letter-spacing:0;white-space:nowrap}
+.pill.now{color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}
+.pill.done{color:var(--muted);font-weight:500}
+.titlerow{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.titlerow .title{flex:1;min-width:0;font-size:28px;font-weight:700;letter-spacing:-.025em;margin:0;line-height:1.2}
+.lunchpick{display:flex;align-items:center;gap:8px}
+.lunchpick[hidden]{display:none}
 
-/* Top bar */
-.top{display:flex;align-items:center;gap:1.3rem;padding:1.3rem 1.65rem;border-radius:1.05rem}
-.logo{width:3.75rem;height:3.75rem;border-radius:.95rem;background:#0e110f;color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 6px 16px rgba(0,0,0,.18);text-decoration:none}
-.logo svg{width:1.8rem;height:1.8rem}
-.eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.top h1{font-size:1.9rem;line-height:1.12;letter-spacing:-.03em;margin:.1rem 0 0;font-weight:700}
-.grow{flex:1}
-.picker{display:flex;align-items:center;gap:.8rem;padding:.45rem .45rem .45rem 1.2rem;border-radius:.95rem;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line)}
-.picker[hidden]{display:none}
-.picker label{font-weight:600;color:var(--muted)}
-.picker select{appearance:none;-webkit-appearance:none;border:0;border-radius:.7rem;padding:.7rem 2.8rem .7rem 1.2rem;min-width:8.8rem;font-weight:600;background:var(--solid) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23778077' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right .95rem center;box-shadow:0 0 0 1px var(--line);cursor:pointer}
-.icons{display:flex;gap:.7rem;margin-left:1.2rem}
-.ib{width:3.2rem;height:3.2rem;border-radius:.7rem;border:1px solid var(--line);background:var(--solid);color:var(--ink);display:grid;place-items:center;cursor:pointer;text-decoration:none;padding:0;transition:background-color .15s,border-color .15s}
-.ib svg{width:1.3rem;height:1.3rem}
-.ib:hover{border-color:color-mix(in srgb,var(--green) 45%,var(--line))}
-.ib[aria-pressed=true]{background:var(--tint);color:var(--green-ink);border-color:color-mix(in srgb,var(--green) 40%,transparent)}
-.ib[hidden]{display:none}
-
-/* Two columns */
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:1.9rem;margin-top:1.9rem;align-items:stretch}
-.card{border-radius:1.65rem;padding:2rem 1.75rem 1.75rem;container-type:inline-size;min-width:0}
-.clockhead{display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem 1rem;flex-wrap:wrap}
-.chips{display:flex;flex-direction:column;align-items:flex-end;gap:.6rem}
-.chip{border-radius:999px;padding:.3rem .9rem;font-size:1rem;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap}
-.chip.state{color:var(--green-ink);background:var(--tint);box-shadow:none}
-.date{font-size:1.24rem;color:var(--muted);margin:.35rem 0 0}
-.clock{font-size:min(9.5rem,14.5cqi);font-weight:800;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums;margin:.2rem 0 2.2rem;white-space:nowrap}
-/* Spare height goes around the clock, so the block cards keep their size. */
-.left{display:flex;flex-direction:column}
-.left .clock{flex:1;display:flex;align-items:center}
-.blocks{display:grid;grid-template-columns:1.35fr 1fr;gap:1.3rem}
-.bcard{border-radius:1.4rem;padding:1.6rem;border:1px solid var(--line);background:var(--soft);min-height:19rem;display:flex;flex-direction:column;min-width:0}
-.bcard.cur{background:linear-gradient(165deg,var(--tint) 0%,var(--soft) 60%);border-color:var(--tint-2)}
-.lbl{font-size:.94rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0}
-.lblrow{display:flex;justify-content:space-between;align-items:center;gap:.4rem .6rem;flex-wrap:wrap}
-.lblrow .chip{font-size:.85rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:.2rem .7rem;background:var(--solid)}
-.bname{font-size:min(3.2rem,6.4cqi);font-weight:800;letter-spacing:-.035em;margin:2.2rem 0 .35rem;line-height:1.05;overflow-wrap:anywhere}
-.btime{color:var(--muted);font-size:1.2rem;min-height:1.4em}
-.bar{height:.6rem;border-radius:99px;background:color-mix(in srgb,var(--ink) 7%,transparent);margin:2.2rem 0 1.9rem;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--green);border-radius:inherit;transition:width .9s linear}
-.split{display:flex;justify-content:space-between;margin-top:auto}
-.split div:last-child{text-align:right}
-.split small{display:block;color:var(--muted);font-size:1rem}
-.split b{display:block;font-size:1.5rem;font-variant-numeric:tabular-nums;margin-top:.35rem}
-.count{margin-top:auto;text-align:right}
-.count b{display:block;font-size:min(3.9rem,8cqi);font-weight:800;color:var(--green);letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
-.count span{color:var(--muted);font-size:1rem}
-
-.btn{border:0;border-radius:999px;background:var(--green);color:#fff;font-weight:700;font-size:1.12rem;padding:.82rem 1.65rem;cursor:pointer;white-space:nowrap;transition:filter .15s}
-.btn:hover{filter:brightness(1.08)}
+/* Now: the time, the current block and the next one */
+.nowcard{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:28px;align-items:start}
+.big .lbl{font-size:13px;color:var(--muted)}
+.big .num{font-family:ui-rounded,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:36px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}
+.big .num.clock{font-size:48px;white-space:nowrap}
+.skyline{font-size:13px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.skyline b{color:var(--ink);font-weight:600}
+.bar[data-off]{visibility:hidden}
+.bar{height:6px;border-radius:99px;background:var(--fill-2);margin:10px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--good);border-radius:inherit;transition:width .9s linear}
+.statusline{display:flex;gap:8px;align-items:center;margin-top:6px}
 
 /* Today's schedule */
-.shead{display:flex;justify-content:space-between;align-items:flex-start;gap:.7rem}
-.shead small{display:block;font-size:1.3rem;color:var(--muted)}
-.shead h2{margin:.2rem 0 0;font-size:1.65rem;font-weight:500;letter-spacing:-.02em;display:flex;align-items:center;gap:.6rem}
-.info{display:inline-grid;place-items:center;width:1.3rem;height:1.3rem;border-radius:50%;font-size:.76rem;font-weight:700;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line);cursor:help}
+.semhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.info{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:11px;font-weight:700;color:var(--muted);background:var(--fill);margin-left:6px;cursor:help;vertical-align:2px}
 .info[hidden]{display:none}
-table{width:100%;border-collapse:separate;border-spacing:0 .7rem;margin-top:1.2rem;table-layout:fixed}
-th{text-align:left;font-size:.88rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;font-weight:700;padding:.35rem 1rem 0;white-space:nowrap;overflow:hidden}
-td{background:var(--soft);padding:1.45rem 1rem;font-size:1.1rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-td:first-child{border-left:1px solid var(--line);border-radius:.82rem 0 0 .82rem;font-weight:700;white-space:normal;padding-left:1.3rem}
-th:first-child{padding-left:1.3rem}
-td:last-child{border-right:1px solid var(--line);border-radius:0 .82rem .82rem 0;overflow:visible}
-tr.now td{background:var(--tint);border-color:var(--tint-2)}
-tr.done td:not(:last-child){color:color-mix(in srgb,var(--ink) 70%,transparent)}
-.st{display:inline-block;border-radius:999px;padding:.4rem .85rem;font-size:1rem;border:1px solid var(--line);background:var(--solid);color:var(--muted)}
-.st.now{background:var(--green);color:#fff;border-color:transparent;font-weight:700}
-.st.next{background:var(--tint-2);color:var(--green-ink);border-color:color-mix(in srgb,var(--green) 40%,transparent);font-weight:700}
-.empty{text-align:center;padding:3.5rem 1.2rem;color:var(--muted)}
-.empty .btn{margin-top:.8rem}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:6px 10px;border-bottom:1px solid var(--line);letter-spacing:0}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+tr.done td:not(:last-child){color:var(--muted)}
+tr.now td{background:var(--fill)}
+tr.now td:first-child{border-radius:9px 0 0 9px}
+tr.now td:last-child{border-radius:0 9px 9px 0}
+th.num,td.num{text-align:right}
+.empty-state{text-align:center;padding:40px 20px}
+.empty-state p{margin:0 0 14px;color:var(--muted)}
+
+/* Menu (same as the dashboard's) */
+.profile{position:relative}
+#profileBtn{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:9px;color:var(--ink);font-weight:500}
+#profileBtn svg{color:var(--muted)}
+#profileBtn[aria-expanded=true]{background:var(--fill-2)}
+.pmenu{position:absolute;right:0;top:calc(100% + 6px);min-width:230px;background:var(--mat-menu);-webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);border-radius:12px;box-shadow:var(--pop);padding:5px;z-index:30;display:flex;flex-direction:column;transform-origin:top right;animation:menuIn .22s var(--ease)}
+.pmenu[hidden]{display:none}
+.pmenu::before{content:'';position:absolute;left:0;right:0;top:-8px;height:8px}
+.pmenu button,.pmenu a{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:7px 10px;border-radius:7px;color:var(--ink);font-size:14px;text-align:left;text-decoration:none;font-weight:500;transition:none}
+.pmenu button:hover:not(:disabled),.pmenu a:hover,.pmenu button:focus-visible,.pmenu a:focus-visible{background:var(--accent);color:#fff;outline:0}
+.pmenu button:hover svg,.pmenu a:hover svg,.pmenu button:hover .pmstate,.pmenu button:focus-visible svg,.pmenu a:focus-visible svg,.pmenu button:focus-visible .pmstate{color:#fff!important}
+.pmenu button:active:not(:disabled){transform:none}
+.pmenu svg{color:var(--muted);flex:none}
+.pmenu .pmsep{border:0;border-top:1px solid var(--sep);margin:5px 8px}
+.pmenu .pmstate{margin-left:auto;font-size:12px;color:var(--muted);font-weight:600}
+.pmenu [aria-checked=true] .pmstate{color:var(--good)}
 
 /* School and lunch picker */
-dialog{font-size:17px;border:0;border-radius:26px;padding:28px;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 40px);background:var(--solid);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.28)}
-dialog::backdrop{background:rgba(8,20,10,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-dialog .eyebrow{font-size:13px}
-.dtop{display:flex;justify-content:space-between;align-items:center;min-height:30px}
-.x{border:0;background:var(--chip);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:20px;line-height:1;color:var(--muted)}
-dialog h2{font-size:28px;letter-spacing:-.03em;margin:6px 0 0}
-.opts{display:grid;gap:10px;margin-top:20px}
-.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:var(--soft);font-weight:600;cursor:pointer;text-align:left}
-.opt:hover{border-color:var(--green)}
-.opt[aria-current=true]{background:var(--tint);border-color:var(--green)}
-.opt small{color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
-.check{display:flex;gap:10px;align-items:center;margin-top:16px;font-size:16px;cursor:pointer}
-.check[hidden]{display:none}
-.check input{width:18px;height:18px;accent-color:var(--green)}
-.dfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;font-size:14px;color:var(--muted);min-height:36px}
-.ghost{border:0;background:none;color:var(--muted);font-size:15px;font-weight:500;cursor:pointer;padding:8px 0}
-.ghost:hover{color:var(--ink)}
-.ghost[hidden]{display:none}
+.pickdlg{width:min(440px,calc(100vw - 24px));max-height:85vh;overflow:auto;color:var(--ink);margin:auto;border-radius:18px;box-shadow:var(--pop);padding:18px 20px}
+.pickdlg[open]{animation:rise .4s var(--ease)}
+.pickdlg::backdrop{background:rgba(0,0,0,.4);animation:fade .25s ease-out}
+.pickdlg .step{font-size:12px;color:var(--muted);font-weight:600;min-height:18px}
+.opts{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.opts button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;padding:9px 10px;border-radius:10px;font-weight:500}
+.opts button:hover:not(:disabled){background:var(--fill)}
+.opts button[aria-current=true]{background:var(--fill-2);font-weight:600}
+.opts .nm{flex:1;min-width:0}
+.opts .t{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:500}
+.opts button.notsure{color:var(--muted)}
+.setcheck{display:flex;gap:10px;align-items:center;font-size:14px;margin-top:12px;cursor:pointer}
+.setcheck[hidden]{display:none}
+.setcheck>input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:40px;height:24px;margin:0;padding:0;border:0;border-radius:999px;background:var(--fill-3);cursor:pointer;transition:background-color .25s var(--ease)}
+.setcheck>input[type=checkbox]::before{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.04);transition:transform .35s var(--ease)}
+.setcheck>input[type=checkbox]:checked{background:var(--on)}
+.setcheck>input[type=checkbox]:checked::before{transform:translateX(16px)}
+.dfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;min-height:30px}
+.dfoot .small{text-align:right}
+.dfoot button{flex:none;white-space:nowrap}
 
-@media (max-width:1100px){.grid{grid-template-columns:1fr}}
-@media (max-width:900px){.top{flex-wrap:wrap}.grow{display:none}.icons{margin-left:auto}}
-@media (max-width:720px){
-  .page{padding:12px 12px 28px}.top{padding:16px;gap:14px}.logo{width:48px;height:48px;border-radius:12px}.top h1{font-size:24px}
-  .picker{width:100%;justify-content:space-between}.icons{width:100%;margin:0;justify-content:space-between;gap:6px}.ib{width:46px;height:46px}
-  .grid{gap:16px;margin-top:16px}.card{padding:22px 16px;border-radius:22px}.chips{flex-direction:row;flex-wrap:wrap;align-items:flex-start}.chip{font-size:13px}
-  .clock{font-size:16.5cqi;margin:10px 0 24px}.blocks{grid-template-columns:1fr;gap:14px}.bcard{min-height:0;padding:20px}.bname{font-size:34px;margin-top:20px}
-  .bar{margin:22px 0 18px}.count b{font-size:44px}
-  th,td{padding-left:10px;padding-right:10px}th:first-child,td:first-child{padding-left:14px}td{font-size:15px;padding-top:15px;padding-bottom:15px}th:nth-child(3),td:nth-child(3){padding:0;font-size:0}
-  col.c1{width:40%!important}col.c2{width:38%!important}col.c3{width:0!important}col.c4{width:22%!important}td:nth-child(2){white-space:normal}td:first-child{overflow-wrap:anywhere}.st{font-size:13px;padding:4px 9px}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(10px) scale(.97)}}
+@keyframes menuIn{from{opacity:0;transform:scale(.94)}}
+@media (max-width:820px){main{padding:18px 16px 48px}.nowcard{grid-template-columns:1fr 1fr}.nowcard .clockbox{grid-column:1 / -1}}
+@media (max-width:640px){
+  header{gap:8px;padding:0 14px}
+  .card{padding:14px;border-radius:14px}
+  .titlerow .title{font-size:24px;flex-basis:100%}
+  .titlerow .ghost{margin-left:-9px}
+  .nowcard{gap:18px}.big .num{font-size:28px}.big .num.clock{font-size:42px}
+  th,td{padding-left:6px;padding-right:6px}
+  /* Length is left out on phones; the column stays so the others line up. */
+  col.c3{width:0!important}th:nth-child(3),td:nth-child(3){padding:0;font-size:0}
+  col.c1{width:40%!important}col.c2{width:38%!important}col.c4{width:22%!important}
+  td:nth-child(2){white-space:normal}
 }
-@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
-@media (prefers-reduced-transparency:reduce){.glass{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (max-width:420px){.nowcard{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-name:fade!important}button:active:not(:disabled),a.btn:active{transform:none}}
+@media (prefers-reduced-transparency:reduce){header::before,.pmenu{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){:root{--line:#8e8e93;--sep:#8e8e93;--muted:#48484a}.card{box-shadow:0 0 0 1px var(--line)}button:not(.primary):not(.ghost){box-shadow:inset 0 0 0 1px var(--line)}}
+@media (prefers-contrast:more) and (prefers-color-scheme:dark){:root:not([data-theme=light]){--muted:#c7c7cc}}
+@media (prefers-contrast:more){:root[data-theme=dark]{--muted:#c7c7cc}}
 </style>
 </head>
 <body>
-<div class="page">
-  <header class="top glass">
-    <a class="logo" href="/" title="My Grades home" aria-label="My Grades home"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></a>
-    <div>
-      <div class="eyebrow" id="schoolName">My Grades</div>
-      <h1>School day, at a glance.</h1>
+<header>
+  <h1><a href="/"><i aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M26.9 51.7 41.2 66 73.1 34M57.1 34h16v16" fill="none" stroke="currentColor" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>My Grades</a></h1>
+  <span style="flex:1"></span>
+  <a class="btn" href="/dashboard">Grades</a>
+  <div class="profile">
+    <button id="profileBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="profileMenu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
+    <div class="pmenu" id="profileMenu" role="menu" hidden>
+      <button role="menuitem" id="setBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M10 21v-5h4v5"/></svg><span>School and lunch</span></button>
+      <button role="menuitemcheckbox" id="notifyBtn" aria-checked="false" title="A notification 2 minutes before each bell, while this page is open"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Bell alerts</span><span class="pmstate" id="notifyState">Off</span></button>
+      <button role="menuitemcheckbox" id="wakeBtn" aria-checked="false" title="Stop this screen from going to sleep while the page is open"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Keep screen on</span><span class="pmstate" id="wakeState">Off</span></button>
+      <button role="menuitem" id="fullBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span id="fullLabel">Full screen</span></button>
+      <button role="menuitem" id="themeBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span>Appearance</span><span class="pmstate" id="themeState">Automatic</span></button>
     </div>
-    <span class="grow"></span>
-    <div class="picker" id="lunchPick" hidden><label for="lunchSel">Lunch</label><select id="lunchSel"></select></div>
-    <nav class="icons" aria-label="Page tools">
-      <a class="ib" href="/dashboard" title="Grades" aria-label="Grades"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20V11M12 20V4M18 20v-6"/></svg></a>
-      <button class="ib" id="notifyBtn" aria-pressed="false" title="Notify me 2 minutes before each bell (while this page is open)" aria-label="Bell notifications"></button>
-      <button class="ib" id="wakeBtn" aria-pressed="false" title="Keep the screen on" aria-label="Keep the screen on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
-      <button class="ib" id="fullBtn" aria-pressed="false" title="Full screen" aria-label="Full screen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
-      <button class="ib" id="themeBtn" aria-label="Appearance"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.6 17.9-10.7-2.9"/><path d="M18.4 2.6a1 1 0 1 1 3 3l-4 4a.5.5 0 0 0 0 .7l.9.9a2.4 2.4 0 0 1 0 3.4l-.9.9a.5.5 0 0 1-.7 0L8.4 7.3a.5.5 0 0 1 0-.7l.9-.9a2.4 2.4 0 0 1 3.4 0l.9.9a.5.5 0 0 0 .7 0z"/><path d="M9 8c-1.8 2.7-4 3.5-6.6 3.9a.5.5 0 0 0-.3.8l7.3 8.9a1 1 0 0 0 1.2.2C12.7 20.4 16 16.8 16 15"/></svg></button>
-      <button class="ib" id="setBtn" title="School and lunch" aria-label="School and lunch"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-    </nav>
-  </header>
-
-  <div class="grid">
-    <section class="card glass left" aria-label="Now">
-      <div class="clockhead">
-        <p class="date" id="date">&nbsp;</p>
-        <div class="chips"><span class="chip state" id="stateChip">State: —</span><span class="chip">Time Zone: America/Chicago</span></div>
-      </div>
-      <div class="clock" id="clock">&nbsp;</div>
-
-      <div class="blocks">
-        <div class="bcard cur">
-          <p class="lbl">Current block</p>
-          <div class="bname" id="curName">—</div>
-          <div class="btime" id="curTime">—</div>
-          <div class="bar" role="progressbar" aria-label="Current block progress" aria-valuemin="0" aria-valuemax="100" id="curBar"><i></i></div>
-          <div class="split"><div><small>Elapsed</small><b id="curEl">—</b></div><div><small>Remaining</small><b id="curRem">—</b></div></div>
-        </div>
-        <div class="bcard">
-          <div class="lblrow"><p class="lbl">Next block</p><span class="chip">Up next</span></div>
-          <div class="bname" id="nextName">—</div>
-          <div class="btime" id="nextTime">—</div>
-          <div class="count"><b id="nextCount">—</b><span id="nextCap">until next block starts</span></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="card glass" aria-label="Schedule">
-      <div class="shead">
-        <div><small id="schedSmall">Today's schedule</small><h2>Every block, in order <span class="info" id="schedInfo" hidden>i</span></h2></div>
-        <span class="chip" id="dayChip">&nbsp;</span>
-      </div>
-      <div id="schedBody"></div>
-    </section>
   </div>
-</div>
+</header>
 
-<dialog id="pick" aria-labelledby="pickTitle">
-  <div class="dtop"><span class="eyebrow" id="pickStep"></span><button class="x" id="pickClose" aria-label="Close">×</button></div>
-  <h2 id="pickTitle">Which school?</h2>
+<main>
+  <div class="titlerow">
+    <h2 class="title" id="schoolName">Bell schedule</h2>
+    <label class="lunchpick" id="lunchPick" hidden><span class="small muted">Lunch</span><select id="lunchSel" aria-label="Lunch"></select></label>
+    <button class="ghost" id="changeSchool">Change school</button>
+  </div>
+
+  <section class="card nowcard" aria-label="Now">
+    <div class="big clockbox">
+      <div class="lbl" id="date">&nbsp;</div>
+      <div class="num clock" id="clock" title="Central time (America/Chicago)">&nbsp;</div>
+      <div class="statusline"><span class="pill" id="statePill">—</span></div>
+    </div>
+    <div class="big">
+      <div class="lbl">Current block</div>
+      <div class="num" id="curName">—</div>
+      <div class="skyline" id="curTime">&nbsp;</div>
+      <div class="bar" role="progressbar" aria-label="Current block progress" aria-valuemin="0" aria-valuemax="100" id="curBar"><i></i></div>
+      <div class="skyline" id="curLeft">&nbsp;</div>
+    </div>
+    <div class="big">
+      <div class="lbl">Next block</div>
+      <div class="num" id="nextName">—</div>
+      <div class="skyline" id="nextTime">&nbsp;</div>
+      <div class="skyline" id="nextIn" style="margin-top:22px">&nbsp;</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="semhead"><h3><span id="schedTitle">Today</span><span class="info" id="schedInfo" hidden>i</span></h3></div>
+    <div id="schedBody"></div>
+  </section>
+</main>
+
+<dialog id="pick" class="card pickdlg" aria-labelledby="pickTitle">
+  <div class="semhead" style="margin:0"><div><div class="step" id="pickStep"></div><h3 id="pickTitle">Which school?</h3></div><button class="ghost" id="pickClose">Done</button></div>
   <div class="opts" id="pickOpts"></div>
-  <label class="check" id="athRow" hidden><input type="checkbox" id="athChk"> Show athletics periods</label>
-  <div class="dfoot"><button type="button" class="ghost" id="pickBack">← Back</button><span id="pickNote"></span></div>
+  <label class="setcheck" id="athRow" hidden><input type="checkbox" id="athChk"> Show athletics periods</label>
+  <div class="dfoot"><button type="button" class="ghost" id="pickBack">← Back</button><span class="small muted" id="pickNote"></span></div>
 </dialog>
 
 <script>
@@ -259,7 +266,7 @@ function dayBlocks() {
 // ---------- time in Plano ----------
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const partsFmt = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', weekday: 'long' });
-const dateFmt = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+const dateFmt = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric' });
 function now() {
   const d = new Date(), p = {};
   for (const x of partsFmt.formatToParts(d)) p[x.type] = x.value;
@@ -284,8 +291,8 @@ function tick() {
   $('#clock').textContent = clockText(n.sec);
   $('#date').textContent = dateFmt.format(n.d);
 
-  let cur = null, next = null, state = school() ? (schoolDay(n.wd) ? '—' : 'Weekend') : '—';
-  let nextLine = '', count = null, cap = 'until next block starts';
+  let cur = null, next = null, state = school() && !schoolDay(n.wd) ? 'Weekend' : '—';
+  let nextTime = '', count = null, nextName = '—';
   const lastEnd = blocks.length ? Math.max(...blocks.map(b => b.e)) : 0;
   if (today) {
     const running = blocks.filter(b => b.s <= n.sec && n.sec < b.e);
@@ -294,36 +301,35 @@ function tick() {
     if (cur) state = { lunch: 'Lunch', study_hall: 'Study hall', advisory: 'Advisory' }[cur.type] || 'In class';
     else if (n.sec < blocks[0].s) state = 'Before school';
     else if (n.sec >= lastEnd) state = 'After school';
-    else state = 'Passing / Gap';
+    else state = 'Passing';
   }
-  let nextName = '—';
-  if (next) { nextName = next.name; nextLine = range(next); count = next.s - n.sec; }
-  else if (cur) { nextName = 'Dismissal'; nextLine = fmt(lastEnd / 60); count = lastEnd - n.sec; cap = 'until the school day ends'; }
+  if (next) { nextName = next.name; nextTime = range(next); count = next.s - n.sec; }
+  else if (cur) { nextName = 'Dismissal'; nextTime = fmt(lastEnd / 60); count = lastEnd - n.sec; }
   else if (blocks.length) {
     // After school or on a weekend: the next school day's first block.
     const k = daysToNextSchoolDay(n.wd), first = blocks[0];
-    nextName = first.name; nextLine = `${DAYS[(n.wd + k) % 7]}, ${fmt(first.s / 60)}`;
+    nextName = first.name; nextTime = `${DAYS[(n.wd + k) % 7]}, ${fmt(first.s / 60)}`;
     count = k * 86400 + first.s - n.sec;
   }
 
-  $('#stateChip').textContent = `State: ${state}`;
+  const sp = $('#statePill');
+  sp.textContent = state;
+  sp.className = 'pill' + (cur ? ' now' : '');
   $('#curName').textContent = cur ? cur.name : '—';
-  $('#curTime').textContent = cur ? range(cur) : '—';
+  $('#curTime').textContent = cur ? range(cur) : ' ';
   const pct = cur ? Math.min(100, (n.sec - cur.s) / (cur.e - cur.s) * 100) : 0;
   $('#curBar i').style.width = pct + '%';
   $('#curBar').setAttribute('aria-valuenow', Math.round(pct));
-  $('#curEl').textContent = cur ? dur(n.sec - cur.s) : '—';
-  $('#curRem').textContent = cur ? dur(cur.e - n.sec) : '—';
+  $('#curBar').toggleAttribute('data-off', !cur);
+  $('#curLeft').innerHTML = cur ? `<b>${dur(cur.e - n.sec)}</b> left` : ' ';
   $('#nextName').textContent = nextName;
-  $('#nextTime').textContent = nextLine || '—';
-  $('#nextCount').textContent = count == null ? '—' : dur(count);
-  $('#nextCap').textContent = count == null ? '' : cap;
+  $('#nextTime').textContent = nextTime || ' ';
+  $('#nextIn').innerHTML = count == null ? ' ' : `${nextName === 'Dismissal' ? 'Ends' : 'Starts'} in <b>${dur(count)}</b>`;
   document.title = cur ? `${dur(cur.e - n.sec)} left · ${cur.name}` : (next && count < 3600 ? `${dur(count)} to ${next.name}` : 'Bell schedule · My Grades');
 
   // Table: today's blocks, or the next school day's on a weekend.
   const day = today || !blocks.length ? DAYS[n.wd] : DAYS[(n.wd + daysToNextSchoolDay(n.wd)) % 7];
-  $('#dayChip').textContent = day;
-  $('#schedSmall').textContent = today || !school() ? "Today's schedule" : `${day}'s schedule`;
+  $('#schedTitle').textContent = today || !school() ? 'Today' : day;
   const status = b => {
     if (!today) return b === blocks[0] ? 'next' : '';
     if (b.e <= n.sec) return 'done';
@@ -339,29 +345,30 @@ function tick() {
 function renderTable(rows) {
   const body = $('#schedBody');
   if (!school()) {
-    body.innerHTML = `<div class="empty"><div>No school picked yet.</div><button class="btn" id="pickNow">Choose your school</button></div>`;
+    body.innerHTML = `<div class="empty-state"><p>Pick your school to see its bell schedule.</p><button class="primary" id="pickNow">Choose your school</button></div>`;
     $('#pickNow').onclick = () => openPicker('school');
     return;
   }
   const label = { done: 'Done', now: 'Now', next: 'Next' };
-  body.innerHTML = `<table><colgroup><col class="c1" style="width:30%"><col class="c2" style="width:35%"><col class="c3" style="width:16%"><col class="c4" style="width:19%"></colgroup>
-    <thead><tr><th>Block</th><th>Time</th><th>Length</th><th>Status</th></tr></thead><tbody>
-    ${rows.map(([b, st]) => `<tr class="${st}"><td title="${esc(b.name)}">${esc(b.name)}</td><td>${range(b)}</td><td>${len(b)}</td><td>${st ? `<span class="st ${st}">${label[st]}</span>` : ''}</td></tr>`).join('')}
+  body.innerHTML = `<table><colgroup><col class="c1" style="width:34%"><col class="c2" style="width:36%"><col class="c3" style="width:14%"><col class="c4" style="width:16%"></colgroup>
+    <thead><tr><th>Block</th><th>Time</th><th class="num">Length</th><th class="num">Status</th></tr></thead><tbody>
+    ${rows.map(([b, st]) => `<tr class="${st}"><td>${esc(b.name)}</td><td>${range(b)}</td><td class="num">${len(b)}</td><td class="num">${st ? `<span class="pill ${st}">${label[st]}</span>` : ''}</td></tr>`).join('')}
     </tbody></table>`;
 }
 function startClock() {
   tick();
-  // Line ticks up with the second.
+  // Ticks just after each second turns over.
   setTimeout(function step() { tick(); setTimeout(step, 1000 - (Date.now() % 1000) + 5); }, 1000 - (Date.now() % 1000) + 5);
 }
 
-// ---------- header ----------
+// ---------- title row ----------
 function paintHeader() {
   const s = school();
-  $('#schoolName').textContent = s ? s.name : 'My Grades';
+  $('#schoolName').textContent = s ? s.name : 'Bell schedule';
   const groups = lunchGroups(s);
   $('#lunchPick').hidden = !groups.length;
   $('#lunchSel').innerHTML = (pref.lunch ? '' : '<option value="">—</option>') + groups.map(([k]) => `<option value="${esc(k)}" ${k === pref.lunch ? 'selected' : ''}>${esc(k)}</option>`).join('');
+  $('#changeSchool').hidden = !s;
   const info = $('#schedInfo');
   info.hidden = !(s && s.notes && s.notes.length);
   info.title = s && s.notes ? s.notes.join('\n') : '';
@@ -381,7 +388,7 @@ const dlg = $('#pick');
 function accountNote() {
   if (canSync()) return 'Saved to your account';
   if (userId) return 'Saved on this device';
-  return 'Saved on this device · <a href="/dashboard?start=signin">Sign in</a> to save it to your account';
+  return 'Saved on this device. <a href="/dashboard?start=signin">Sign in</a> to save it to your account.';
 }
 function openPicker(step) {
   const s = school(), multi = step === 'lunch' || lunchGroups(s).length > 0;
@@ -393,13 +400,13 @@ function openPicker(step) {
   const opts = $('#pickOpts');
   if (step === 'school') {
     $('#pickTitle').textContent = 'Which school?';
-    opts.innerHTML = data.schools.map(x => `<button class="opt" data-school="${esc(x.id)}" aria-current="${x.id === pref.school}">${esc(x.name)}</button>`).join('');
+    opts.innerHTML = data.schools.map(x => `<button data-school="${esc(x.id)}" aria-current="${x.id === pref.school}"><span class="nm">${esc(x.name)}</span></button>`).join('');
   } else {
     $('#pickTitle').textContent = 'Which lunch?';
     opts.innerHTML = lunchGroups(s).map(([k, segs]) => {
       const l = segs.find(x => x.type === 'lunch');
-      return `<button class="opt" data-lunch="${esc(k)}" aria-current="${k === pref.lunch}">${esc(k)} Lunch<small>${l ? `${fmt(toMin(l.start))} – ${fmt(toMin(l.end))}` : ''}</small></button>`;
-    }).join('') + `<button class="ghost" data-lunch="" style="justify-self:start">Not sure yet</button>`;
+      return `<button data-lunch="${esc(k)}" aria-current="${k === pref.lunch}"><span class="nm">${esc(k)} Lunch</span><span class="t">${l ? `${fmt(toMin(l.start))} – ${fmt(toMin(l.end))}` : ''}</span></button>`;
+    }).join('') + `<button class="notsure" data-lunch=""><span class="nm">Not sure yet</span></button>`;
   }
   if (!dlg.open) dlg.showModal();
   (opts.querySelector('[aria-current=true]') || opts.querySelector('button'))?.focus();
@@ -423,19 +430,40 @@ $('#pickClose').onclick = () => dlg.close();
 // A new school picked but the lunch step closed: save the school anyway.
 dlg.addEventListener('close', () => { if (pref.school && loadJ(BELL_KEY, {}).school !== pref.school) savePref(); });
 $('#setBtn').onclick = () => data && openPicker('school');
+$('#changeSchool').onclick = () => data && openPicker('school');
 
-// ---------- notifications ----------
-const bellOn = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
-const bellOff = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.7 4.7 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg>';
-function paintNotify() {
-  const b = $('#notifyBtn');
-  b.innerHTML = notifyOn ? bellOn : bellOff;
-  b.setAttribute('aria-pressed', notifyOn ? 'true' : 'false');
+// ---------- menu: same behavior as the dashboard's ----------
+function setMenu(open, focusFirst = true) {
+  clearTimeout(menuTimer);
+  $('#profileMenu').hidden = !open;
+  $('#profileBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open && focusFirst) $('#profileMenu').querySelector('button:not([hidden])')?.focus();
+}
+let menuTimer = null;
+const hoverable = matchMedia('(hover: hover)').matches;
+$('.profile').addEventListener('mouseenter', () => { if (hoverable) setMenu(true, false); });
+$('.profile').addEventListener('mouseleave', () => { if (hoverable) { clearTimeout(menuTimer); menuTimer = setTimeout(() => setMenu(false), 250); } });
+$('#profileBtn').addEventListener('click', e => { e.stopPropagation(); setMenu(hoverable ? true : $('#profileMenu').hidden, e.detail === 0); });
+document.addEventListener('click', e => { if (!e.target.closest('.profile')) setMenu(false); });
+document.addEventListener('keydown', e => {
+  if ($('#profileMenu').hidden) return;
+  const items = [...$('#profileMenu').querySelectorAll('button')].filter(x => !x.hidden), i = items.indexOf(document.activeElement);
+  if (e.key === 'Escape') { setMenu(false); $('#profileBtn').focus(); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+});
+$('#setBtn').addEventListener('click', () => setMenu(false));
+$('#fullBtn').addEventListener('click', () => setMenu(false));
+
+// ---------- bell alerts ----------
+function paintNotify(note) {
+  $('#notifyBtn').setAttribute('aria-checked', notifyOn ? 'true' : 'false');
+  $('#notifyState').textContent = note || (notifyOn ? 'On' : 'Off');
 }
 $('#notifyBtn').onclick = async () => {
   if (!notifyOn) {
-    if (!('Notification' in window)) { $('#notifyBtn').title = "This browser can't show notifications."; return; }
-    if (Notification.permission !== 'granted' && (await Notification.requestPermission()) !== 'granted') { $('#notifyBtn').title = 'Notifications are blocked for this site.'; return; }
+    if (!('Notification' in window)) { paintNotify('Not available'); return; }
+    if (Notification.permission !== 'granted' && (await Notification.requestPermission()) !== 'granted') { paintNotify('Blocked'); return; }
   }
   notifyOn = !notifyOn; saveJ(NOTIFY_KEY, notifyOn); paintNotify();
 };
@@ -450,21 +478,22 @@ function maybeNotify(n, cur, next) {
 let wake = null, wakeWanted = false;
 async function setWake(on) {
   wakeWanted = on;
-  if (on) { try { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; paintWake(); }); } catch (e) { wakeWanted = false; } }
+  if (on) { try { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } catch (e) { wakeWanted = false; } }
   else { try { await wake?.release(); } catch (e) {} wake = null; }
-  paintWake();
+  $('#wakeBtn').setAttribute('aria-checked', wakeWanted ? 'true' : 'false');
+  $('#wakeState').textContent = wakeWanted ? 'On' : 'Off';
 }
-const paintWake = () => $('#wakeBtn').setAttribute('aria-pressed', wakeWanted ? 'true' : 'false');
 if ('wakeLock' in navigator) $('#wakeBtn').onclick = () => setWake(!wakeWanted); else $('#wakeBtn').hidden = true;
 document.addEventListener('visibilitychange', () => { if (wakeWanted && !wake && document.visibilityState === 'visible') setWake(true); });
 
 if (document.fullscreenEnabled) $('#fullBtn').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
 else $('#fullBtn').hidden = true;
-document.addEventListener('fullscreenchange', () => $('#fullBtn').setAttribute('aria-pressed', document.fullscreenElement ? 'true' : 'false'));
+document.addEventListener('fullscreenchange', () => { $('#fullLabel').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
 
+// Light / dark: the same setting as the rest of the site.
 const THEMES = ['', 'light', 'dark'], THEME_NAMES = { '': 'Automatic', light: 'Light', dark: 'Dark' };
 const curTheme = () => document.documentElement.getAttribute('data-theme') || '';
-const paintTheme = () => { $('#themeBtn').title = `Appearance: ${THEME_NAMES[curTheme()]}`; };
+const paintTheme = () => { $('#themeState').textContent = THEME_NAMES[curTheme()]; };
 $('#themeBtn').onclick = () => {
   const t = THEMES[(THEMES.indexOf(curTheme()) + 1) % THEMES.length];
   if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
@@ -476,7 +505,7 @@ $('#themeBtn').onclick = () => {
 async function init() {
   paintNotify(); paintTheme();
   try { data = await (await fetch('/bell-schedules.json')).json(); }
-  catch (e) { $('#schedBody').innerHTML = `<div class="empty">Couldn't load the bell schedules. Reload to try again.</div>`; return; }
+  catch (e) { $('#schedBody').innerHTML = `<div class="empty-state"><p>Couldn't load the bell schedules. Reload to try again.</p></div>`; return; }
   if (pref.school && !school()) pref = {};
   paintHeader(); startClock();
   // The account's saved school and lunch win; one picked here before signing in is uploaded.
