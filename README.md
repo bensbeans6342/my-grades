@@ -100,8 +100,7 @@ first visit asks for the school, then the lunch (A/B/C/D, for schools that split
 users' choices are saved to their account through `POST /api/schedule` (`{ id }` reads,
 `{ id, school, lunch }` saves; only schools and lunches in `bell-schedules.json` are accepted),
 so they follow them to other devices; otherwise they stay in the browser. The **Lunch** menu at the
-top changes it; the gear changes the school. Also: **Classroom volume** (a rough microphone level,
-worked out in the browser, nothing recorded or sent), notifications 2 minutes before each bell,
+top changes it; the gear changes the school. Also: notifications 2 minutes before each bell,
 keep the screen on, full screen and appearance. Weekends show the next school day.
 
 The schedules are in `public/bell-schedules.json` (times in 24-hour `HH:MM`). A block split by
