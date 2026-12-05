@@ -93,7 +93,7 @@ to jump to it. **Settings → Display → Appearance** picks Automatic, Light or
 Your grades stay in that browser. To use another device, use **Backup & data** >
 **Export backup** and **Import backup**, or just pull again there.
 
-**Bell schedule** (`/schedule`, also in the dashboard's **Menu**): the school day at a glance,
+**Bell schedule** (`/schedule`; **Grades** and **Bell schedule** at the top of both pages switch between them): the school day at a glance,
 in Plano's time zone (America/Chicago), in the same style as the dashboard: the clock, the current
 block with the time left, the next block with a countdown, and every block of the day with Done / Now / Next. The
 first visit asks for the school, then the lunch (A/B/C/D, for schools that split lunch). Signed-in
