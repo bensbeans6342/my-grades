@@ -5,8 +5,7 @@
     "types": [
       "class",
       "lunch",
-      "advisory",
-      "study_hall"
+      "advisory"
     ]
   },
   "schools": [
@@ -159,7 +158,7 @@
       "notes": [
         "8 periods, 48-minute periods, 5-minute passing periods.",
         "6th Period includes announcements.",
-        "4th and 5th periods are split by lunch group; each group has 4th or 5th as class and the other as study hall."
+        "4th and 5th periods are split by lunch group; each group has 4th or 5th as class and the other as advisory."
       ],
       "blocks": [
         {
@@ -204,18 +203,18 @@
                 "end": "13:02"
               },
               {
-                "label": "5th Period Study Hall",
+                "label": "5th Period / Advisory",
                 "period": "5",
-                "type": "study_hall",
+                "type": "advisory",
                 "start": "13:02",
                 "end": "13:45"
               }
             ],
             "B": [
               {
-                "label": "4th Period Study Hall",
+                "label": "4th Period / Advisory",
                 "period": "4",
-                "type": "study_hall",
+                "type": "advisory",
                 "start": "11:44",
                 "end": "12:13"
               },
@@ -233,9 +232,9 @@
                 "end": "13:34"
               },
               {
-                "label": "4th Period Study Hall",
+                "label": "4th Period / Advisory",
                 "period": "4",
-                "type": "study_hall",
+                "type": "advisory",
                 "start": "13:34",
                 "end": "13:45"
               }
@@ -249,9 +248,9 @@
                 "end": "12:34"
               },
               {
-                "label": "5th Period Study Hall",
+                "label": "5th Period / Advisory",
                 "period": "5",
-                "type": "study_hall",
+                "type": "advisory",
                 "start": "12:34",
                 "end": "12:45"
               },
@@ -262,9 +261,9 @@
                 "end": "13:15"
               },
               {
-                "label": "5th Period Study Hall",
+                "label": "5th Period / Advisory",
                 "period": "5",
-                "type": "study_hall",
+                "type": "advisory",
                 "start": "13:16",
                 "end": "13:45"
               }
@@ -278,9 +277,9 @@
                 "end": "12:34"
               },
               {
-                "label": "5th Period Study Hall",
+                "label": "5th Period / Advisory",
                 "period": "5",
-                "type": "study_hall",
+                "type": "advisory",
                 "start": "12:34",
                 "end": "13:17"
               },

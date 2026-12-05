@@ -304,7 +304,7 @@ function tick() {
     const running = blocks.filter(b => b.s <= n.sec && n.sec < b.e);
     cur = running.length ? running.reduce((a, b) => (b.s >= a.s ? b : a)) : null;
     next = blocks.find(b => b.s > n.sec) || null;
-    if (cur) state = { lunch: 'Lunch', study_hall: 'Study hall', advisory: 'Advisory' }[cur.type] || 'In class';
+    if (cur) state = { lunch: 'Lunch', advisory: 'Advisory' }[cur.type] || 'In class';
     else if (n.sec < blocks[0].s) state = 'Before school';
     else if (n.sec >= lastEnd) state = 'After school';
     else state = 'Passing';
