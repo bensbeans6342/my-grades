@@ -147,6 +147,7 @@ th.num,td.num{text-align:right}
 </style>
 </head>
 <body>
+<script src="/bg.js"></script>
 <header>
   <h1><a href="/"><i aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M26.9 51.7 41.2 66 73.1 34M57.1 34h16v16" fill="none" stroke="currentColor" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span class="brandtxt">My Grades</span></a></h1>
   <nav class="pageswitch" aria-label="Pages"><a href="/dashboard">Grades</a><a href="/schedule" aria-current="page">Bell schedule</a></nav>
@@ -527,5 +528,6 @@ async function init() {
 init();
 })();
 </script>
+<script>navigator.serviceWorker?.register('/sw.js').catch(() => {});   // works offline, along with the other page</script>
 </body>
 </html>

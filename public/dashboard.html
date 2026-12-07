@@ -385,6 +385,7 @@ details[open]>summary::before{transform:rotate(45deg)}
 </style>
 </head>
 <body>
+<script src="/bg.js"></script>
 <div id="home" hidden>
   <nav class="hwrap hnav">
     <a class="brand" href="/" style="color:inherit;text-decoration:none"><i aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M26.9 51.7 41.2 66 73.1 34M57.1 34h16v16" fill="none" stroke="currentColor" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>My Grades</a>
@@ -552,6 +553,7 @@ details[open]>summary::before{transform:rotate(45deg)}
   </form>
 </dialog>
 
+<script>navigator.serviceWorker?.register('/sw.js').catch(() => {});   // works offline, along with the other page</script>
 <script src="/grades-data.js"></script>
 <script>
 (() => {
@@ -1059,16 +1061,26 @@ function updateChrome() {
   updateFavicon();
   return home;
 }
+// The sample student is this page at /sample; your own grades are at /dashboard.
+function setPath(p) {
+  if (!/^https?:$/.test(location.protocol)) return;
+  try { history.replaceState(null, '', p); } catch (e) {}
+  $('.pageswitch a[aria-current=page]').setAttribute('href', p);
+}
 function enterDemo() {
   demo = true; manual = false;
+  setPath('/sample');
+  clearTimeout(autoTimer); autoTimer = null;   // no automatic pulls while looking at the sample
   state = sampleState(); currentId = GPA_ID; whatIf = false;
   renderAll(); window.scrollTo(0, 0);
 }
 function exitDemo() {
   if (!demo) return;
   demo = false;
+  setPath('/dashboard');
   state = load(); currentId = state.classes.length ? GPA_ID : null; whatIf = false;
   renderAll(); window.scrollTo(0, 0);
+  if (serverMode && autoOn()) { const wait = autoWait(); scheduleAuto(wait > 0 ? wait : 10000); }
 }
 // A made-up student, built fresh each time and never saved.
 function sampleState() {
@@ -1907,6 +1919,8 @@ const loadDefaults = () => fetch('/api/defaults').then(r => (r.ok ? r.json() : {
   for (const k of ['classlinkUrl', 'launchUrl', 'tenantCode', 'userDomain']) if (d && d[k] && !s[k]) { s[k] = d[k]; changed = true; }
   if (changed) saveLogin(s);
 }).catch(() => {});
+// Signed in: grades were pulled with a login that's still saved here. A login alone doesn't count.
+const signedIn = () => !demo && !!loadLogin().password && !!state.lastPulled && state.classes.length > 0;
 let lastFailure = null, lastNotes = null;
 
 function showServerStatus() {
@@ -1991,20 +2005,25 @@ function openSignIn(opts = {}) {
     const login = { classlinkUrl: cl, gradesUrl: f.gradesUrl.value.trim(), term: f.term.value.trim(),
                     launchUrl: f.launchUrl.value.trim(), tenantCode: f.tenantCode.value.trim(), userDomain: f.userDomain.value.trim(),
                     username: f.username.value.trim(), password: f.password.value };
-    if (f.remember.checked) saveLogin(login);
-    else saveLogin({ classlinkUrl: login.classlinkUrl, gradesUrl: login.gradesUrl, term: login.term,
-                     launchUrl: login.launchUrl, tenantCode: login.tenantCode, userDomain: login.userDomain, noRemember: true });
+    // The login itself is saved only once it has worked (see doPull).
+    if (f.remember.checked) login.remember = true;
+    saveLogin({ classlinkUrl: login.classlinkUrl, gradesUrl: login.gradesUrl, term: login.term,
+                     launchUrl: login.launchUrl, tenantCode: login.tenantCode, userDomain: login.userDomain, ...(login.remember ? { username: login.username } : { noRemember: true }) });
     ov.remove();
     if (opts.capture) doCapture(login); else doPull(login);
   };
 }
 
+function keepLogin(login) {
+  if (!login.remember) return;
+  const { remember, ...l } = login; saveLogin(l);
+}
 function pullNow() {
   if (cooldownLeft() > 0) {   // the header button is counting down; say so where the click came from too
     updateCooldown(); homeNote(`In Cooldown... (${Math.ceil(cooldownLeft() / 1000)}s left)`); return;
   }
   const s = loadLogin();
-  if (s.classlinkUrl && s.launchUrl && s.username && s.password) doPull(s); else openSignIn();
+  if (signedIn() && s.launchUrl && s.username) doPull(s); else openSignIn();
 }
 
 // ---------- talking to the Worker ----------
@@ -2396,6 +2415,7 @@ async function doPull(login) {
   }
   if (!j.ok) homeNote(`Couldn't pull your grades: ${j.error || 'unknown error'}`, true); else homeNote('');
   if (j.ok) {
+    keepLogin(login);
     sky = j.data; lastFailure = null; lastNotes = { notes: j.notes, detailsHtml: j.detailsHtml }; applySkyward();
     if ((j.notes || []).length) $('#skyHelp').open = true;
     msg.textContent = `Updated ${sky.classes.length} class${sky.classes.length === 1 ? '' : 'es'}.`;
@@ -2406,6 +2426,7 @@ async function doPull(login) {
     $('#skyHelp').open = true;
   }
   setBusy(false);
+  if (j.ok && autoOn() && !autoTimer) scheduleAuto();
   showServerStatus();
 }
 
@@ -2440,7 +2461,7 @@ async function doCapture(login) {
   setBusy(true, 'Capturing...');
   msg.textContent = 'Signing in and recording the requests. This takes a minute or two.';
   const j = await callPull(login, false, true);
-  if (j.ok) { sky = j.data; lastFailure = null; lastNotes = { notes: j.notes, detailsHtml: j.detailsHtml }; applySkyward(); }
+  if (j.ok) { keepLogin(login); sky = j.data; lastFailure = null; lastNotes = { notes: j.notes, detailsHtml: j.detailsHtml }; applySkyward(); }
   else lastFailure = j;
   if (j.capture) {
     // Extra safety: make sure the password and username aren't anywhere in the file.
@@ -2474,7 +2495,7 @@ const hhmm = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: 
 function scheduleAuto(firstDelayMs) {
   clearTimeout(autoTimer); autoTimer = null;
   const a = loadJ(AUTO_KEY, {});
-  if (!a.on) return;
+  if (!a.on || !signedIn()) return;
   const delay = firstDelayMs != null ? firstDelayMs : (15 + Math.random() * 5) * 60 * 1000;
   a.next = Date.now() + delay; saveJ(AUTO_KEY, a);
   autoTimer = setTimeout(autoCheck, delay);
@@ -2528,13 +2549,17 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { un
 
 async function autoCheck() {
   const login = loadLogin();
-  if (!autoOn()) return;
+  if (!autoOn() || demo) return;
+  // Opened the sample student mid-check: drop the result instead of mixing it into the sample.
+  const dropped = () => { if (demo) { setBusy(false); $('#pullMsg').textContent = ''; } return demo; };
   if (!login.password) { setAuto(false); autoNote = 'Automatic checks need a saved login. Pull once with "Remember my login" ticked.'; showServerStatus(); return; }
+  if (!signedIn()) return;
   if (pulling) { scheduleAuto(2 * 60 * 1000); return; }
   if (!navigator.onLine) { autoNote = 'Offline. Will try again later.'; scheduleAuto(); return; }
   setBusy(true, 'Checking...');
   $('#pullMsg').textContent = 'Checking for new grades...';
   const q = await callPull(login, true, false, true);
+  if (dropped()) return;
   if (q.skipped || q.cooldown) {   // asked for recently (maybe on another device): wait until 15 minutes after that
     setBusy(false); $('#pullMsg').textContent = ''; scheduleAuto(Math.max(60 * 1000, autoWait() + 5000, cooldownLeft() + 5000)); return;
   }
@@ -2567,6 +2592,7 @@ async function autoCheck() {
   $('#pullMsg').textContent = 'New grades found. Getting the details...';
   // The assignments come from the check's own sign-in, so it isn't a second pull.
   const full = q.raw ? await finishDirect(q.raw, login, false) : null;
+  if (dropped()) return;
   if (full && full.ok) { sky = full.data; lastNotes = { notes: full.notes, detailsHtml: full.detailsHtml }; applySkyward(); }
   else applyQuick(q.data);
   announce(changes);
@@ -2614,12 +2640,12 @@ if (serverMode) {
 
 // ---------- home screen buttons, sample banner, sign out ----------
 setBusy(false);
-$('#homeSignIn').onclick = () => { if (serverMode) pullNow(); else { manual = true; renderAll(); $('#firstClass')?.focus(); } };
+$('#homeSignIn').onclick = () => { if (serverMode) { if (!signedIn()) pullNow(); } else { manual = true; renderAll(); $('#firstClass')?.focus(); } };
 $('#homeSample').onclick = enterDemo;
 $('#homeManual').onclick = () => { manual = true; renderAll(); $('#firstClass')?.focus(); };
 $('#demoExit').onclick = () => { exitDemo(); if (isHome()) location.href = '/'; };
 $('#demoSignIn').textContent = serverMode ? 'Sign in with your account' : 'Use my own grades';
-$('#demoSignIn').onclick = () => { exitDemo(); if (serverMode) pullNow(); else { manual = true; renderAll(); } };
+$('#demoSignIn').onclick = () => { exitDemo(); if (serverMode) { if (!signedIn()) pullNow(); } else { manual = true; renderAll(); } };
 // Signing out always forgets the login. The grades stay unless "Delete my data from this device" is ticked.
 function askSignOut() {
   const d = $('#signOutDlg');
@@ -2882,9 +2908,9 @@ function maybeTour() {
   } catch (e) {}
 }
 
-// Started from the home page (/): ?start=signin, sample or manual. Opening /dashboard with
+// Started from the home page (/): /sample, or ?start=signin or manual (?start=sample still works). Opening /dashboard with
 // nothing saved on this device goes back to the home page.
-const startParam = new URLSearchParams(location.search).get('start');
+const startParam = /^\/sample\/?$/.test(location.pathname) ? 'sample' : new URLSearchParams(location.search).get('start');
 if (startParam) history.replaceState(null, '', location.pathname + location.hash);
 if (!['signin', 'sample', 'manual'].includes(startParam) && !state.classes.length && !(sky && Array.isArray(sky.classes) && sky.classes.length)) {
   location.replace('/');

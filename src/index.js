@@ -68,6 +68,8 @@ export default {
       return json(await doClassInfo(body));
     }
     if (url.pathname === '/api/defaults') return json(districtDefaults(env));
+    // The sample student: the dashboard page, which checks its own address.
+    if (/^\/sample\/?$/.test(url.pathname)) return env.ASSETS.fetch(new Request(new URL('/dashboard', url), request));
     return env.ASSETS.fetch(request);
   },
 };
