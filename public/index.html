@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<script>document.documentElement.classList.add('js')</script>
 <script>try{var t=localStorage.getItem('mygrades.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <title>My Grades · Your Skyward grades, made easier to read</title>
 <meta name="description" content="Pull your Skyward grades, try what-if scores, see what you need on the next test, and work out your GPA. Your data stays in your browser.">
@@ -22,6 +23,11 @@ a:focus-visible{outline:3px solid var(--ring);outline-offset:2px;border-radius:6
 /* Navigation: a translucent bar the page scrolls under */
 nav{display:flex;align-items:center;gap:22px;height:52px;position:sticky;top:0;z-index:10}
 nav::before{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background:var(--mat);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:inset 0 -.5px 0 var(--sep)}
+nav{transition:color .3s}
+nav::before{transition:background-color .4s}
+nav.dark::before{background:rgba(22,22,23,.8)}
+nav.dark .brand{color:#f5f5f7!important}
+nav.dark a:not(.brand):not(.navcta){color:#98989d}
 nav .brand{font-weight:600;font-size:17px;letter-spacing:-.022em;margin-right:auto;display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none}
 .brand i{width:26px;height:26px;border-radius:7px;background:linear-gradient(180deg,#2b8cff,var(--accent));color:#fff;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;letter-spacing:-.02em;box-shadow:inset 0 .5px 0 rgba(255,255,255,.3)}
 .brand i svg{width:100%;height:100%;display:block}
@@ -33,49 +39,129 @@ nav a.navcta{color:var(--accent);font-weight:500}
 .btn:active{transform:scale(.97);transition-duration:.08s}
 .btn.primary{background:var(--accent);color:var(--accent-ink);box-shadow:none}
 .btn.primary:hover{filter:brightness(1.08)}
-.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;padding-top:72px;padding-bottom:64px}
-.hero h1{font-size:56px;line-height:1.05;letter-spacing:-.035em;margin:0 0 18px;font-weight:700}
-.lede{font-size:21px;line-height:1.38;letter-spacing:-.01em;color:var(--muted);max-width:540px;margin:0}
-.cta{display:flex;gap:12px;flex-wrap:wrap;margin:30px 0 12px}
-.cta-alt{font-size:15px;color:var(--muted)}
+.btn{white-space:nowrap}
+.cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:28px 0 0}
+.cta-alt{font-size:15px;color:var(--muted);margin-top:12px}
 .welcome{font-size:15px;color:var(--good);font-weight:600;margin:0 0 10px}
-.mock{position:relative;background:var(--card);border-radius:18px;padding:40px 16px 16px;box-shadow:0 0 0 .5px var(--sep),0 24px 60px rgba(0,0,0,.12);font-size:15px}
-/* window controls, so the sample reads as an app window */
-.mock::before{content:"";position:absolute;top:15px;left:16px;width:12px;height:12px;border-radius:50%;background:#ff5f57;box-shadow:20px 0 #febc2e,40px 0 #28c840}
-.mhead{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600;margin:0 10px 8px}
-.mtag{font-size:11px;font-weight:600;color:var(--wi);background:var(--wi-bg);border-radius:999px;padding:1px 8px;text-transform:none;letter-spacing:0}
-.mrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px}
-.mrow.act{background:var(--chip)}
-.mrow span:first-child{flex:1}
-.mval{font-variant-numeric:tabular-nums;font-weight:600;font-size:13px;padding:2px 9px;border-radius:999px;background:var(--fill)}
-.mrow.act .mval{background:var(--card)}
-.good{color:var(--good)}.warn{color:var(--warn)}.ok{color:var(--ok)}
-.mgpa{display:flex;gap:28px;border-top:1px solid var(--line);margin-top:10px;padding:14px 10px 2px}
-.mgpa div{font-size:12px;color:var(--muted);letter-spacing:0}
-.mgpa b{display:block;font-family:ui-rounded,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:28px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.privacybox{display:flex;gap:16px;align-items:flex-start;background:var(--card);border-radius:18px;padding:22px 24px;margin:0 0 64px;box-shadow:var(--shadow)}
-.privacybox svg{flex:none;width:42px;height:42px;padding:8px;border-radius:11px;color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}
-.privacybox h2{margin:0 0 4px;font-size:19px;font-weight:600}
-.privacybox p{margin:0;color:var(--muted);font-size:15px;letter-spacing:-.01em}
-h2.sec{font-size:32px;line-height:1.1;letter-spacing:-.03em;margin:0 0 20px;font-weight:700}
-.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:72px}
-.feature{background:var(--card);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
-.feature .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;margin-bottom:14px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
-.feature h3{font-size:17px;font-weight:600;margin:0 0 4px}
-.feature p{margin:0;font-size:15px;color:var(--muted);letter-spacing:-.01em}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:0 0 72px;padding:0;list-style:none;counter-reset:s}
-.steps li{counter-increment:s;background:var(--card);border-radius:18px;padding:22px;font-size:15px;color:var(--muted);box-shadow:var(--shadow);letter-spacing:-.01em}
-.steps li::before{content:counter(s);display:flex;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:14px;align-items:center;justify-content:center;margin-bottom:12px}
-.steps b{display:block;color:var(--ink);font-size:17px;font-weight:600;margin-bottom:2px}
+.good{color:var(--good)}.warn{color:var(--warn)}.ok{color:var(--ok)}.wi{color:var(--wi)}
+:root{--bad:#d70015}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bad:#ff453a}}
+:root[data-theme=dark]{--bad:#ff453a}
+
+/* ---------- The scroll show: one pinned stage. Scroll position drives everything in it. ---------- */
+.show{position:relative;margin-top:-52px}
+.js .show{height:920vh;height:920svh}
+.stage{position:relative;overflow:hidden;padding-top:52px}
+.js .stage{position:sticky;top:0;height:100vh;height:100svh}
+.night{position:absolute;inset:0;background:#000;opacity:0}
+.herotxt,.cap{text-align:center;padding:0 24px;width:100%}
+.js .herotxt{position:absolute;left:0;top:calc(52px + 7svh);z-index:2}
+h1{font-size:clamp(44px,8.2vw,104px);line-height:1;letter-spacing:-.045em;font-weight:700;margin:0 0 .22em}
+.lede{font-size:clamp(18px,2vw,24px);line-height:1.35;letter-spacing:-.015em;color:var(--muted);margin:0}
+.cap{margin:48px 0}
+.js .cap{position:absolute;left:0;top:calc(52px + 5svh);margin:0;opacity:0;z-index:2;pointer-events:none}
+.herotxt *,.cap *,.say h2{text-wrap:balance}
+.cap h2{font-size:clamp(34px,min(5.4vw,7.4svh),68px);line-height:1.04;letter-spacing:-.04em;font-weight:700;margin:0 0 .18em}
+.cap p{font-size:clamp(17px,1.7vw,21px);line-height:1.35;letter-spacing:-.012em;color:var(--muted);margin:0}
+.cap.oncap-night h2{color:#f5f5f7}.cap.oncap-night p{color:#98989d}
+html:not(.js) .cap.oncap-night h2{color:inherit}
+
+/* The device. --w/--h: the screen's own layout size; JS scales it to fit. */
+.persp{perspective:1800px;--w:1000;--h:610;--dw:min(90vw,1120px,calc((100svh - 290px)*1.64));width:var(--dw);margin:0 auto}
+.js .persp{position:absolute;left:50%;top:calc(52px + 5svh + clamp(120px,15.5svh,170px));margin-left:calc(var(--dw)/-2)}
+.device{position:relative;aspect-ratio:var(--w)/var(--h);transform-origin:50% 40%;will-change:transform}
+.bezel{position:absolute;inset:0;border-radius:calc(var(--dw)*.02);background:#0b0b0c;box-shadow:0 0 0 2px #4a4a4d,inset 0 0 0 1px #000,0 50px 110px rgba(0,0,0,.3),0 12px 30px rgba(0,0,0,.16)}
+.screen{position:absolute;inset:calc(var(--dw)*.0095);border-radius:calc(var(--dw)*.0115);overflow:hidden;background:var(--bg)}
+.cam{position:absolute;left:0;top:0;width:calc(var(--w)*1px);height:calc(var(--h)*1px);transform-origin:0 0;font-size:15px;line-height:1.47;letter-spacing:-.01em;will-change:transform}
+
+/* Inside the screen: the dashboard */
+.abar{position:absolute;left:0;right:0;top:0;height:50px;display:flex;align-items:center;gap:9px;padding:0 18px;font-weight:600;background:var(--card);box-shadow:inset 0 -1px 0 var(--line)}
+.abar .abtn{margin-left:auto;background:var(--accent);color:#fff;border-radius:9px;padding:5px 13px;font-size:13px}
+.aside{position:absolute;left:0;top:50px;bottom:0;width:262px;padding:18px 12px;background:var(--card);border-right:1px solid var(--line)}
+.aside h6,.sec6{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;margin:0 10px 6px}
+.al{display:flex;gap:10px;padding:4px 10px 16px;line-height:1.35}
+.al i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--bad);margin-top:7px}
+.al small{display:block;font-size:12px;color:var(--muted)}
+.ar{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;margin-bottom:2px;transition:background-color .3s}
+.ar span:first-child{flex:1;white-space:nowrap}
+.ar.on{background:var(--fill)}
+.pill{font-variant-numeric:tabular-nums;font-weight:600;font-size:13px;padding:2px 9px;border-radius:999px;background:var(--fill)}
+.pane{position:absolute;left:262px;right:0;top:50px;bottom:0;padding:24px 28px;background:var(--bg)}
+.pane h4{font-size:28px;line-height:1.2;letter-spacing:-.025em;font-weight:700;margin:0 0 16px}
+.acard{background:var(--card);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
+.gcard{display:flex;align-items:flex-end;margin-bottom:14px}
+.lbl{font-size:13px;color:var(--muted)}
+.gnum{font-family:ui-rounded,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:56px;line-height:1.1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.gnum small{font-size:26px;color:var(--muted);margin-left:8px;letter-spacing:0}
+.sww{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:600}
+.sw{position:relative;width:44px;height:26px;border-radius:99px;background:rgba(120,120,128,.26);transition:background-color .3s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .35s var(--ease)}
+.sww.on .sw{background:var(--wi)}.sww.on .sw::after{transform:translateX(18px)}
+.slot{position:relative}
+.slot>*{position:absolute;left:0;right:0;top:0}
+.at{display:flex;padding:9px 6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.at:first-of-type{border-top:0}
+.at span:first-child{flex:1}
+.at.hot{border-radius:10px;border-color:transparent}
+.slot.try .at.hot{color:var(--wi);background:var(--wi-bg)}
+.at b{min-width:74px;text-align:right}
+.needrow{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.track{height:6px;border-radius:9px;background:var(--fill);margin-top:16px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--ink);border-radius:9px;transform-origin:0 50%}
+.rings{display:flex;justify-content:space-between;text-align:center;padding:24px 22px}
+.ring{position:relative;width:178px}
+.ring svg{display:block;width:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9;stroke:var(--line)}
+.ring .miss{stroke:var(--bad)}.ring .got{stroke:var(--good)}
+.ring .c{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;display:grid;place-content:center}
+.ring .c b{font-family:ui-rounded,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:40px;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ring .c small{font-size:12px;color:var(--muted)}
+.ring>div:last-child{margin-top:12px;font-size:14px}
+.sem{margin-top:14px}
+.mask{display:inline-block}
+.hid .mask:not(.lit){filter:blur(7px);color:var(--muted);opacity:.75}
+.hid .ring:not(.lit) .got,.hid .ring:not(.lit) .miss{stroke:var(--line)}
+.torch{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at var(--tx,50%) var(--ty,50%),rgba(255,236,170,.14) 0,rgba(255,236,170,.06) 80px,rgba(0,0,0,.35) 135px,rgba(0,0,0,.72) 260px)}
+html:not(.js) .paneGpa,html:not(.js) .need{display:none}
+html:not(.js) .stage{padding:100px 0 60px}
+
+/* Below the show */
+.say{max-width:980px;margin:0 auto;padding:22vh 24px 0}
+.say h2{font-size:clamp(36px,6.4vw,80px);line-height:1.06;letter-spacing:-.042em;font-weight:700;margin:0 0 32px}
+.say h2 span{opacity:var(--o,1)}
+.say details{font-size:15px;color:var(--muted);letter-spacing:-.01em}
+.say summary{color:var(--accent);cursor:pointer;width:fit-content}
+.say details p{max-width:640px}
+.end{text-align:center;padding:26vh 24px 24vh}
+.end svg{width:clamp(96px,12vw,148px);height:auto;margin-bottom:28px}
+.end h2{font-size:clamp(40px,7vw,88px);line-height:1.02;letter-spacing:-.045em;font-weight:700;margin:0}
+
+@media (max-width:700px){
+  .persp{--w:390;--h:520;--dw:min(88vw,400px,calc((100svh - 270px)*.75))}
+  .js .persp{top:calc(52px + 4svh + 148px)}
+  .js .herotxt{top:calc(52px + 5svh)}
+  .js .cap{top:calc(52px + 4svh)}
+  .bezel{border-radius:calc(var(--dw)*.085)}
+  .screen{inset:calc(var(--dw)*.02);border-radius:calc(var(--dw)*.068)}
+  .aside{width:100%;border:0}
+  .pane{left:0;padding:20px 18px}
+  .acard{padding:16px}
+  .gnum{font-size:46px}
+  .ring{width:132px}.ring .c b{font-size:30px}.ring .c small{font-size:11px}.ring>div:last-child{margin-top:6px}
+  .rings{padding:16px;flex-wrap:wrap;justify-content:space-evenly;gap:10px}
+  .sem{display:none}
+  nav{font-size:13px}
+}
+@media (max-width:480px){nav a.hide-xs{display:none}.cta{flex-direction:column;align-items:center}}
+@media (max-height:560px){.js .cap p,.js .cta-alt{display:none}}
 footer{margin-top:auto;border-top:1px solid var(--line);padding-top:18px;padding-bottom:24px;display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);letter-spacing:0}
 footer a{font-size:12px}
 footer .sp{margin-right:auto}
 footer.wrap{padding-top:18px;padding-bottom:24px}
-@media (max-width:820px){.hero{grid-template-columns:1fr;gap:36px;padding-top:32px}.hero h1{font-size:40px}.lede{font-size:19px}h2.sec{font-size:28px}}
-@media (max-width:640px){.wrap{padding:0 16px}nav{gap:16px}nav a.hide-sm{display:none}.hero h1{font-size:36px}}
+@media (max-width:640px){.wrap{padding:0 16px}nav{gap:16px}nav a.hide-sm{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}.btn:active{transform:none}}
 @media (prefers-reduced-transparency:reduce){nav::before{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
-@media (prefers-contrast:more){:root{--line:#8e8e93;--sep:#8e8e93}.feature,.steps li,.privacybox{box-shadow:0 0 0 1px var(--line)}}
+@media (prefers-contrast:more){:root{--line:#8e8e93;--sep:#8e8e93}.acard{box-shadow:0 0 0 1px var(--line)}}
 </style>
 </head>
 <body>
@@ -83,59 +169,60 @@ footer.wrap{padding-top:18px;padding-bottom:24px}
   <a class="brand" href="/"><i aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M26.9 51.7 41.2 66 73.1 34M57.1 34h16v16" fill="none" stroke="currentColor" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>My Grades</a>
   <a href="/schedule">Bell schedule</a>
   <a href="/privacy">Privacy</a>
-  <a href="/terms">Terms</a>
+  <a class="hide-xs" href="/terms">Terms</a>
   <a class="hide-sm" href="https://github.com/bensbeans6342/my-grades/" target="_blank" rel="noopener">Source code</a>
   <a class="navcta" href="/dashboard?start=signin" id="navDash">Sign in</a>
 </nav>
 
 <main>
-  <section class="wrap hero">
-    <div>
-      <p class="welcome" id="welcome" hidden>Your grades are saved on this device.</p>
-      <h1>Your Skyward grades, made easier to read.</h1>
-      <p class="lede">Pull your grades from Skyward, see every class at a glance, try what-if scores, find out what you need on the next test, and work out your GPA.</p>
-      <div class="cta">
-        <a class="btn primary" id="ctaMain" href="/dashboard?start=signin">Sign in with ClassLink</a>
-        <a class="btn" href="/dashboard?start=sample">Look at a sample student</a>
+  <section class="show" id="show">
+    <div class="stage">
+      <div class="night" id="night"></div>
+      <div class="herotxt" id="hero">
+        <p class="welcome" id="welcome" hidden>Your grades are saved on this device.</p>
+        <h1>See where you stand.</h1>
+        <p class="lede">Your Skyward grades, made easier to read.</p>
+        <div class="cta">
+          <a class="btn primary" id="ctaMain" href="/dashboard?start=signin">Sign in with ClassLink</a>
+          <a class="btn" href="/dashboard?start=sample">Look at a sample student</a>
+        </div>
+        <div class="cta-alt" id="ctaAlt">Or <a href="/dashboard?start=manual">type in grades by hand</a>.</div>
       </div>
-      <div class="cta-alt" id="ctaAlt">Or <a href="/dashboard?start=manual">type in grades by hand</a>.</div>
-    </div>
-    <div class="mock" aria-hidden="true">
-      <div class="mhead"><span>Classes</span><span class="mtag">sample</span></div>
-      <div class="mrow act"><span>AP Human Geography</span><span class="mval good">90.30</span></div>
-      <div class="mrow"><span>English II Honors</span><span class="mval warn">78.40</span></div>
-      <div class="mrow"><span>Algebra II</span><span class="mval ok">81.79</span></div>
-      <div class="mrow"><span>Chemistry</span><span class="mval good">91.90</span></div>
-      <div class="mrow"><span>Spanish II</span><span class="mval good">95.37</span></div>
-      <div class="mgpa"><div>Ranking GPA<b>3.73</b></div><div>Unweighted Cumulative GPA<b>3.44</b></div></div>
+      <div class="cap"><h2>Every class. One look.</h2><p>Grades and missing work, side by side.</p></div>
+      <div class="cap"><h2>What if you turned it in?</h2><p>Try any score. Your real grade won’t change.</p></div>
+      <div class="cap"><h2>Know the number.</h2><p>Pick a grade. See the score that gets you there.</p></div>
+      <div class="cap"><h2>Your GPA, worked out.</h2><p>Ranking, unweighted and weighted.</p></div>
+      <div class="cap oncap-night"><h2>For your eyes only.</h2><p>Incognito mode hides every grade.</p></div>
+
+      <div class="persp" id="persp" aria-hidden="true"><div class="device" id="device"><div class="bezel"></div><div class="screen" id="screen"><div class="cam" id="cam">
+        <div class="pane" id="paneEng">
+          <h4>English II Honors</h4>
+          <div class="acard gcard"><div><div class="lbl" id="glbl">Current grade</div><div class="gnum warn" id="gnum"><span id="gv">78.40%</span><small id="gl">C</small></div></div><div class="sww" id="sww"><span class="sw"></span>What-if</div></div>
+          <div class="slot" id="slot">
+            <div class="acard" id="work"><div class="at"><span>Annotations</span><b>10 / 10</b></div><div class="at"><span>Socratic seminar</span><b>18 / 20</b></div><div class="at"><span>Vocab quiz 4</span><b>7 / 10</b></div><div class="at hot"><span>Reading journal</span><b id="rj">0 / 10</b></div></div>
+            <div class="acard need" id="need"><div class="needrow"><div><div class="lbl">To get</div><div class="gnum" id="ntgt">80%</div></div><div><div class="lbl">Next major grade</div><div class="gnum" id="nneed">92</div></div></div><div class="track"><i id="nbar"></i></div></div>
+          </div>
+        </div>
+        <div class="pane paneGpa" id="paneGpa"><h4>GPA calculator</h4><div class="acard rings"><div class="ring" data-v="3.73" data-of="5" data-max="4.38"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle class="miss" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="87.6 100"/><circle class="got" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="74.6 100"/></svg><div class="c"><b class="mask">3.73</b><small>out of 5.00</small></div><div>Ranking</div></div><div class="ring" data-v="3.44" data-of="4" data-max="4.0"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle class="miss" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="100.0 100"/><circle class="got" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="86.0 100"/></svg><div class="c"><b class="mask">3.44</b><small>out of 4.00</small></div><div>Unweighted</div></div><div class="ring" data-v="3.74" data-of="5" data-max="4.3"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle class="miss" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="86.0 100"/><circle class="got" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="74.8 100"/></svg><div class="c"><b class="mask">3.74</b><small>out of 5.00</small></div><div>Weighted</div></div></div><div class="acard sem"><div class="at"><span>AP Human Geography</span><b><span class="mask">92</span></b><b><span class="mask">4.6</span></b></div><div class="at"><span>English II Honors</span><b><span class="mask">83.5</span></b><b><span class="mask">3.7</span></b></div><div class="at"><span>Chemistry</span><b><span class="mask">91.5</span></b><b><span class="mask">3.6</span></b></div></div></div>
+        <div class="aside" id="aside"><h6>Alerts</h6><div class="al"><i></i><div>Reading journal<small>English II Honors · missing</small></div></div><h6>Classes</h6><div class="ar" data-r="0"><span>GPA calculator</span><span class="pill ok"><span class="mask" data-n="3.73">3.73</span></span></div><div class="ar" data-r="1"><span>AP Human Geography</span><span class="pill good"><span class="mask" data-n="90.30">90.30</span></span></div><div class="ar" data-r="2"><span>English II Honors</span><span class="pill warn"><span class="mask" data-n="78.40">78.40</span></span></div><div class="ar" data-r="3"><span>Algebra II</span><span class="pill ok"><span class="mask" data-n="81.79">81.79</span></span></div><div class="ar" data-r="4"><span>Chemistry</span><span class="pill good"><span class="mask" data-n="91.90">91.90</span></span></div><div class="ar" data-r="5"><span>Spanish II</span><span class="pill good"><span class="mask" data-n="95.37">95.37</span></span></div></div>
+        <div class="abar brand"><i><svg viewBox="0 0 100 100"><path d="M26.9 51.7 41.2 66 73.1 34M57.1 34h16v16" fill="none" stroke="#fff" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>My Grades<span class="abtn">Pull from Skyward</span></div>
+        <div class="torch" id="torch"></div>
+      </div></div></div></div>
     </div>
   </section>
 
-  <section class="wrap">
-    <div class="privacybox">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-      <div>
-        <h2>Your data stays on this device</h2>
-        <p>Your grades are stored only in this browser's local storage, with no copy on the server. The only things saved there are the GPA level you pick for each class and the school and lunch you pick for the bell schedule, so they follow you to other devices, and when your grades were last requested and pulled, under a scrambled code made from your username. Your ClassLink password is passed through only to sign in for the pull you start, then dropped. <a href="/privacy">Read the privacy policy</a>.</p>
-      </div>
-    </div>
+  <section class="say">
+    <h2 id="say">Your grades stay in this browser. Your password is never kept on a server.</h2>
+    <details><summary>What gets saved</summary><p>Your grades are stored only in this browser's local storage, with no copy on the server. The only things saved there are the GPA level you pick for each class and the school and lunch you pick for the bell schedule, so they follow you to other devices, and when your grades were last requested and pulled, under a scrambled code made from your username. Your ClassLink password is passed through only to sign in for the pull you start, then dropped. <a href="/privacy">Read the privacy policy</a>.</p></details>
+  </section>
 
-    <h2 class="sec">What you can do</h2>
-    <div class="features">
-      <div class="feature" style="--c:var(--accent)"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h.01M7 12h.01M7 15h.01M10.5 9H17M10.5 12H17M10.5 15H17"/></svg></span><h3>Every class at a glance</h3><p>Each class's grade, Skyward's grade for every grading period, and any missing assignments.</p></div>
-      <div class="feature" style="--c:var(--indigo)"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20V11M12 20V4M18 20v-6"/></svg></span><h3>Major and minor grades</h3><p>Assignments split into major and minor grades, each with its own weight and grade.</p></div>
-      <div class="feature" style="--c:var(--wi)"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><h3>What-if scores</h3><p>Change a score or add a pretend assignment and watch your grade move. Your real grade doesn't change.</p></div>
-      <div class="feature" style="--c:var(--warn)"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg></span><h3>What do I need?</h3><p>Pick a target grade and see the score you need on the next assignment to get there.</p></div>
-      <div class="feature" style="--c:var(--good)"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg></span><h3>GPA calculator</h3><p>Ranking, weighted cumulative and unweighted cumulative GPA by the district's rules, plus the highest each could be.</p></div>
-      <div class="feature" style="--c:var(--teal)"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c5 0 9 5 9 7 0 .9-.7 2.3-2 3.6M6.6 6.6C4.4 8 3 10.2 3 12c0 2 4 7 9 7 1.8 0 3.4-.6 4.8-1.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></span><h3>Incognito mode</h3><p>Hide every grade behind a blurred number when someone's looking over your shoulder.</p></div>
+  <section class="end" id="end">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="ig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b8cff"/><stop offset="1" stop-color="#0071e3"/></linearGradient></defs><rect width="100" height="100" rx="22.5" fill="url(#ig)"/><path d="M26.9 51.7 41.2 66 73.1 34" fill="none" stroke="#fff" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round" id="tick" pathLength="1" stroke-dasharray="1 1.2"/><path d="M57.1 34h16v16" fill="none" stroke="#fff" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round" id="tip"/></svg>
+    <h2>Take a look.</h2>
+    <div class="cta">
+      <a class="btn primary ctaMain2" href="/dashboard?start=signin">Sign in with ClassLink</a>
+      <a class="btn" href="/dashboard?start=sample">Look at a sample student</a>
     </div>
-
-    <h2 class="sec">How it works</h2>
-    <ol class="steps">
-      <li><b>Sign in</b>Use your ClassLink username and password. The district settings are already filled in.</li>
-      <li><b>Pull your grades</b>The site signs in to Skyward for you and reads your classes and assignments.</li>
-      <li><b>Look around</b>Everything is saved in this browser. Next time, go straight to <a href="/dashboard">your dashboard</a>.</li>
-    </ol>
   </section>
 </main>
 
@@ -155,10 +242,121 @@ footer.wrap{padding-top:18px;padding-bottom:24px}
   if (!has) return;
   document.getElementById('welcome').hidden = false;
   const main = document.getElementById('ctaMain');
-  main.textContent = 'Open your dashboard'; main.href = '/dashboard';
+  for (const a of [main, document.querySelector('.ctaMain2')]) { a.textContent = 'Open your dashboard'; a.href = '/dashboard'; }
   const nav = document.getElementById('navDash');
   nav.textContent = 'Dashboard'; nav.href = '/dashboard';
   document.getElementById('ctaAlt').hidden = true;
+})();
+</script>
+<script>
+// The scroll show. Scroll position (in screen heights) sets every value directly, so it runs
+// backwards as smoothly as forwards. Grades are the sample student's, worked out as the dashboard does.
+(() => {
+  const $ = id => document.getElementById(id);
+  const calm = matchMedia('(prefers-reduced-motion:reduce)'), small = matchMedia('(max-width:700px)');
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const seg = (x, a, b) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const mix = (a, b, t) => a + (b - a) * t;
+  const show = $('show'), caps = [...document.querySelectorAll('.cap')], screen = $('screen'), cam = $('cam');
+  const rows = [...document.querySelectorAll('.ar')], rings = [...document.querySelectorAll('.ring')], masks = [...document.querySelectorAll('.mask')];
+  const START = [.8, 2.2, 3.7, 5.2, 6.6];            // where each scene begins, in screen heights
+  // Where the camera looks in each scene (x, y on the 1000×610 screen, zoom), and how the device is turned
+  const VIEW = [[0, 0, 1, 0], [0, 260, 1.45, 9], [1000, 275, 1.355, -7], [1000, 275, 1.355, 6], [1000, 275, 1.355, -5], [500, 305, 1, 0]];
+  let vh = 1, top = 0, W = 1000, H = 610, fit = 1, sw = 1, sh = 1, words = [], boxes = [], ringAt = [];
+
+  const say = $('say');
+  say.innerHTML = say.textContent.split(' ').map(w => `<span>${w}</span>`).join(' ');
+  words = [...say.children];
+
+  // Position of el inside the screen layout, ignoring the camera
+  const place = el => { let x = el.offsetWidth / 2, y = el.offsetHeight / 2; for (let e = el; e && e !== cam; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return [x, y]; };
+  function measure() {
+    vh = document.querySelector('.stage').offsetHeight; top = show.offsetTop;
+    W = small.matches ? 390 : 1000; H = small.matches ? 520 : 610;
+    sw = screen.clientWidth; sh = screen.clientHeight; fit = Math.max(sw / W, sh / H);
+    boxes = masks.map(m => [m, ...place(m)]); ringAt = rings.map(x => place(x.querySelector('.c')));
+  }
+  const letter = g => g >= 90 ? 'A' : g >= 80 ? 'B' : 'C';
+  const text = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+  const see = (el, o) => { el.style.opacity = o; el.style.visibility = o < .01 ? 'hidden' : 'visible'; };
+
+  function draw(s) {
+    const still = calm.matches, phone = small.matches;
+    // Hero text leaves, device rises and lies flat to the viewer
+    const h = seg(s, .05, .5); see($('hero'), 1 - h);
+    if (!still) $('hero').style.transform = `translateY(${-h * 60}px) scale(${1 - h * .06})`;
+    caps.forEach((c, i) => {
+      const a = seg(s, START[i], START[i] + .25), b = i < 4 ? seg(s, START[i + 1] - .25, START[i + 1]) : 0;
+      c.style.opacity = a * (1 - b);
+      c.style.transform = still ? '' : `translateY(${(1 - a) * 36 - b * 36}px)`;
+    });
+    // Blend the camera between scenes
+    let v = VIEW[0].slice();
+    START.forEach((t, i) => { const k = seg(s, t - .4, t + .4); v = v.map((n, j) => mix(n, VIEW[i + 1][j], k)); });
+    let [cx, cy, z, ry] = v;
+    if (still || phone) { z = 1; cx = cy = 0; }
+    const Z = fit * z;
+    cam.style.transform = `translate(${clamp(sw / 2 - cx * Z, sw - W * Z, 0)}px,${clamp(sh / 2 - cy * Z, sh - H * Z, 0)}px) scale(${Z})`;
+    const r = seg(s, 0, 1);
+    const drop = phone ? .34 : .27;
+    $('device').style.transform = still ? `translateY(${(1 - r) * vh * drop}px)`
+      : `translateY(${(1 - r) * vh * drop}px) rotateX(${(1 - r) * 38}deg) rotateY(${phone ? ry * .6 : ry}deg) scale(${mix(.9, 1, r) + Math.sin(clamp((s - 6.6) / .8) * Math.PI) * -.03})`;
+
+    // 1. Classes: which one is selected
+    rows.forEach((el, i) => {
+      el.classList.toggle('on', s >= 4.9 ? i === 0 : s >= 1.9 && i === 2);
+    });
+    // 2. What-if: the missing reading journal goes from 0 to 10
+    const rj = Math.round(10 * clamp((s - 2.65) / .75)), wi = s > 2.4 && s < 3.5;
+    const pts = wi ? rj : 0, g = .6 * 84 + .4 * (35 + pts) * 2;
+    text($('gv'), g.toFixed(2) + '%'); text($('gl'), letter(g)); text($('rj'), pts + ' / 10');
+    text($('glbl'), wi ? 'What-if grade' : 'Current grade');
+    $('gnum').className = 'gnum ' + (wi ? 'wi' : 'warn'); $('sww').classList.toggle('on', wi); $('slot').classList.toggle('try', wi);
+    // 3. What do I need: (168 + x) / 3 majors at 60%, 70% dailies at 40%
+    const nk = seg(s, 3.55, 3.85); see($('work'), 1 - nk); see($('need'), nk);
+    const tg = 76 + Math.round(clamp((s - 4) / .75) * 4), nd = 5 * (tg - 28) - 168;
+    text($('ntgt'), tg + '%'); text($('nneed'), String(nd)); $('nbar').style.transform = `scaleX(${nd / 100})`;
+    // 4. GPA rings draw themselves
+    const gk = seg(s, 4.9, 5.2); see($('paneGpa'), gk);
+    rings.forEach((el, i) => {
+      const k = still ? 1 : seg(s, 5.15 + i * .12, 5.75 + i * .12), { v: val, of, max } = el.dataset, [, miss, got] = el.querySelectorAll('circle');
+      got.setAttribute('stroke-dasharray', `${val / of * 100 * k} 100`); miss.setAttribute('stroke-dasharray', `${max / of * 100 * k} 100`);
+      got.style.opacity = miss.style.opacity = k > 0 ? 1 : 0;
+      text(el.querySelector('b'), (val * k).toFixed(2));
+    });
+    see($('aside'), phone ? 1 - seg(s, 1.95, 2.25) : 1);
+    // 5. Lights out. The flashlight follows your scrolling.
+    const n = seg(s, 6.45, 6.85); $('night').style.opacity = n; $('torch').style.opacity = n; cam.classList.toggle('hid', n > .4);
+    document.querySelector('nav').classList.toggle('dark', n > .5 && s < 9.12);
+    const t = clamp((s - 6.9) / 1.15) * 2, [A, B, C] = ringAt, f = seg(t, .1, .9), q = seg(t, 1.1, 1.9);
+    const tx = mix(mix(A[0], B[0], f), C[0], q), ty = mix(mix(A[1], B[1], f), C[1], q);
+    $('torch').style.setProperty('--tx', tx + 'px'); $('torch').style.setProperty('--ty', ty + 'px');
+    for (const [m, x, y] of boxes) { const lit = Math.hypot(x - tx, y - ty) < 95; m.classList.toggle('lit', lit); const rg = m.closest('.ring'); if (rg) rg.classList.toggle('lit', lit); }
+  }
+
+  function below() {
+    const r = say.getBoundingClientRect(), k = clamp((innerHeight * .85 - r.top) / (innerHeight * .4 + r.height)) * (words.length + 3);
+    words.forEach((w, i) => w.style.setProperty('--o', mix(.18, 1, clamp((k - i) / 3))));
+    const e = $('end').getBoundingClientRect(), q = calm.matches ? 1 : seg((innerHeight * .95 - e.top) / innerHeight, .35, .8);
+    $('tick').style.strokeDashoffset = 1 - q; $('tick').style.opacity = q > .01 ? 1 : 0;
+    $('tip').style.opacity = seg(q, .85, 1);
+  }
+
+  // Ease toward the real scroll position, so a mouse wheel's jumps glide
+  let cur = null, last = 0, raf = 0;
+  const goal = () => clamp((scrollY - top) / vh, 0, 9.3);
+  function tick(now) {
+    const dt = Math.min(50, now - last || 16); last = now;
+    const to = goal(); if (cur === null || calm.matches) cur = to;
+    cur += (to - cur) * (1 - Math.exp(-dt / 70));
+    if (Math.abs(to - cur) < .0006) cur = to;
+    draw(cur); below();
+    raf = cur === to ? 0 : requestAnimationFrame(tick);
+  }
+  const kick = () => { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } };
+  addEventListener('scroll', kick, { passive: true });
+  addEventListener('resize', () => { measure(); kick(); });
+  measure(); kick(); addEventListener('load', () => { measure(); kick(); });
 })();
 </script>
 </body>
