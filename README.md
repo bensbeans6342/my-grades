@@ -64,6 +64,11 @@ at `/privacy` and `/terms`. The site sets no cookies; everything is in the brows
      You can also pick a term like `NW1` (default: the current, highlighted term).
 3. Wait about a minute. Your classes appear on the left.
 
+**9 weeks / Semester**: each class page has a switch for both views. The 9-weeks grade is
+Major 60% + Minor 40%. The semester grade is 1st 9 weeks 40% + 2nd 9 weeks 40% + semester
+exam 20%. In the Semester view, What-if lets you change either 9-weeks grade or the exam, and
+**Exam needed** shows the exam score each letter grade (or a goal you type) needs.
+
 **Automatic checks**: in **Update from Skyward**, tick **Check for new grades every
 15–20 minutes while this page is open** (needs **Remember my login**). Each check signs in
 and reads only the grades table (about 30–40 seconds); when something changes it fetches
