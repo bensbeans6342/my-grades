@@ -152,26 +152,6 @@ html:not(.js) .stage{padding:100px 0 60px}
   .sem{display:none}
   nav{font-size:13px}
 }
-/* First visit on a device: pick a box, win what you already had */
-.prize{border:0;border-radius:24px;padding:36px 28px 30px;width:min(460px,calc(100vw - 32px));max-height:none;overflow:visible;margin:auto;text-align:center;background:var(--card);color:var(--ink);box-shadow:0 30px 90px rgba(0,0,0,.35)}
-.prize::backdrop{background:rgba(0,0,0,.45)}
-.prize h2{font-size:30px;line-height:1.1;letter-spacing:-.035em;margin:0 0 6px;outline:0}
-.prize p{margin:0;color:var(--muted);min-height:1.47em}
-.prize .x{position:absolute;right:12px;top:12px;width:32px;height:32px;border:0;border-radius:50%;background:var(--fill);color:var(--muted);font:20px/1 system-ui;cursor:pointer}
-.boxes{display:flex;justify-content:center;gap:14px;margin:46px 0 6px}
-.boxes button{flex:0 1 112px;min-width:0;border:0;background:none;padding:6px;border-radius:16px;cursor:pointer;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s}
-.boxes svg{display:block;width:100%;overflow:visible}
-.boxes button:hover:enabled{transform:translateY(-6px)}
-.boxes button:active:enabled{transform:scale(.95)}
-.boxes button:focus-visible,.prize .x:focus-visible,.prize .btn:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
-.boxes button:disabled{cursor:default;opacity:.25}
-.boxes button.won{opacity:1;transform:scale(1.12)}
-.boxes .lid{transition:transform .6s cubic-bezier(.2,1.5,.4,1)}
-.boxes .won .lid{transform:translate(10px,-24px) rotate(24deg)}
-.prize .claim{border:0;font-family:inherit;cursor:pointer;margin-top:22px}
-.prize .claim[hidden]{display:none}
-.bit{position:absolute;width:9px;height:9px;border-radius:2px;pointer-events:none}
-@media (prefers-reduced-motion:reduce){.boxes button,.boxes button:hover:enabled,.boxes button.won{transform:none}}
 @media (max-width:480px){nav a.hide-xs{display:none}.cta{flex-direction:column;align-items:center}}
 @media (max-height:560px){.js .cap p,.js .cta-alt{display:none}}
 footer{margin-top:auto;border-top:1px solid var(--line);padding-top:18px;padding-bottom:24px;display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);letter-spacing:0}
@@ -377,59 +357,6 @@ footer.wrap{padding-top:18px;padding-bottom:24px}
   addEventListener('scroll', kick, { passive: true });
   addEventListener('resize', () => { measure(); kick(); });
   measure(); kick(); addEventListener('load', () => { measure(); kick(); });
-})();
-</script>
-<dialog class="prize" id="prize" aria-labelledby="prizeTitle">
-  <button class="x" id="prizeX" aria-label="Close">×</button>
-  <div aria-live="polite"><h2 id="prizeTitle" tabindex="-1">Pick a box.</h2><p id="prizeText">There’s a prize inside.</p></div>
-  <div class="boxes" id="boxes"></div>
-  <button class="btn primary claim" id="prizeClaim" hidden>Claim my prize</button>
-</dialog>
-
-<script>
-// First visit on this device: pick one of three boxes. Every box holds the same prize.
-(() => {
-  const PRIZE_KEY = 'mygrades.prize', $ = id => document.getElementById(id), dlg = $('prize');
-  // Only for new devices, and only if the browser can remember it was shown.
-  try {
-    if ([PRIZE_KEY, 'mygrades.v1', 'mygrades.login', 'mygrades.tourDone'].some(k => localStorage.getItem(k))) return;
-    localStorage.setItem(PRIZE_KEY, '0'); localStorage.removeItem(PRIZE_KEY);
-  } catch (e) { return; }
-  if (!dlg.showModal) return;
-  $('boxes').innerHTML = [['#0a84ff', '#ffd60a'], ['#bf5af2', '#64d2ff'], ['#ff453a', '#ffb3ad']].map(([c, r], i) => `<button aria-label="Box ${i + 1}"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="44" width="72" height="50" rx="6" fill="${c}"/><rect x="43" y="44" width="14" height="50" fill="${r}"/><rect x="14" y="44" width="72" height="7" fill="#000" opacity=".15"/><g class="lid" style="transform-origin:86px 46px"><path d="M50 28C20 30 26 4 50 26 74 4 80 30 50 28" fill="none" stroke="${r}" stroke-width="7" stroke-linejoin="round"/><rect x="8" y="28" width="84" height="18" rx="5" fill="${c}"/><rect x="43" y="28" width="14" height="18" fill="${r}"/></g></svg></button>`).join('');
-  const boxes = [...$('boxes').children];
-
-  function confetti(box) {
-    if (!dlg.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-    const b = box.getBoundingClientRect(), d = dlg.getBoundingClientRect();
-    for (let i = 0; i < 60; i++) {
-      const el = document.createElement('i');
-      el.className = 'bit';
-      el.style.cssText = `left:${b.left - d.left + b.width / 2}px;top:${b.top - d.top + b.height / 2}px;background:hsl(${i * 47} 90% 60%)`;
-      dlg.append(el);
-      const x = (Math.random() - .5) * 420, y = -80 - Math.random() * 220;
-      el.animate([
-        { transform: 'none', opacity: 1, easing: 'ease-out' },
-        { transform: `translate(${x * .7}px,${y}px) rotate(${x}deg)`, opacity: 1, offset: .4, easing: 'ease-in' },
-        { transform: `translate(${x}px,${y + 420}px) rotate(${x * 3}deg)`, opacity: 0 }
-      ], { duration: 1400 + Math.random() * 800 }).onfinish = () => el.remove();
-    }
-  }
-
-  boxes.forEach(box => box.onclick = () => {
-    $('prizeTitle').focus();
-    boxes.forEach(b => { b.disabled = true; });
-    box.classList.add('won');
-    $('prizeTitle').textContent = 'You won free access!';
-    $('prizeText').textContent = 'The site was already free. Congratulations anyway.';
-    $('prizeClaim').hidden = false;
-    try { localStorage.setItem(PRIZE_KEY, '1'); } catch (e) {}
-    confetti(box);
-  });
-  $('prizeX').onclick = $('prizeClaim').onclick = () => dlg.close();
-  dlg.onclose = () => { try { localStorage.setItem(PRIZE_KEY, '1'); } catch (e) {} };
-  dlg.showModal();
-  boxes[0].focus({ focusVisible: false });
 })();
 </script>
 </body>

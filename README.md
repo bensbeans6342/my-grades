@@ -48,8 +48,6 @@ the renamed class instead of adding a second copy.
 The site's address (`/`) is a **home page** with **Sign in with ClassLink**, **Look at a
 sample student** (a made-up student that's never saved), and **type in grades by hand**.
 If grades are already saved in the browser, it shows **Open your dashboard** instead.
-The first visit on a device opens with a pick-a-box prize (always the same joke: the site was
-already free). To see it again, remove `mygrades.prize` and the other saved data for the site.
 The grades themselves are on the **dashboard** at `/dashboard`; opening it with nothing
 saved goes back to the home page. **Sign out** (top right) forgets the login and returns to
 the home page; ticking **Delete my data from this device** also erases the grades from that browser. The privacy policy and terms are
