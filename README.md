@@ -66,6 +66,8 @@ at `/privacy` and `/terms`. The site sets no cookies; everything is in the brows
 Major 60% + Minor 40%. The semester grade is 1st 9 weeks 40% + 2nd 9 weeks 40% + semester
 exam 20%. In the Semester view, What-if lets you change either 9-weeks grade or the exam, and
 **Exam needed** shows the exam score each letter grade (or a goal you type) needs.
+The Semester view's Assignments tab lists both 9 weeks: each pull also reads the assignments
+of the semester's earlier 9 weeks, and what-if scores there change that 9 weeks's grade.
 
 **Automatic checks**: in **Update from Skyward**, tick **Check for new grades every
 15–20 minutes while this page is open** (needs **Remember my login**). Each check signs in
