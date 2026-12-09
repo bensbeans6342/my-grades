@@ -2452,6 +2452,11 @@ async function finishDirect(j, login, quick) {
     }
   }
   if (!classes.length) return { ok: false, error: "Signed in, but couldn't read the grades table.", steps: j.steps, mode: 'direct' };
+  // A class with an earlier 9 weeks grade this semester, but no link in Skyward's table to open it.
+  if (!quick && classes.some(c => (c.termGrades || []).length > 1) && !cells.some(x => String(x.key).includes('|'))) {
+    const sm = SEMS.find(s => s.parts.some(([l]) => classes.some(c => c.term === l)));
+    if (sm && sm.parts[0][0] !== classes[0].term) notes.push("Skyward's grades table had no link to the earlier 9 weeks's assignments.");
+  }
   const notes = [], errs = new Set(), unread = [];
   let read = 0, detailsHtml = null;
   if (!quick && cells.length < classes.length) {
@@ -2510,6 +2515,10 @@ async function finishDirect(j, login, quick) {
     if (errs.size) notes.push(`Couldn't find the assignment list in what Skyward sent (${[...errs].slice(0, 3).join(' / ')})`);
     if (unread.length) notes.push(`Skyward sent the assignment list for ${unread.length === 1 ? unread[0] : unread.length + ' classes'}, but this page couldn't read any assignments in it.`);
     const mainCells = cells.filter(x => !String(x.key).includes('|')).length;
+    // Earlier 9 weeks of the semester: say so when none could be read, so it's clear why they're missing.
+    const extra = cells.filter(x => String(x.key).includes('|')).length;
+    const gotExtra = classes.filter(c => c.termAssign && Object.keys(c.termAssign).length).length;
+    if (extra && !gotExtra) notes.push(`Couldn't read the earlier 9 weeks's assignments${errs.size ? '' : ' (Skyward sent nothing readable)'}.`);
     if (read < mainCells) notes.push(`Got assignments for ${read} of ${mainCells} classes.`);
     j.session = session;
   }
