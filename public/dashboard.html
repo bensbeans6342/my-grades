@@ -813,6 +813,8 @@ function wiTerm(c, label) {
   const w = c.semWi ? c.semWi[label] : undefined;
   return w !== undefined ? num(w) : termVal(c, label);
 }
+// The grade the sidebar shows for a class: semester or 9 weeks, following the view switch.
+const viewPct = c => classView === 'sem' ? semCalc(c, semOf(c), realTerm).pct : shownPct(c);
 const hasSemWi = c => !!(c.semWi && Object.keys(c.semWi).length);
 function semCalc(c, sem, get) {
   let tot = 0, w = 0, have = 0; const vals = {};
@@ -1052,8 +1054,8 @@ function renderSidebar() {
   const goalsLi = state.classes.length ? `<li data-id="${GOALS_ID}" class="${currentId === GOALS_ID ? 'active' : ''}"><span class="nm"><b>Goals</b></span></li>` : '';
   renderAlerts();
   ul.innerHTML = gpaLi + goalsLi + (state.classes.length ? state.classes.map(c => {
-    const p = shownPct(c);
-    return `<li data-id="${c.id}" class="${c.id === currentId ? 'active' : ''}"><span class="nm">${esc(c.name)}</span><span class="pill ${tone(p)}">${p == null ? '—' : p.toFixed(2)}</span></li>`;
+    const p = viewPct(c), tip = classView === 'sem' ? `${semOf(c).name} grade` : '9-weeks grade';
+    return `<li data-id="${c.id}" class="${c.id === currentId ? 'active' : ''}"><span class="nm">${esc(c.name)}</span><span class="pill ${tone(p)}" title="${tip}">${p == null ? '—' : p.toFixed(2)}</span></li>`;
   }).join('') : '<li class="empty">No classes yet</li>');
 }
 // Alerts: every missing assignment. Skyward's count can be higher than the ones it marked
