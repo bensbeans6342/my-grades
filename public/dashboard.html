@@ -487,7 +487,6 @@ details[open]>summary::before{transform:rotate(45deg)}
       <p class="lede">Pull your grades from Skyward, see every class at a glance, try what-if scores, find out what you need on the next test, and work out your ranking and cumulative GPA.</p>
       <div class="cta">
         <button class="primary" id="homeSignIn">Sign in with ClassLink</button>
-        <button id="homeSample">Look at a sample student</button>
       </div>
       <div class="cta-alt">Or <button id="homeManual">type in grades by hand</button>.</div>
       <div id="homeMsg" role="status"></div>
@@ -1324,7 +1323,6 @@ function renderMain() {
     m.innerHTML = `<div class="card empty-state">
       <h3>Add your first class</h3>
       <div class="row" style="justify-content:center;margin:14px 0 10px"><input id="firstClass" placeholder="Class name" style="width:240px"><button data-act="addFirst">Add</button></div>
-      <button class="ghost" data-act="sample">Look at a sample student</button>
     </div>`;
     return;
   }
@@ -2004,7 +2002,6 @@ main.addEventListener('click', e => {
   if (tb) { switchClassTab(tb.dataset.ctab); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, c = cur();
-  if (act === 'sample') return enterDemo();
   if (act === 'gotoMissing') return gotoMissing(c);
   if (act === 'addFirst') return addClass($('#firstClass'));
   if (act === 'copyEmail') { const T = cur() && teacherOf(cur()); if (T && T.email) { navigator.clipboard?.writeText(T.email).then(() => { b.textContent = 'Copied'; setTimeout(() => { if (b.isConnected) b.textContent = 'Copy email'; }, 1500); }).catch(() => {}); } return; }
@@ -3080,7 +3077,6 @@ if (serverMode) {
 // ---------- home screen buttons, sample banner, sign out ----------
 setBusy(false);
 $('#homeSignIn').onclick = () => { if (serverMode) { if (!signedIn()) pullNow(); } else { manual = true; renderAll(); $('#firstClass')?.focus(); } };
-$('#homeSample').onclick = enterDemo;
 $('#homeManual').onclick = () => { manual = true; renderAll(); $('#firstClass')?.focus(); };
 $('#demoExit').onclick = () => { exitDemo(); if (isHome()) location.href = '/'; };
 $('#demoSignIn').textContent = serverMode ? 'Sign in with your account' : 'Use my own grades';

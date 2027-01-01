@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add(matchMedia('(display-mode:standalone)').matches || navigator.standalone ? 'app' : 'js')</script>
 <script>try{var t=localStorage.getItem('mygrades.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <title>My Grades · Your Skyward grades, made easier to read</title>
 <meta name="description" content="Pull your Skyward grades, try what-if scores, see what you need on the next test, and work out your GPA. Your data stays in your browser.">
@@ -45,6 +45,21 @@ nav a.navcta{color:var(--accent);font-weight:500}
 .btn.primary{background:var(--accent);color:var(--accent-ink);box-shadow:none}
 .btn.primary:hover{filter:brightness(1.08)}
 .btn{white-space:nowrap}
+button.btn{font-family:inherit;letter-spacing:inherit;border:0;cursor:pointer}
+.btn[hidden],.openweb[hidden]{display:none}
+.openweb{color:var(--muted);text-decoration:none;font-size:16px;padding:10px 18px}
+#installDlg{width:min(340px,calc(100vw - 32px));border:0;border-radius:18px;padding:22px;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#installDlg::backdrop{background:rgba(0,0,0,.5)}
+#installDlg h3{margin:0 0 10px;font-size:20px;letter-spacing:-.022em}
+#installDlg ol{margin:0 0 18px;padding-left:22px;font-size:16px}
+#installDlg li{margin:6px 0}
+#installDlg .btn{width:100%;justify-content:center}
+/* Opened as the installed app: just the sign-in screen, without the demo below it */
+.app main{flex:1;display:flex;flex-direction:column;justify-content:center}
+.app .show{margin:0;padding:24px 0}
+.app footer{margin-top:0}
+.app .stage{padding:0!important}
+.app :is(.persp,.cap,.say,.end,.night){display:none!important}
 .cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:28px 0 0}
 .cta-alt{font-size:15px;color:var(--muted);margin-top:12px}
 .welcome{font-size:15px;color:var(--good);font-weight:600;margin:0 0 10px}
@@ -157,6 +172,7 @@ html:not(.js) .stage{padding:100px 0 60px}
   .sem{display:none}
   nav{font-size:13px}
 }
+nav a{white-space:nowrap}
 @media (max-width:480px){nav a.hide-xs{display:none}.cta{flex-direction:column;align-items:center}}
 @media (max-height:560px){.js .cap p,.js .cta-alt{display:none}}
 footer{margin-top:auto;border-top:1px solid var(--line);padding-top:18px;padding-bottom:24px;display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);letter-spacing:0}
@@ -173,7 +189,7 @@ footer.wrap{padding-top:18px;padding-bottom:24px}
 <nav class="wrap">
   <a class="brand" href="/"><i aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M26.9 51.7 41.2 66 73.1 34M57.1 34h16v16" fill="none" stroke="currentColor" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>My Grades</a>
   <a href="/schedule">Bell schedule</a>
-  <a href="/privacy">Privacy</a>
+  <a class="hide-xs" href="/privacy">Privacy</a>
   <a class="hide-xs" href="/terms">Terms</a>
   <a class="hide-sm" href="https://github.com/bensbeans6342/my-grades/" target="_blank" rel="noopener">Source code</a>
   <a class="navcta" href="/dashboard?start=signin" id="navDash">Sign in</a>
@@ -189,8 +205,9 @@ footer.wrap{padding-top:18px;padding-bottom:24px}
         <p class="lede">Your Skyward grades, made easier to read.</p>
         <div class="cta">
           <a class="btn primary" id="ctaMain" href="/dashboard?start=signin">Sign in with ClassLink</a>
-          <a class="btn" href="/sample">Look at a sample student</a>
-        </div>
+          <button class="btn primary install" type="button" hidden>Install App</button>
+        <a class="openweb" id="openWeb" href="/dashboard?start=signin" hidden>Open in Browser</a>
+      </div>
         <div class="cta-alt" id="ctaAlt">Or <a href="/dashboard?start=manual">type in grades by hand</a>.</div>
       </div>
       <div class="cap"><h2>Every class. One look.</h2><p>Grades and missing work, side by side.</p></div>
@@ -226,10 +243,17 @@ footer.wrap{padding-top:18px;padding-bottom:24px}
     <h2>Take a look.</h2>
     <div class="cta">
       <a class="btn primary ctaMain2" href="/dashboard?start=signin">Sign in with ClassLink</a>
+      <button class="btn primary install" type="button" hidden>Install App</button>
       <a class="btn" href="/sample">Look at a sample student</a>
     </div>
   </section>
 </main>
+
+<dialog id="installDlg" aria-labelledby="installTitle">
+  <h3 id="installTitle">Install My Grades</h3>
+  <ol id="installSteps"></ol>
+  <form method="dialog"><button class="btn primary">Done</button></form>
+</dialog>
 
 <footer class="wrap">
   <span class="sp">Not affiliated with Skyward, ClassLink or any school district. Skyward is the official record of your grades.</span>
@@ -251,12 +275,41 @@ footer.wrap{padding-top:18px;padding-bottom:24px}
   const nav = document.getElementById('navDash');
   nav.textContent = 'Dashboard'; nav.href = '/dashboard';
   document.getElementById('ctaAlt').hidden = true;
+  document.getElementById('openWeb').href = '/dashboard';
+})();
+// On a phone's browser the home page offers the app first. The installed app shows sign-in instead.
+(() => {
+  const html = document.documentElement;
+  if (html.classList.contains('app') || !matchMedia('(pointer:coarse)').matches) return;
+  const buttons = document.querySelectorAll('.install'), dlg = document.getElementById('installDlg');
+  document.getElementById('ctaMain').hidden = document.querySelector('.ctaMain2').hidden = true;
+  document.getElementById('ctaAlt').hidden = true;
+  document.getElementById('openWeb').hidden = false;
+  // Chrome on Android hands over its install prompt; other browsers need the steps.
+  let ask = null;
+  const label = t => buttons.forEach(b => { b.textContent = t; });
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; });
+  addEventListener('appinstalled', () => { ask = null; label('Installed'); });
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const steps = ios ? ['Tap the Share button.', 'Choose Add to Home Screen.', 'Tap Add.']
+    : ["Open your browser's menu (⋮ or ☰).", 'Choose Add to Home screen or Install app.', 'Already installed? Open it from your Home screen.'];
+  document.getElementById('installSteps').innerHTML = steps.map(t => `<li>${t}</li>`).join('');
+  buttons.forEach(b => {
+    b.hidden = false;
+    b.onclick = async () => {
+      if (!ask) { dlg.showModal(); return; }
+      const e = ask; ask = null;   // each prompt works once
+      e.prompt();
+      if ((await e.userChoice).outcome === 'accepted') label('Installing…');
+    };
+  });
 })();
 </script>
 <script>
 // The scroll show. Scroll position (in screen heights) sets every value directly, so it runs
 // backwards as smoothly as forwards. Grades are the sample student's, worked out as the dashboard does.
 (() => {
+  if (document.documentElement.classList.contains('app')) return;   // the installed app has no demo
   const $ = id => document.getElementById(id);
   const calm = matchMedia('(prefers-reduced-motion:reduce)'), small = matchMedia('(max-width:700px)');
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
