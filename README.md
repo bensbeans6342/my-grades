@@ -17,13 +17,13 @@ unencrypted in that browser, so only use it on a device that's yours.
 2. Go to **Workers & Pages** > **Create** > **Import a repository**.
 3. Connect GitHub if asked and allow Cloudflare to see the **my-grades** repository.
    Then pick **my-grades**.
-4. Keep the project name **my-grades** (it must match `wrangler.jsonc`), and set:
+4. Keep the project name **grades** (it must match `wrangler.jsonc`), and set:
    - Build command: `npm install`
    - Deploy command: `npx wrangler deploy`
 5. Click **Deploy** and wait a minute or two.
 
 Your page's address is shown when it's done, something like
-`https://my-grades.YOUR-NAME.workers.dev`. Bookmark it.
+`https://grades.YOUR-NAME.workers.dev`. Bookmark it.
 
 Two more things to set up:
 
@@ -164,7 +164,7 @@ screenshot of what the browser saw.
   addresses, only follows the Skyward site ClassLink opens, and only accepts requests
   from its own page.
 - Edit files here on GitHub and Cloudflare redeploys automatically.
-- To shut it down, delete the **my-grades** Worker in Cloudflare.
+- To shut it down, delete the **grades** Worker in Cloudflare.
 
 ## Files
 
