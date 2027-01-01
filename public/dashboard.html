@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="My Grades">
 <meta name="theme-color" content="#f5f5f7">
 <script src="/app.js"></script>
+<script src="/lock.js"></script>
 <style>
 :root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--muted:#6e6e73;--line:#e3e3e8;--sep:rgba(60,60,67,.2);--fill:rgba(118,118,128,.1);--fill-2:rgba(118,118,128,.18);--fill-3:rgba(120,120,128,.22);--seg:#fff;--accent:#0071e3;--accent-ink:#fff;--ring:rgba(0,113,227,.35);--chip:#e8f1fc;--good:#248a3d;--ok:#1d1d1f;--warn:#c93400;--bad:#d70015;--on:#34c759;--wi:#8944ab;--wi-bg:#f5eefa;--side:#fbfbfd;--mat:rgba(251,251,253,.78);--mat-menu:rgba(248,248,250,.84);--shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05);--pop:0 0 0 .5px rgba(0,0,0,.08),0 12px 40px rgba(0,0,0,.16);--ease:cubic-bezier(.32,.72,0,1);--hdr:56px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--muted:#98989d;--line:#38383a;--sep:rgba(84,84,88,.65);--fill:rgba(118,118,128,.2);--fill-2:rgba(118,118,128,.3);--fill-3:rgba(120,120,128,.36);--seg:#636366;--accent:#0a84ff;--accent-ink:#fff;--ring:rgba(10,132,255,.5);--chip:rgba(10,132,255,.2);--good:#30d158;--ok:#f5f5f7;--warn:#ff9f0a;--bad:#ff453a;--on:#30d158;--wi:#bf5af2;--wi-bg:#2a1f30;--side:#111113;--mat:rgba(22,22,23,.8);--mat-menu:rgba(44,44,46,.86);--shadow:none;--pop:0 0 0 .5px rgba(255,255,255,.12),0 12px 40px rgba(0,0,0,.6)}}
@@ -301,6 +302,28 @@ body.incog #profileBtn::after{content:'';position:absolute;right:-1px;top:-1px;w
 .tour-card p{margin:0 0 12px;font-size:14px;line-height:1.5;color:var(--ink)}
 .tour-card .tour-foot{display:flex;align-items:center;gap:8px}
 .tour-card .tour-count{font-size:12px;color:var(--muted);margin-right:auto}
+/* Front page (lock.js): while it's locked nothing else is drawn */
+html.locked body>:not(#lock){visibility:hidden!important}
+html.locked body>:not(#lock) *{visibility:hidden!important}
+html.locked{overflow:hidden}
+#lock{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;padding:max(13vh,60px) 24px calc(28px + env(safe-area-inset-bottom));color:#fff;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;outline:0;will-change:transform;
+  background:radial-gradient(120% 70% at 15% 0,#1d5fd0 0,transparent 60%),radial-gradient(110% 60% at 100% 45%,#6a35b8 0,transparent 62%),radial-gradient(120% 60% at 20% 105%,#0c7f78 0,transparent 60%),#0b1230;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+#lock.settle{transition:transform .45s var(--ease)}
+#lock>*{opacity:calc(1 - var(--p,0))}
+.ltime{text-align:center;font-variant-numeric:tabular-nums}
+.ltime b{display:block;font-size:clamp(76px,24vw,112px);line-height:1;font-weight:700;letter-spacing:-.045em}
+.ltime span{display:block;margin-top:8px;font-size:18px;font-weight:500;opacity:.85}
+.lmark{margin:auto 0;display:flex;align-items:center;gap:12px;font-size:20px;font-weight:600;letter-spacing:-.02em}
+.lmark svg{width:44px;height:44px}
+.lhint{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:15px;font-weight:500}
+.lhint svg{width:28px;height:28px;animation:liftup 1.9s var(--ease) infinite}
+@keyframes liftup{0%{transform:translateY(8px);opacity:0}40%{opacity:1}100%{transform:translateY(-8px);opacity:0}}
+#lock.nudge{animation:nudge .6s var(--ease)}
+@keyframes nudge{35%{transform:translateY(-46px)}}
+.lreset,.lreset:hover:not(:disabled){margin-top:14px;background:rgba(255,255,255,.16);color:#fff;font-size:14px}
+.lreset[hidden]{display:none}
+#lock:focus-visible .lhint{outline:3px solid rgba(255,255,255,.7);outline-offset:8px;border-radius:12px}
+@media (prefers-reduced-motion:reduce){.lhint svg,#lock.nudge{animation:none}}
 /* Sign-in page (/login) */
 body.home>header,body.home>.layout,body.home>.sync{display:none!important}
 #home{min-height:100vh;display:flex;flex-direction:column}
@@ -564,6 +587,7 @@ details[open]>summary::before{transform:rotate(45deg)}
     <section class="card">
       <h3>Display</h3>
       <label class="settheme"><span><b>Appearance</b><br><span class="small muted">Automatic matches your device.</span></span><select id="setTheme" aria-label="Appearance"><option value="">Automatic</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+      <label class="settheme"><span><b>Front page</b><br><span class="small muted" id="setLockNote">Covers your grades when this opens.</span></span><select id="setLock" aria-label="Front page"><option value="off">Off</option><option value="swipe">Swipe to open</option><option value="device" hidden>Swipe, then fingerprint or face</option></select></label>
       <label class="check setcheck"><input type="checkbox" id="setIncog"> <span><b>Incognito mode</b><br><span class="small muted">Blur every grade. Point at one to see it.</span></span></label>
       <label class="settheme" style="margin:14px 0 0" title="The site is saved on this device so it opens fast and offline. Your grades aren't part of it."><span><b>Saved copy</b><br><span class="small muted" id="setCopyNote"></span></span><select id="setCopy" aria-label="Saved copy"><option value="hours">Update automatically</option><option value="manual">Update only when I ask</option><option value="none">Don't save</option></select></label>
       <div class="row" id="setCopyRow" style="margin-top:8px"><label class="small muted row" id="setCopyEvery">Every <input id="setCopyHours" type="number" inputmode="numeric" min="1" max="720" step="1" style="width:76px" aria-label="Hours between updates"> hours</label><button id="setCopyNow">Update now</button></div>
@@ -1199,7 +1223,7 @@ let loginPage = false;
 const isHome = () => loginPage || (!demo && !manual && !state.classes.length);
 // Leaving the sign-in page for the dashboard. The form goes too, and the typed password with it.
 function leaveLogin() {
-  if (loginPage) { loginPage = false; setPath('/dashboard'); }
+  if (loginPage) { loginPage = false; setPath('/dashboard'); appLock.pass(); appLock.exempt(false); }
   document.title = baseTitle;
   $('#loginForm').innerHTML = '';
 }
@@ -1226,7 +1250,7 @@ function setPath(p) {
   $('.pageswitch a[aria-current=page]').setAttribute('href', p);
 }
 function enterDemo() {
-  demo = true; manual = false; viewAt = null; setDetail(false);
+  demo = true; appLock.exempt(true); manual = false; viewAt = null; setDetail(false);
   setPath('/sample');
   clearTimeout(autoTimer); autoTimer = null;   // no automatic pulls while looking at the sample
   state = sampleState(); currentId = GPA_ID; whatIf = false;
@@ -1234,7 +1258,7 @@ function enterDemo() {
 }
 function exitDemo() {
   if (!demo) return;
-  demo = false; viewAt = null; setDetail(false);
+  demo = false; appLock.exempt(false); viewAt = null; setDetail(false);
   setPath('/dashboard');
   state = load(); currentId = state.classes.length ? GPA_ID : null; whatIf = false;
   renderAll(); window.scrollTo(0, 0);
@@ -1608,6 +1632,8 @@ function renderSettings() {
   $('#setGradeNote').textContent = st.rules ? `Using the GPA rules for the ${RULES[st.rules].name}.` : '';
   $('#setIncog').checked = incogOn();
   $('#setTheme').value = document.documentElement.getAttribute('data-theme') || '';
+  $('#setLock').value = appLock.mode(); $('#setLockNote').textContent = 'Covers your grades when this opens.';
+  appLock.canDevice().then(ok => { $('#setLock option[value=device]').hidden = !ok; });
   siteCopy('status').then(paintCopy);
   renderClassSettings();
   $('#setAccountCard').hidden = demo;
@@ -1619,6 +1645,9 @@ $('#settingsView').addEventListener('change', e => {
   if (t.id === 'setGradeSel') { if (t.value) state.studentOv = { gradeLevel: +t.value }; else delete state.studentOv; save(); saveGradeLevel(); renderSidebar(); renderSettings(); }
   else if (t.id === 'setIncog') setIncog(t.checked);
   else if (t.id === 'setTheme') setTheme(t.value);
+  else if (t.id === 'setLock') {
+    appLock.set(t.value).catch(() => { $('#setLockNote').textContent = "Couldn't turn on fingerprint or face."; }).finally(() => { t.value = appLock.mode(); });
+  }
   else if (t.id === 'setCopy' || t.id === 'setCopyHours') {
     const hours = Math.min(720, Math.max(1, Math.round(+$('#setCopyHours').value) || 24));
     siteCopy('pref', { mode: $('#setCopy').value, hours }).then(paintCopy);
@@ -2959,7 +2988,7 @@ function announce(changes) {
   const short = changes.slice(0, 4).join('\n') + (changes.length > 4 ? `\n…and ${changes.length - 4} more` : '');
   $('#pullMsg').textContent = `New grades: ${changes[0]}${changes.length > 1 ? ` (+${changes.length - 1} more)` : ''}`;
   autoNote = 'New at ' + hhmm(Date.now()) + ': ' + changes.join('; ');
-  showNote('New grades', { body: short });
+  showNote('New grades', { body: appLock.on() ? 'Open My Grades to see them.' : short });
   if (document.hidden) { unseen += changes.length; document.title = `(${unseen}) ${baseTitle}`; }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { unseen = 0; document.title = baseTitle; } });
@@ -3348,7 +3377,7 @@ if (serverMode && (matchMedia('(display-mode:standalone)').matches || navigator.
 }
 if (startParam === 'login') {
   if (signedIn()) setPath('/dashboard');   // already signed in
-  else { loginPage = true; document.title = 'Sign in · My Grades'; }
+  else { loginPage = true; appLock.exempt(true); document.title = 'Sign in · My Grades'; }
 }
 renderAll();
 if (startParam === 'sample') enterDemo();

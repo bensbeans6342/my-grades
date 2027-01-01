@@ -19,6 +19,11 @@
   dark.addEventListener?.('change', paint);
   new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
+  // When the app was last on screen, for the front page (lock.js).
+  const seen = () => { try { sessionStorage.setItem('mygrades.seen', Date.now()); } catch (e) {} };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) seen(); });
+  addEventListener('pagehide', () => { if (!document.hidden) seen(); });
+
   // Android only allows notifications through the service worker; `new Notification` is the fallback.
   window.showNote = async (title, options = {}) => {
     try {
