@@ -50,7 +50,6 @@ button:disabled{opacity:.4;cursor:default}
 /* Pull cooldown: gray, filling with blue from the left as the 3 minutes run out */
 button.cooling,button.cooling:disabled{opacity:1;color:#fff;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;
   background:linear-gradient(90deg,var(--accent) 0 calc(var(--cdp,0) * 100%),#8e8e93 calc(var(--cdp,0) * 100%) 100%)}
-@media (max-width:480px){#pullBtn.cooling{font-size:12.5px;line-height:1.15;padding:4px 10px}#pullBtn.cooling .cdleft{display:block}}
 button.primary,button.primary:hover:not(:disabled){background:var(--accent);color:var(--accent-ink);font-weight:600}
 button.primary:hover:not(:disabled){filter:brightness(1.08)}
 button.ghost{background:transparent;color:var(--muted);padding:5px 9px}
@@ -143,6 +142,10 @@ col.c-cat{width:170px}
 table.atable{table-layout:fixed}
 col.c-pct{width:80px}col.c-acts{width:44px}
 .tag{white-space:nowrap}
+.slim,#pullMsgM,.mback{display:none}
+.mback,.mback:hover:not(:disabled){align-items:center;gap:8px;justify-self:start;background:none;color:var(--accent);padding:12px 16px 4px;font-weight:600}
+.mback::before{content:"";width:9px;height:9px;border:solid currentColor;border-width:2px 0 0 2px;transform:rotate(-45deg)}
+.titlerow textarea.title{flex:1;min-width:0;min-height:0;font-family:inherit;font-size:28px;font-weight:700;line-height:1.25;letter-spacing:-.025em;background:transparent;border-color:transparent;padding:2px 8px;margin-left:-8px;resize:none;overflow:hidden;field-sizing:content}
 .catgroup+.catgroup{margin-top:18px}
 #settingsView[hidden],#main[hidden]{display:none!important}
 .pwbox{position:relative}
@@ -205,6 +208,14 @@ tr.hypo td{background:var(--wi-bg)}
 .tag{display:inline-block;font-size:11px;font-weight:600;color:var(--wi);background:var(--wi-bg);border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:middle;letter-spacing:0}
 .addrow td{padding-top:10px;border-bottom:0}
 .addrow input{background:var(--fill)}
+.more{color:var(--warn);font-size:13px;margin-top:8px}
+.more>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:2px 10px}
+.more>summary::-webkit-details-marker,.more>summary::before{display:none}
+.moretog{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.moretog::after{content:'Show more'}
+.more[open] .moretog::after{content:'Show less'}
+.more p{color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere}
+#homeMsg .more>summary{justify-content:center}
 .warnline{color:var(--warn);font-size:13px;margin-top:8px}
 .result{margin-top:10px;font-size:15px}
 .result b{font-variant-numeric:tabular-nums}
@@ -353,14 +364,70 @@ body.demo #dataBox{display:none}
   header{gap:8px;padding:0 14px}
   .hwrap.hfoot{padding-top:18px;padding-bottom:22px}
   header h1,header button{white-space:nowrap}
-  #pullBtn .wide{display:none}
-  .card{overflow-x:auto;padding:14px;border-radius:14px}
-  .card table{min-width:600px}
-  .controls{margin-left:0}
-  .big .num{font-size:30px}
-  .titlerow input.title{font-size:24px}
+  .wide{display:none}.slim{display:inline}
+  header #pullMsg{display:none}
+  #pullMsgM:not(:empty){display:block;padding:8px 16px;text-align:center;border-bottom:1px solid var(--line)}
+  .pageswitch{margin-right:auto}
+  #pullBtn{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  #pullBtn.cooling{font-size:inherit;line-height:inherit;padding:7px 12px}
+  .profile{flex:none}
+  main{padding:10px 12px 40px}
+  .card{overflow-x:auto;padding:14px;border-radius:14px;margin-bottom:12px}
+  .controls{margin-left:0;width:100%;justify-content:space-between}
+  #viewAt{flex:1;min-width:0;max-width:150px;padding:5px 8px;font-size:14px}
+  .summary{gap:16px}
+  .titlerow .title{font-size:22px!important}
   .clsrow{flex-wrap:wrap;row-gap:4px}
-  .clsrow input.title{flex-basis:100%}
+  .clsrow textarea.title{flex:1 0 100%}
+  /* Tabs share the full width */
+  .ctabs:not(.vseg){width:100%}
+  .ctabs:not(.vseg) button{flex:1;padding:7px 6px}
+  /* Assignments: name, score, out of, percent */
+  table.atable.hascat{min-width:520px}
+  .atable col.c-score,.semtable col.c-score{width:62px}.atable col.c-max,.semtable col.c-max{width:58px}.atable col.c-pct{width:60px}
+  .atable:not(.hascat) col.c-acts{width:0}
+  body.wimode .atable col.c-acts{width:30px}
+  .atable td,.atable th{padding-left:3px;padding-right:3px}
+  .atable .ro{padding-left:0;padding-right:0;overflow-wrap:anywhere}
+  .atable td:first-child>.row{flex-wrap:wrap!important;gap:0 4px}
+  .atable td.num input{padding:7px 5px}
+  .atable td.pct{width:auto;font-size:14px}
+  .atable .acts button{padding:5px 4px}
+  body:not(.wimode) .atable:not(.hascat) :is(td,th):last-child{padding:0;width:0;overflow:hidden}
+  /* GPA and goals: three across, and each class is a name with its numbers under it */
+  .gpabar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px;align-items:start}
+  .gpabar .gpabox,.gpabar .goalbox{min-width:0}
+  .gpabar .lbl{font-size:12px;line-height:1.25;min-height:2.5em;display:flex;align-items:center}
+  .gpabar .gring{width:88px;height:88px;margin:4px 0}
+  .gpabar .num{font-size:22px}
+  .gpabar .gof{font-size:9px}
+  .gpabar .gpamax,.gpabar .skyline{font-size:11.5px;line-height:1.35}
+  .gpabar .ringkey{grid-column:1/-1}
+  .gpabar .goalin{flex-direction:column;gap:3px}
+  .gpabar .goalin input{width:72px}
+  .stack thead{display:none}
+  .stack,.stack tbody{display:block}
+  .stack tr{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:6px 8px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .stack tr:last-child{border-bottom:0;padding-bottom:2px}
+  .stack td,.stack td.pct{display:block;width:auto;padding:0;border:0;text-align:left;font-size:15px}
+  .stack td:first-child{grid-column:1/-1;font-weight:600}
+  .stack td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:500;color:var(--muted);line-height:1.5}
+  .gpatable.stack td input{width:100%;text-align:left;background:var(--fill)}
+  .gpadlg select{width:132px}
+  #studentBox .rules{flex-basis:100%}#studentBox select{width:100%}
+}
+/* ---------- Phones: the class list and a class are separate screens ---------- */
+@media (max-width:820px){
+  body .layout>aside{border-bottom:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  body:not(.detail):not(.onsettings):not(.noclasses) #main{display:none}
+  body.detail .layout>aside,body.noclasses .layout>aside{display:none}
+  body.detail .layout>.mback{display:flex}
+  .layout{align-content:start}
+  .classlist li{padding:12px 10px;min-height:48px}
+  .classlist li:not(:active).active{background:none}
+  .classlist li.active .pill{background:var(--fill)}
+  .classlist li[data-id]::after{content:"";flex:none;width:7px;height:7px;border:solid var(--muted);border-width:2px 2px 0 0;transform:rotate(45deg);opacity:.6}
+  body.onsettings .layout>.mback{display:none}
 }
 /* ---------- Apple-style motion, disclosure, switches ---------- */
 @keyframes fade{from{opacity:0}}
@@ -459,7 +526,7 @@ details[open]>summary::before{transform:rotate(45deg)}
 <div id="torch" aria-hidden="true"></div>
 <header>
   <h1><a href="/" style="color:inherit;text-decoration:none"><i aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M26.9 51.7 41.2 66 73.1 34M57.1 34h16v16" fill="none" stroke="currentColor" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span class="brandtxt">My Grades</span></a></h1>
-  <nav class="pageswitch" aria-label="Pages"><a href="/dashboard" aria-current="page">Grades</a><a href="/schedule">Bell schedule</a></nav>
+  <nav class="pageswitch" aria-label="Pages"><a href="/dashboard" aria-current="page">Grades</a><a href="/schedule">Bell<span class="wide"> schedule</span><span class="slim">s</span></a></nav>
   <span style="flex:1"></span>
   <span class="small muted" id="pullMsg"></span>
   <button class="primary" id="pullBtn" hidden>Pull<span class="wide"> from Skyward</span></button>
@@ -475,6 +542,7 @@ details[open]>summary::before{transform:rotate(45deg)}
     </div>
   </div>
 </header>
+<div class="small muted" id="pullMsgM" role="status"></div>
 <div class="sync" id="syncBanner" hidden></div>
 <div class="sync demo" id="demoBanner" hidden>
   <span><b>Sample student.</b> <span class="muted">Nothing here is real.</span></span>
@@ -502,6 +570,7 @@ details[open]>summary::before{transform:rotate(45deg)}
 
     <p class="legal small"><a href="/privacy">Privacy</a><span class="muted">·</span><a href="/terms">Terms</a></p>
   </aside>
+  <button class="mback" id="backToList" type="button">Classes</button>
   <main id="main"></main>
   <main id="settingsView" hidden>
     <div class="titlerow"><button class="ghost backbtn" id="closeSettings" type="button" aria-label="Back to your grades">← Back</button><input class="title" value="Settings" readonly tabindex="-1" aria-label="Settings"></div>
@@ -994,22 +1063,22 @@ function renderGPA() {
   const semTable = (sem, si) => `
   <section class="card">
     <div class="semhead"><h3>${sem.name}</h3><button data-act="gpaSettings" title="Change GPA levels and core classes">⚙ Settings</button></div>
-    <table class="gpatable">
+    <table class="gpatable stack">
       <thead><tr><th>Class</th>${sem.parts.map(([l, n]) => `<th class="num">${n}<br><span class="muted">${l}</span></th>`).join('')}<th class="num">Semester</th><th class="num" title="Weighted points, core classes only">Ranking pts</th><th class="num" title="Weighted points (from each class's level column), every class that counts">Cumulative pts</th></tr></thead>
       <tbody>${classes.map(c => `<tr data-gcid="${c.id}">
         <td>${esc(c.name)}${guessedTag(c)}</td>
         ${sem.parts.map(([l]) => {
           const ov = c.gpa && c.gpa.ov && c.gpa.ov[l] !== undefined;
           const d = defaultTerm(c, l);
-          return `<td class="num"><input data-gterm="${l}" inputmode="decimal" class="${ov ? 'gchanged' : ''}" value="${esc(ov ? c.gpa.ov[l] : (d ?? ''))}" placeholder="—" aria-label="${esc(c.name)} ${l}"></td>`;
+          return `<td class="num" data-l="${l}"><input data-gterm="${l}" inputmode="decimal" class="${ov ? 'gchanged' : ''}" value="${esc(ov ? c.gpa.ov[l] : (d ?? ''))}" placeholder="—" aria-label="${esc(c.name)} ${l}"></td>`;
         }).join('')}
-        <td class="num pct" data-gsem="${si}"></td><td class="num pct" data-gpts="${si}"></td><td class="num pct" data-gcum="${si}"></td>
+        <td class="num pct" data-l="Semester" data-gsem="${si}"></td><td class="num pct" data-l="Ranking pts" data-gpts="${si}"></td><td class="num pct" data-l="Cumul. pts" data-gcum="${si}"></td>
       </tr>`).join('') || '<tr><td colspan="7" class="muted small">No classes yet. Pull from Skyward or add a class.</td></tr>'}</tbody>
     </table>
   </section>`;
   m.innerHTML = `
-  <div class="titlerow"><input class="title" value="GPA calculator" readonly tabindex="-1" aria-label="GPA calculator"><button class="ghost" data-act="gpaReset" id="gpaReset">Reset to Skyward grades</button></div>
-  <section class="card summary">
+  <div class="titlerow"><input class="title" value="GPA calculator" readonly tabindex="-1" aria-label="GPA calculator"><button class="ghost" data-act="gpaReset" id="gpaReset">Reset<span class="wide"> to Skyward grades</span></button></div>
+  <section class="card summary gpabar">
     <div class="big gpabox"><div class="lbl" title="Weighted, core classes only">Ranking GPA</div><div class="gring" id="gpaRankRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaRank"></div><div class="gof">out of 5.00</div></div></div><div class="gpamax" id="gpaRankMax"></div><div class="skyline" id="gpaRankSems"></div></div>
     <div class="big gpabox"><div class="lbl" title="Unweighted, all classes">Unweighted Cumulative GPA</div><div class="gring" id="gpaCumRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaCum"></div><div class="gof">out of 4.00</div></div></div><div class="gpamax" id="gpaCumMax"></div><div class="skyline" id="gpaCumSems"></div></div>
     <div class="big gpabox"><div class="lbl" title="Weighted, all classes. Not an official district GPA.">Weighted Cumulative GPA</div><div class="gring" id="gpaWcumRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaWcum"></div><div class="gof">out of 5.00</div></div></div><div class="gpamax" id="gpaWcumMax"></div><div class="skyline" id="gpaWcumSems"></div></div>
@@ -1187,7 +1256,7 @@ function setPath(p) {
   $('.pageswitch a[aria-current=page]').setAttribute('href', p);
 }
 function enterDemo() {
-  demo = true; manual = false; viewAt = null;
+  demo = true; manual = false; viewAt = null; setDetail(false);
   setPath('/sample');
   clearTimeout(autoTimer); autoTimer = null;   // no automatic pulls while looking at the sample
   state = sampleState(); currentId = GPA_ID; whatIf = false;
@@ -1195,7 +1264,7 @@ function enterDemo() {
 }
 function exitDemo() {
   if (!demo) return;
-  demo = false; viewAt = null;
+  demo = false; viewAt = null; setDetail(false);
   setPath('/dashboard');
   state = load(); currentId = state.classes.length ? GPA_ID : null; whatIf = false;
   renderAll(); window.scrollTo(0, 0);
@@ -1241,6 +1310,7 @@ function sampleState() {
 }
 
 function renderMain() {
+  document.body.classList.toggle('noclasses', !state.classes.length);
   if (updateChrome()) return;
   const onSettings = currentId === SETTINGS_ID;
   $('#main').hidden = onSettings; $('#settingsView').hidden = !onSettings;
@@ -1292,13 +1362,13 @@ function renderMain() {
   };
   // What-if add row; catId fixes the new assignment's category (the table it's in).
   const addRow = (catId, showCat) => !whatIf ? '' : `<tr class="addrow" data-addcat="${catId || ''}">
-          <td><input data-na="name" placeholder="Assignment Name"></td>
+          <td><input data-na="name" placeholder="Name" aria-label="Assignment name"></td>
           ${showCat ? `<td><select data-na="cat"><option value="">—</option>${catOpts(c.categories[0]?.id)}</select></td>` : ''}
           <td class="num"><input data-na="score" inputmode="decimal" placeholder="Score"></td>
           <td class="num"><input data-na="max" inputmode="decimal" placeholder="Out of" value="100"></td>
           <td colspan="2" class="acts"><button data-act="addA">Add</button></td>
         </tr>`;
-  const table = (items, showCat, empty, add) => `<table class="atable">
+  const table = (items, showCat, empty, add) => `<table class="atable${showCat ? ' hascat' : ''}">
       <colgroup><col>${showCat ? '<col class="c-cat">' : ''}<col class="c-score"><col class="c-max"><col class="c-pct"><col class="c-acts"></colgroup>
       <thead><tr><th>Assignment</th>${showCat ? '<th>Category</th>' : ''}<th class="num">Score</th><th class="num">Out of</th><th class="num">%</th><th></th></tr></thead>
       <tbody>
@@ -1394,7 +1464,7 @@ function renderMain() {
 
   m.innerHTML = `
   <div class="titlerow clsrow">
-    <input class="title" data-f="name" value="${esc(c.name)}" aria-label="Class name">
+    <textarea class="title" data-f="name" rows="1" aria-label="Class name" spellcheck="false">${esc(c.name)}</textarea>
     ${levelChip(c)}
   </div>
   <nav class="ctabs" role="tablist" aria-label="Class pages">
@@ -1446,10 +1516,16 @@ ${past ? '' : `<details class="card" id="needBox" ${needOpen ? 'open' : ''}>
   <div class="cpane" data-pane="teacher" ${tab === 'teacher' ? '' : 'hidden'}>${teacherPane}</div>`;
   renderTeacherActions(c);
   refreshNumbers();
+  fitTitle($('textarea.title'));
+}
+// Long class names wrap. Browsers without field-sizing need the height set.
+function fitTitle(t) {
+  if (!t || CSS.supports('field-sizing', 'content')) return;
+  t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px';
 }
 
 // ---------- class pages (tabs) and teacher contact ----------
-const CLASS_TABS = [['grades', 'Grades & categories'], ['assignments', 'Assignments'], ['teacher', 'Teacher contact']];
+const CLASS_TABS = [['grades', 'Grades<span class="wide"> & categories</span>'], ['assignments', 'Assignments'], ['teacher', 'Teacher<span class="wide"> contact</span>']];
 let classTab = 'grades', needOpen = false;
 // What you typed wins; otherwise whatever Skyward showed.
 function teacherOf(c) {
@@ -1495,12 +1571,13 @@ function switchClassTab(k) {
 let beforeSettings = null;   // where "Back" returns to
 function openSettingsPage() {
   if (currentId !== SETTINGS_ID) beforeSettings = currentId;
-  currentId = SETTINGS_ID; renderSidebar(); renderMain(); window.scrollTo(0, 0);
+  currentId = SETTINGS_ID; renderSidebar(); renderMain(); openDetail(); window.scrollTo(0, 0);
 }
 function closeSettingsPage() {
   const back = beforeSettings;
   currentId = back === GPA_ID || back === GOALS_ID || state.classes.some(c => c.id === back) ? back : (state.classes.length ? GPA_ID : null);
   renderSidebar(); renderMain(); window.scrollTo(0, 0);
+  closeDetail();
 }
 function renderAccount() {
   const box = $('#acctSettings'); if (!box) return;
@@ -1712,16 +1789,48 @@ function refresh9w(c) {
 
 function renderAll() { renderSidebar(); renderScale(); renderMain(); }
 
+// ---------- phones: the class list and the open class are separate screens ----------
+// Opening one adds a step to the browser's history, so the phone's Back button returns to the list.
+const phone = matchMedia('(max-width:820px)');
+let detail = false, listY = 0;
+const setDetail = on => { detail = on; document.body.classList.toggle('detail', on); };
+function openDetail() {
+  if (!phone.matches) { setDetail(true); return; }
+  if (!detail) { listY = scrollY; setDetail(true); history.pushState({ detail: 1 }, ''); }
+  scrollTo(0, 0);
+}
+function closeDetail() {
+  if (!detail) return;
+  if (history.state?.detail) { history.back(); return; }   // comes back through popstate
+  setDetail(false);
+  if (phone.matches) scrollTo(0, listY);
+}
+addEventListener('popstate', e => {
+  if (e.state?.detail) { setDetail(true); return; }
+  if (!detail) return;
+  setDetail(false);
+  if (currentId === SETTINGS_ID) closeSettingsPage();
+  if (phone.matches) scrollTo(0, listY);
+});
+$('#backToList').addEventListener('click', closeDetail);
+// The header has no room for pull messages on a phone: they show under it, then clear.
+let msgTimer = null;
+new MutationObserver(() => {
+  clearTimeout(msgTimer);
+  const m = $('#pullMsgM'); m.textContent = $('#pullMsg').textContent;
+  if (!pulling) msgTimer = setTimeout(() => { if (!pulling) m.textContent = ''; }, 6000);
+}).observe($('#pullMsg'), { childList: true, characterData: true, subtree: true });
+
 // ---------- events: sidebar ----------
 $('#alertlist').addEventListener('click', e => {
   const li = e.target.closest('li[data-cid]'); if (!li) return;
-  currentId = li.dataset.cid; renderSidebar(); renderMain();
+  currentId = li.dataset.cid; renderSidebar(); renderMain(); openDetail();
   gotoMissing(cur(), li.dataset.aid || null);
 });
 $('#classlist').addEventListener('click', e => {
   const li = e.target.closest('li[data-id]');
   if (!li) return;
-  currentId = li.dataset.id; renderSidebar(); renderMain();
+  currentId = li.dataset.id; renderSidebar(); renderMain(); openDetail();
 });
 function addClass(inp) {
   const name = inp.value.trim();
@@ -1811,8 +1920,8 @@ main.addEventListener('input', e => {
   }
   const t = e.target, c = cur();
   if (!c || t.tagName === 'SELECT' || t.type === 'checkbox') return;
-  if (t.tagName === 'TEXTAREA' && !t.dataset.tf) return;
-  if (t.dataset.f === 'name') { c.name = t.value; save(); renderSidebar(); return; }
+  if (t.tagName === 'TEXTAREA' && !t.dataset.tf && t.dataset.f !== 'name') return;
+  if (t.dataset.f === 'name') { c.name = t.value.replace(/\s*\n\s*/g, ' '); fitTitle(t); save(); renderSidebar(); return; }
   if (t.dataset.sw) {
     if (!whatIf) return;
     const l = t.dataset.sw, v = t.value.trim();
@@ -1881,6 +1990,7 @@ main.addEventListener('change', e => {
 });
 main.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
+  if (e.target.dataset.f === 'name') { e.preventDefault(); e.target.blur(); return; }
   if (e.target.dataset.na) addAssignment(e.target.closest('tr.addrow'));
   if (e.target.id === 'firstClass') addClass(e.target);
   if (['needTarget', 'needN'].includes(e.target.id)) calcNeed();
@@ -1987,22 +2097,22 @@ function goalPlan(kind, target) {
   const best = (fixed + adj.reduce((s, a) => s + gpaPoints(a.max, a.pl), 0)) / n;
   return { now, reached: gpa() >= target - 1e-9, best, adj };
 }
-function goalCell(p, c) {
+function goalCell(p, c, l) {
   const a = p && p.adj.find(x => x.c === c);
-  if (!a) return `<td class="num muted" title="Doesn't count toward this GPA">—</td>`;
+  if (!a) return `<td class="num muted" data-l="${l}" title="Doesn't count toward this GPA">—</td>`;
   const floor = [...CUTOFFS].reverse().find(x => x <= a.t);
-  if (floor == null) return `<td class="num muted">—</td>`;
+  if (floor == null) return `<td class="num muted" data-l="${l}">—</td>`;
   const rest = Math.ceil((floor - 0.5 - a.op.known) / a.op.open);
   const up = a.t > a.base;
   const tip = `${up ? 'Higher than now' : 'Stay at or above this'}. ${rest > 0 ? `Needs a ${rest}+ average on ${a.op.names.join(' & ')}.` : 'Any score on the rest gets there.'}`;
-  return `<td class="num pct goalcell" title="${esc(tip)}"><span class="${up ? 'up' : 'keep'}">${floor}+</span>`
+  return `<td class="num pct goalcell" data-l="${l}" title="${esc(tip)}"><span class="${up ? 'up' : 'keep'}">${floor}+</span>`
     + `<span class="rest">${rest > 0 ? `${rest}+ avg` : 'any score'}</span></td>`;
 }
 function renderGoals() {
   const m = $('#main'), g = state.goals || {}, sum = gpaSummary();
   m.innerHTML = `
   <div class="titlerow"><input class="title" value="Goals" readonly tabindex="-1" aria-label="Goals"></div>
-  <section class="card summary goalsum">
+  <section class="card summary goalsum gpabar">
     ${GOAL_KINDS.map(K => `<div class="big goalbox">
       <div class="lbl" title="${K.hint}">${K.name}</div>
       <div class="num">${fmtGpa(sum[K.k].overall)}</div>
@@ -2031,8 +2141,8 @@ function renderGoalPlan() {
   if (!set.length) { box.innerHTML = '<h3>Grades you need</h3><p class="small muted">Set a goal to see the semester grade each class needs.</p>'; return; }
   if (!rows.length) { box.innerHTML = '<h3>Grades you need</h3><p class="small muted">Every semester grade so far is final. Check back when the next semester starts.</p>'; return; }
   box.innerHTML = `<h3>Grades you need · ${sem.name}</h3>
-    <table class="goaltable"><thead><tr><th>Class</th><th class="num">Now</th>${set.map(K => `<th class="num" title="${K.name} goal ${g[K.k].toFixed(2)}">${K.short}</th>`).join('')}</tr></thead>
-    <tbody>${rows.map(c => { const now = semGrade(c, sem).avg; return `<tr><td>${esc(c.name)}</td><td class="num pct ${tone(now)}">${now.toFixed(2)}</td>${set.map(K => goalCell(plans[K.k], c)).join('')}</tr>`; }).join('')}</tbody></table>
+    <table class="goaltable stack" style="--cols:${set.length + 1}"><thead><tr><th>Class</th><th class="num">Now</th>${set.map(K => `<th class="num" title="${K.name} goal ${g[K.k].toFixed(2)}">${K.short}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(c => { const now = semGrade(c, sem).avg; return `<tr><td>${esc(c.name)}</td><td class="num pct ${tone(now)}" data-l="Now">${now.toFixed(2)}</td>${set.map(K => goalCell(plans[K.k], c, K.short.replace(' cum.', ''))).join('')}</tr>`; }).join('')}</tbody></table>
     <p class="small muted" style="margin:10px 0 0">Semester grade to get, with the average you'd need on the rest of the semester. <b>Bold</b> means higher than now.</p>`;
 }
 main.addEventListener('input', e => {
@@ -2182,20 +2292,41 @@ const loadDefaults = () => fetch('/api/defaults').then(r => (r.ok ? r.json() : {
 const signedIn = () => !demo && !!loadLogin().password && !!state.lastPulled && state.classes.length > 0;
 let lastFailure = null, lastNotes = null;
 
+// A few words for each pull error. The full message goes under "Show more"; anything not listed
+// here says just "Pull failed".
+const SHORT_ERRORS = [
+  [/accept that username and password/i, 'Wrong username or password'],
+  [/Enter your ClassLink username/i, 'Enter your username and password'],
+  [/reach your Worker/i, 'No connection'],
+  [/find the district sign-in form/i, "District sign-in didn't load"],
+  [/district sign-in/i, 'District sign-in failed'],
+  [/Skyward link/i, 'Check your Skyward link'],
+  [/ClassLink (code|address)|username domain|grades page address/i, 'Check the sign-in options'],
+  [/ClassLink didn't accept/i, 'ClassLink sign-in failed'],
+  [/grades table|home page|grades page|Skyward refused/i, "Couldn't read Skyward"],
+  [/browser time/i, 'Out of browser time today'],
+];
+const shortError = e => (SHORT_ERRORS.find(([re]) => re.test(e || '')) || [, 'Pull failed'])[1];
+// One short line with a "Show more" that opens the details. lines: plain text.
+let moreOpen = false;
+const moreHTML = (title, lines) => `<details class="more" ${moreOpen ? 'open' : ''}><summary>${esc(title)}<span class="moretog"></span></summary>${lines.filter(Boolean).map(x => `<p>${esc(x)}</p>`).join('')}</details>`;
+document.addEventListener('toggle', e => { if (e.target.matches?.('details.more')) moreOpen = e.target.open; }, true);
+const errorLines = f => [f.error || 'Unknown error.', f.steps && f.steps.length ? `Last step that worked: ${f.steps[f.steps.length - 1]}.` : ''];
+
 function showServerStatus() {
   if (!serverMode) return;
   const box = $('#pullStatus'), saved = loadLogin();
   let h = '';
   if (lastFailure) {
     const f = lastFailure;
-    h += `<p class="warnline">Last pull failed: ${esc(f.error)}${f.steps && f.steps.length ? ` <span class="muted">Got as far as: ${esc(f.steps[f.steps.length - 1])}.</span>` : ''}</p>`;
+    h += moreHTML(shortError(f.error), errorLines(f));
     if (f.screenshot && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(f.screenshot)) {
       h += `<p class="small muted">What the browser saw:</p><img src="${f.screenshot}" alt="Screenshot of where the pull got stuck" style="width:100%;border:1px solid var(--line);border-radius:8px">`;
     }
     if (f.pageHtml) h += `<p class="small"><a id="dlPage" href="#">Download a copy of that page</a> <span class="muted">(remove your name before sharing it)</span></p>`;
   }
   if (!lastFailure && lastNotes && (lastNotes.notes || []).length) {
-    h += lastNotes.notes.map(n => `<p class="warnline">${esc(n)}</p>`).join('');
+    h += moreHTML('Some details are missing', lastNotes.notes);
     if (lastNotes.detailsHtml) h += `<p class="small"><a id="dlDetails" href="#">Download the details page</a> <span class="muted">(remove names before sharing it)</span></p>`;
   }
   // Settings parts go to the Settings page; the status above stays in the sidebar.
@@ -2685,7 +2816,8 @@ function updateCooldown() {
     if (left > 0) {
       b.disabled = true; b.classList.add('cooling');
       b.style.setProperty('--cdp', (1 - left / PULL_COOLDOWN).toFixed(4));
-      b.innerHTML = `In Cooldown... <span class="cdleft">(${Math.ceil(left / 1000)}s left)</span>`;   // two lines on phones
+      const s = Math.ceil(left / 1000);
+      b.innerHTML = sel === '#pullBtn' ? `<span class="wide">In Cooldown... (${s}s left)</span><span class="slim">${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</span>` : `In Cooldown... (${s}s left)`;
       b.title = 'Grades were pulled less than 3 minutes ago';
     } else if (b.classList.contains('cooling')) {
       b.disabled = false; b.classList.remove('cooling'); b.style.removeProperty('--cdp');
@@ -2695,12 +2827,10 @@ function updateCooldown() {
   if (left > 0) cdTimer = setTimeout(updateCooldown, (left % 1000) || 1000);
 }
 // Pull messages also show on the home screen, where the header is hidden.
-function homeNote(text, isErr) {
+function homeNote(text, failure) {
   const h = $('#homeMsg'); if (!h) return;
-  h.className = isErr ? 'err' : 'muted';
-  h.innerHTML = text ? esc(text) + (isErr ? ' <button class="ghost" id="homeDetails">Show details</button>' : '') : '';
-  const d = $('#homeDetails');
-  if (d) d.onclick = () => { manual = true; renderAll(); $('#skyHelp').open = true; showServerStatus(); };
+  h.className = failure ? 'err' : 'muted';
+  h.innerHTML = failure ? moreHTML(shortError(failure.error), errorLines(failure)) : text ? esc(text) : '';
 }
 
 async function doPull(login) {
@@ -2715,7 +2845,7 @@ async function doPull(login) {
     msg.textContent = ''; homeNote(`In Cooldown... (${Math.ceil(cooldownLeft() / 1000)}s left)`);
     setBusy(false); showServerStatus(); return;
   }
-  if (!j.ok) homeNote(`Couldn't pull your grades: ${j.error || 'unknown error'}`, true); else homeNote('');
+  if (!j.ok) { moreOpen = false; homeNote('', j); } else homeNote('');
   if (j.ok) {
     keepLogin(login);
     sky = j.data; lastFailure = null; lastNotes = { notes: j.notes, detailsHtml: j.detailsHtml }; applySkyward();
@@ -2724,7 +2854,8 @@ async function doPull(login) {
     const a = loadJ(AUTO_KEY, {}); a.lastChecked = Date.now(); saveJ(AUTO_KEY, a);
   } else {
     lastFailure = j;
-    msg.textContent = 'Pull failed. See "Update from Skyward" on the left.';
+    msg.textContent = 'Pull failed.';
+    closeDetail();   // on a phone, the reason is on the list screen
     $('#skyHelp').open = true;
   }
   setBusy(false);
@@ -2881,7 +3012,7 @@ async function autoCheck() {
     lastFailure = q;
     if (autoFails >= 3) {
       setAuto(false);
-      autoNote = 'Automatic checks stopped after 3 failed checks in a row, so your account isn\'t signed into over and over. Fix the problem above, then turn them back on.';
+      autoNote = 'Automatic checks stopped after 3 failures.';
     } else autoNote = `Last check failed (${autoFails} of 3 before stopping).`;
     setBusy(false); $('#pullMsg').textContent = 'Automatic check failed.';
     $('#skyHelp').open = true; scheduleAuto(); showServerStatus(); return;
@@ -3118,8 +3249,13 @@ function tourTarget(st) {
   let el = document.querySelector(st.sel);
   if (el && st.parent) el = el.closest(st.parent) || el;
   if (!el && st.alt) el = document.querySelector(st.alt);
-  if (!el || el.offsetParent === null && getComputedStyle(el).position !== 'fixed') return null;
-  return el;
+  if (!el) return null;
+  // On a phone the part may be on the other screen: look with that one showing.
+  const was = detail, side = phone.matches && (el.closest('#main') ? true : el.closest('aside') ? false : null);
+  if (typeof side === 'boolean' && side !== was) document.body.classList.toggle('detail', side);
+  const gone = el.offsetParent === null && getComputedStyle(el).position !== 'fixed';
+  document.body.classList.toggle('detail', was);
+  return gone ? null : el;
 }
 function tourReposition() {
   if (!tourEls) return;
@@ -3147,6 +3283,7 @@ function showTourStep(i) {
   if (pos < 0) { const next = steps.find(x => x > i); if (next == null) return endTour(); return showTourStep(next); }
   tourStep = i;
   const st = TOUR[i], card = tourEls[2], el = tourTarget(st), last = pos === steps.length - 1;
+  if (el && phone.matches && el.closest('#main,aside')) setDetail(!!el.closest('#main'));
   if (el) { const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > window.innerHeight - 20) el.scrollIntoView({ block: 'center' }); }
   card.innerHTML = `<h3>${esc(st.title)}</h3><p>${esc(st.text)}</p>
     <div class="tour-foot"><span class="tour-count">${pos + 1} of ${steps.length}</span>

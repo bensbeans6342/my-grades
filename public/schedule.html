@@ -31,6 +31,7 @@ header h1 i svg{width:100%;height:100%;display:block}
 .pageswitch a{border-radius:8px;padding:5px 14px;color:var(--ink);text-decoration:none;font-weight:500;font-size:14px;white-space:nowrap;transition:background-color .25s var(--ease),box-shadow .25s var(--ease)}
 .pageswitch a:hover{background:var(--fill-2)}
 .pageswitch a[aria-current=page],.pageswitch a[aria-current=page]:hover{background:var(--seg);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04);font-weight:600}
+.slim{display:none}@media (max-width:640px){.pageswitch .wide{display:none}.pageswitch .slim{display:inline}}
 @media (max-width:560px){header h1 .brandtxt,#profileBtn span{display:none}.pageswitch{margin-left:0}.pageswitch a{padding:5px 11px}}
 main{padding:26px 32px 64px;max-width:1080px;margin:0 auto}
 h3{font-size:17px;margin:0;font-weight:600;letter-spacing:-.022em}
@@ -155,7 +156,7 @@ th.num,td.num{text-align:right}
 <script src="/bg.js"></script>
 <header>
   <h1><a href="/"><i aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M26.9 51.7 41.2 66 73.1 34M57.1 34h16v16" fill="none" stroke="currentColor" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span class="brandtxt">My Grades</span></a></h1>
-  <nav class="pageswitch" aria-label="Pages"><a href="/dashboard">Grades</a><a href="/schedule" aria-current="page">Bell schedule</a></nav>
+  <nav class="pageswitch" aria-label="Pages"><a href="/dashboard">Grades</a><a href="/schedule" aria-current="page">Bell<span class="wide"> schedule</span><span class="slim">s</span></a></nav>
   <span style="flex:1"></span>
   <div class="profile">
     <button id="profileBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="profileMenu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
