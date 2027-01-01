@@ -2,8 +2,8 @@
 // (and the few files they need) in this browser. Online, the newest copy always comes first; the saved
 // copy is used only when there's no connection or it takes too long. Grades aren't kept here (they're
 // in local storage), and nothing under /api/ is ever saved.
-const CACHE = 'mygrades-offline-1';
-const FILES = ['/', '/dashboard', '/schedule', '/bell-schedules.json', '/grades-data.js', '/bg.js', '/favicon.svg', '/privacy', '/terms', '/legal.css'];
+const CACHE = 'mygrades-offline-2';
+const FILES = ['/', '/dashboard', '/schedule', '/bell-schedules.json', '/grades-data.js', '/bg.js', '/favicon.svg', '/app.js', '/manifest.webmanifest', '/icon-192.png', '/privacy', '/terms', '/legal.css'];
 const ALIAS = { '/sample': '/dashboard' };   // the sample student is the dashboard page at another address
 const SLOW_MS = 4000;
 
@@ -40,4 +40,15 @@ self.addEventListener('fetch', e => {
     refreshed = Date.now();
     e.waitUntil(saveAll().catch(() => {}));
   }
+});
+
+// Tapping a notification goes back to the page it came from.
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const path = e.notification.data?.url || '/dashboard';
+  e.waitUntil((async () => {
+    const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const page = open.find(c => new URL(c.url).pathname === path);
+    return page ? page.focus() : self.clients.openWindow(path);
+  })());
 });

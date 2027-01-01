@@ -7,6 +7,11 @@
 <script>try{var t=localStorage.getItem('mygrades.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <title>Bell schedule · My Grades</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="My Grades">
+<meta name="theme-color" content="#f5f5f7">
+<script src="/app.js"></script>
 <style>
 /* Same look as the grades dashboard (/dashboard): its colors, header, menu, cards and tables. */
 :root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--muted:#6e6e73;--line:#e3e3e8;--sep:rgba(60,60,67,.2);--fill:rgba(118,118,128,.1);--fill-2:rgba(118,118,128,.18);--fill-3:rgba(120,120,128,.22);--seg:#fff;--accent:#0071e3;--accent-ink:#fff;--ring:rgba(0,113,227,.35);--chip:#e8f1fc;--good:#248a3d;--ok:#1d1d1f;--warn:#c93400;--bad:#d70015;--on:#34c759;--wi:#8944ab;--wi-bg:#f5eefa;--side:#fbfbfd;--mat:rgba(251,251,253,.78);--mat-menu:rgba(248,248,250,.84);--shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05);--pop:0 0 0 .5px rgba(0,0,0,.08),0 12px 40px rgba(0,0,0,.16);--ease:cubic-bezier(.32,.72,0,1);--hdr:56px}
@@ -478,7 +483,7 @@ function maybeNotify(n, cur, next) {
   const left = cur.e - n.sec, key = n.key + cur.s;
   if (left > 120 || left <= 60 || fired.has(key) || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
   fired.add(key);
-  try { new Notification(`${cur.name} ends in 2 minutes`, { body: next ? `Next: ${next.name} at ${fmt(next.s / 60)}` : 'Last block of the day', icon: '/favicon.svg', tag: 'bell' }); } catch (e) {}
+  showNote(`${cur.name} ends in 2 minutes`, { body: next ? `Next: ${next.name} at ${fmt(next.s / 60)}` : 'Last block of the day', tag: 'bell' });
 }
 
 // ---------- keep the screen on, full screen, appearance ----------
@@ -528,6 +533,5 @@ async function init() {
 init();
 })();
 </script>
-<script>navigator.serviceWorker?.register('/sw.js').catch(() => {});   // works offline, along with the other page</script>
 </body>
 </html>

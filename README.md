@@ -76,6 +76,10 @@ the assignment details and shows a notification. Checks only run while the page 
 a browser tab, because your login isn't stored on Cloudflare. They pause before the free
 10 minutes a day of browser time runs out, and stop after 3 failed checks in a row.
 
+**Install it as an app**: on Android, open the site in Chrome and choose ⋮ → **Add to Home screen**;
+on iPhone, open it in Safari and choose Share → **Add to Home Screen**. Pages open offline from a
+saved copy (`public/sw.js`); online, the newest version is used.
+
 **Limits per account** (kept in D1 under the hashed user code, so they hold across devices):
 automatic checks, including the one on page reload, wait 15 minutes after the account's last request,
 and every pull has a 3-minute cooldown after the last one that worked (a failed sign-in doesn't

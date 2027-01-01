@@ -7,6 +7,11 @@
 <script>try{var t=localStorage.getItem('mygrades.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <title>Dashboard · My Grades</title>
 <link rel="icon" id="favicon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="My Grades">
+<meta name="theme-color" content="#f5f5f7">
+<script src="/app.js"></script>
 <style>
 :root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--muted:#6e6e73;--line:#e3e3e8;--sep:rgba(60,60,67,.2);--fill:rgba(118,118,128,.1);--fill-2:rgba(118,118,128,.18);--fill-3:rgba(120,120,128,.22);--seg:#fff;--accent:#0071e3;--accent-ink:#fff;--ring:rgba(0,113,227,.35);--chip:#e8f1fc;--good:#248a3d;--ok:#1d1d1f;--warn:#c93400;--bad:#d70015;--on:#34c759;--wi:#8944ab;--wi-bg:#f5eefa;--side:#fbfbfd;--mat:rgba(251,251,253,.78);--mat-menu:rgba(248,248,250,.84);--shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05);--pop:0 0 0 .5px rgba(0,0,0,.08),0 12px 40px rgba(0,0,0,.16);--ease:cubic-bezier(.32,.72,0,1);--hdr:56px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--muted:#98989d;--line:#38383a;--sep:rgba(84,84,88,.65);--fill:rgba(118,118,128,.2);--fill-2:rgba(118,118,128,.3);--fill-3:rgba(120,120,128,.36);--seg:#636366;--accent:#0a84ff;--accent-ink:#fff;--ring:rgba(10,132,255,.5);--chip:rgba(10,132,255,.2);--good:#30d158;--ok:#f5f5f7;--warn:#ff9f0a;--bad:#ff453a;--on:#30d158;--wi:#bf5af2;--wi-bg:#2a1f30;--side:#111113;--mat:rgba(22,22,23,.8);--mat-menu:rgba(44,44,46,.86);--shadow:none;--pop:0 0 0 .5px rgba(255,255,255,.12),0 12px 40px rgba(0,0,0,.6)}}
@@ -564,7 +569,6 @@ details[open]>summary::before{transform:rotate(45deg)}
   </form>
 </dialog>
 
-<script>navigator.serviceWorker?.register('/sw.js').catch(() => {});   // works offline, along with the other page</script>
 <script src="/grades-data.js"></script>
 <script>
 (() => {
@@ -2740,7 +2744,7 @@ function announce(changes) {
   const short = changes.slice(0, 4).join('\n') + (changes.length > 4 ? `\n…and ${changes.length - 4} more` : '');
   $('#pullMsg').textContent = `New grades: ${changes[0]}${changes.length > 1 ? ` (+${changes.length - 1} more)` : ''}`;
   autoNote = 'New at ' + hhmm(Date.now()) + ': ' + changes.join('; ');
-  try { if ('Notification' in window && Notification.permission === 'granted') new Notification('New grades', { body: short }); } catch (e) {}
+  showNote('New grades', { body: short });
   if (document.hidden) { unseen += changes.length; document.title = `(${unseen}) ${baseTitle}`; }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { unseen = 0; document.title = baseTitle; } });
