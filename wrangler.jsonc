@@ -7,6 +7,10 @@
   // Keep variables set in the Cloudflare dashboard when GitHub deploys a new version.
   "keep_vars": true,
 
+  // Run near Plano (Google's Dallas region) wherever the page is opened from. Otherwise the Worker runs
+  // near the visitor, and the district's sign-in can refuse requests that come from another country.
+  "placement": { "region": "gcp:us-south1" },
+
   // Cloudflare's hosted browser, used to sign in and read Skyward when you click "Pull from Skyward".
   "browser": { "binding": "BROWSER" },
 

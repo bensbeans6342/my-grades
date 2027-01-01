@@ -20,6 +20,13 @@ export class DirectError extends Error {
   constructor(message, { auth = false, step = '' } = {}) { super(message); this.auth = auth; this.step = step; }
 }
 
+// What came back instead of the expected page: the site, status and page title, for error messages.
+export function answerOf(page) {
+  const title = (page.text.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || page.text.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' '))
+    .replace(/\s+/g, ' ').trim().slice(0, 80);
+  return `(${new URL(page.url).hostname} answered ${page.status}${title ? `: ${title}` : ', blank page'})`;
+}
+
 // ---------------------------------------------------------------- cookies
 export class Jar {
   constructor(list = []) { this.list = list; }
@@ -281,7 +288,7 @@ export async function signInAndOpenGrades({ url, username, password, tenantCode 
   // Network Login → district sign-in page
   const adfs = await s.go('GET', `https://tenant-management-service.classlink.io/login/v3.0/authenticate?code=${encodeURIComponent(code)}&loginWith=saml`, { referer: 'https://launchpad.classlink.com/' });
   const loginForm = parseForms(adfs.text, adfs.url).find(f => 'Password' in f.fields || 'password' in f.fields);
-  if (!loginForm) throw new DirectError("Couldn't find the district sign-in form after choosing Network Login.", { step: 'network-login' });
+  if (!loginForm) throw new DirectError(`Couldn't find the district sign-in form after choosing Network Login. ${answerOf(adfs)}`, { step: 'network-login' });
   log('Chose Network Login');
 
   // Submit username + password. The district's sign-in page adds its domain (DOMAIN\user).
