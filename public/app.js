@@ -5,10 +5,14 @@
 
   // The phone's status bar matches the page, including when you pick a light or dark appearance.
   const root = document.documentElement, dark = matchMedia('(prefers-color-scheme:dark)');
-  const meta = document.querySelector('meta[name=theme-color]');
+  const meta = document.querySelector('meta[name=theme-color]'), manifest = document.querySelector('link[rel=manifest]');
   const paint = () => {
-    const t = root.getAttribute('data-theme');
-    if (meta) meta.content = (t ? t === 'dark' : dark.matches) ? '#000000' : '#f5f5f7';
+    const t = root.getAttribute('data-theme'), isDark = t ? t === 'dark' : dark.matches;
+    if (meta) meta.content = isDark ? '#000000' : '#f5f5f7';
+    // Android takes the bottom bar's color from the manifest, which can't hold a dark one, so there
+    // are two. They're the same except for the colors: change both. The id keeps them one app.
+    const url = isDark ? '/manifest-dark.webmanifest' : '/manifest.webmanifest';
+    if (manifest && manifest.getAttribute('href') !== url) manifest.setAttribute('href', url);
   };
   paint();
   dark.addEventListener?.('change', paint);
