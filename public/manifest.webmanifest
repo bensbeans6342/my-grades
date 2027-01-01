@@ -13,6 +13,11 @@
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
+  "related_applications": [
+    { "platform": "webapp", "url": "https://grades.bensbeans.app/manifest.webmanifest" },
+    { "platform": "webapp", "url": "https://grades.bensbeans.app/manifest-light.webmanifest" },
+    { "platform": "webapp", "url": "https://grades.bensbeans.app/manifest-dark.webmanifest" }
+  ],
   "shortcuts": [
     { "name": "Grades", "url": "/dashboard", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
     { "name": "Bell schedule", "url": "/schedule", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }

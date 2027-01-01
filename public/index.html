@@ -281,8 +281,15 @@ footer.wrap{padding-top:18px;padding-bottom:24px}
   // Chrome on Android hands over its install prompt; other browsers need the steps.
   let ask = null;
   const label = t => buttons.forEach(b => { b.textContent = t; });
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; });
-  addEventListener('appinstalled', () => { ask = null; label('Installed'); });
+  // Already installed: the button opens the app instead. Only Chrome on Android can tell (the manifest's
+  // related_applications names this app, under each manifest address it may have been installed from).
+  let installed = false;
+  const setInstalled = on => { if (on !== installed) { installed = on; label(on ? 'Open App' : 'Install App'); } };
+  const look = async () => { try { const a = await navigator.getInstalledRelatedApps?.(); if (a) setInstalled(a.some(x => x.platform === 'webapp')); } catch (e) {} };
+  look();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; setInstalled(false); });
+  addEventListener('appinstalled', () => { ask = null; setInstalled(true); });
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const steps = ios ? ['Tap the Share button.', 'Choose Add to Home Screen.', 'Tap Add.']
     : ["Open your browser's menu (⋮ or ☰).", 'Choose Add to Home screen or Install app.', 'Already installed? Open it from your Home screen.'];
@@ -290,6 +297,11 @@ footer.wrap{padding-top:18px;padding-bottom:24px}
   buttons.forEach(b => {
     b.hidden = false;
     b.onclick = async () => {
+      if (installed) {   // Android hands a new-tab link inside the app's scope to the app
+        const a = document.createElement('a');
+        a.href = '/dashboard'; a.target = '_blank'; a.rel = 'noopener'; a.click();
+        return;
+      }
       if (!ask) { dlg.showModal(); return; }
       const e = ask; ask = null;   // each prompt works once
       e.prompt();
