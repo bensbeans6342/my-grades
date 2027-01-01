@@ -67,7 +67,9 @@ Major 60% + Minor 40%. The semester grade is 1st 9 weeks 40% + 2nd 9 weeks 40% +
 exam 20%. In the Semester view, What-if lets you change either 9-weeks grade or the exam, and
 **Exam needed** shows the exam score each letter grade (or a goal you type) needs.
 The Semester view's Assignments tab lists both 9 weeks: each pull also reads the assignments
-of the semester's earlier 9 weeks, and what-if scores there change that 9 weeks's grade.
+of the year's earlier 9 weeks, and what-if scores there change that 9 weeks's grade.
+The picker beside **9 weeks / Semester** looks back at any earlier 9 weeks or semester, in every
+class, with the same detail. Last semester's assignments are read once, then again only if that grade changes.
 
 **Automatic checks**: in **Update from Skyward**, tick **Check for new grades every
 15–20 minutes while this page is open** (needs **Remember my login**). Each check signs in

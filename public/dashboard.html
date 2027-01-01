@@ -480,7 +480,7 @@ details[open]>summary::before{transform:rotate(45deg)}
 <div class="layout">
   <aside>
     <section id="alerts" hidden><h2>Alerts</h2><ul class="classlist alertlist" id="alertlist"></ul></section>
-    <h2>Classes</h2>
+    <h2>Classes <span id="viewAtTag" style="font-weight:400"></span></h2>
     <ul class="classlist" id="classlist"></ul>
     <p class="small muted sidenote" id="classNote">To change classes, go to <button class="linkbtn" id="classNoteSettings" type="button">Settings</button> or pull again.</p>
     <p class="small muted sidenote" id="lastPulled"></p>
@@ -820,6 +820,40 @@ let classView = (() => { try { return localStorage.getItem('mygrades.cview') ===
 function semOf(c) {
   return SEMS.find(s => s.parts.some(([l]) => l === c.term)) || SEMS[new Date().getMonth() >= 7 ? 0 : 1];
 }
+// ---------- looking back at an earlier 9 weeks or semester ----------
+const NWS = ['NW1', 'NW2', 'NW3', 'NW4'];
+let viewAt = null;   // the 9 weeks being looked at in every class (and its semester); null = now
+const hasTerm = (c, l) => l === c.term || (c.termGrades || []).some(t => t.label === l && num(t.grade) != null);
+// A class that wasn't graded then stays on its current one.
+const termAt = c => (viewAt && hasTerm(c, viewAt) ? viewAt : c.term);
+const inSem = (s, l) => s.parts.some(([x]) => x === l);
+function semAt(c) {
+  const s = viewAt && SEMS.find(x => inSem(x, viewAt));
+  return s && s.parts.some(([l]) => hasTerm(c, l)) ? s : semOf(c);
+}
+// The picker beside 9 weeks / Semester. Left out while there's nothing earlier to look at.
+function viewPicker(c) {
+  let opts;
+  if (classView === 'sem') {
+    opts = SEMS.filter(s => s === semOf(c) || s.parts.some(([l]) => hasTerm(c, l))).map(s => {
+      const now = s === semOf(c), last = s.parts.filter(([l, n]) => n !== 'Exam' && hasTerm(c, l)).pop();
+      return [now ? '' : (last || s.parts[0])[0], s.name + (now ? ' · now' : ''), s === semAt(c)];
+    });
+  } else opts = NWS.filter(l => hasTerm(c, l)).map(l => [l === c.term ? '' : l, l + (l === c.term ? ' · now' : ''), l === termAt(c)]);
+  return opts.length < 2 ? '' : `<select id="viewAt" aria-label="${classView === 'sem' ? 'Semester' : '9 weeks'} to look at">${opts.map(([v, l, on]) => `<option value="${v}" ${on ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+}
+// Skyward moved a class to another 9 weeks: the assignments of the one that ended are kept in
+// termAssign. Only 9 weeks before the new one are kept, so a new school year starts clean.
+function pastTerms(old, newTerm) {
+  const out = {}, n = NWS.indexOf(newTerm);
+  for (const [l, t] of Object.entries(old.termAssign || {})) if (NWS.indexOf(l) < n) out[l] = t;
+  if (NWS.includes(old.term) && NWS.indexOf(old.term) < n) {
+    const real = old.assignments.filter(a => !a.hypo).map(({ wi, ...a }) => a);
+    if (real.length) out[old.term] = { categories: old.categories, assignments: real };
+  }
+  return out;
+}
+
 // Real grade for a part: your GPA-page override, else Skyward's posted grade, else (current 9 weeks) the page's calculated grade.
 function realTerm(c, label) {
   const ov = c.gpa && c.gpa.ov ? c.gpa.ov[label] : undefined;
@@ -845,7 +879,12 @@ function wiTerm(c, label) {
 }
 const hasSemWi = c => !!(c.semWi && Object.keys(c.semWi).length) || Object.values(c.termAssign || {}).some(t => (t.assignments || []).some(a => a.wi != null));
 // The grade the sidebar shows for a class: semester or 9 weeks, following the view switch.
-const viewPct = c => classView === 'sem' ? semCalc(c, semOf(c), realTerm).pct : shownPct(c);
+const viewPct = c => {
+  if (classView === 'sem') return semCalc(c, semAt(c), realTerm).pct;
+  const l = termAt(c); if (l === c.term) return shownPct(c);
+  const td = termData(c, l);
+  return (td && calc(td, false).pct) ?? realTerm(c, l);
+};
 function semCalc(c, sem, get) {
   let tot = 0, w = 0, have = 0; const vals = {};
   for (const [l, , wt] of sem.parts) { const v = get(c, l); vals[l] = v; if (v != null) { tot += v * wt; w += wt; have++; } }
@@ -1079,12 +1118,14 @@ function updateFavicon() {
 function renderSidebar() {
   updateFavicon();
   const ul = $('#classlist');
+  const back = state.classes.find(c => classView === 'sem' ? semAt(c) !== semOf(c) : termAt(c) !== c.term);
+  $('#viewAtTag').textContent = back ? '· ' + (classView === 'sem' ? semAt(back).name : viewAt) : '';
   const gs = state.classes.length ? gpaSummary() : null;
   const gpaLi = state.classes.length ? `<li data-id="${GPA_ID}" class="${currentId === GPA_ID ? 'active' : ''}"><span class="nm"><b>GPA calculator</b></span><span class="pill" title="Ranking GPA (weighted, core classes)">${gs && gs.rank.overall != null ? gs.rank.overall.toFixed(2) : '—'}</span></li>` : '';
   const goalsLi = state.classes.length ? `<li data-id="${GOALS_ID}" class="${currentId === GOALS_ID ? 'active' : ''}"><span class="nm"><b>Goals</b></span></li>` : '';
   renderAlerts();
   ul.innerHTML = gpaLi + goalsLi + (state.classes.length ? state.classes.map(c => {
-    const p = viewPct(c), tip = classView === 'sem' ? `${semOf(c).name} grade` : '9-weeks grade';
+    const p = viewPct(c), tip = classView === 'sem' ? `${semAt(c).name} grade` : termAt(c) === c.term ? '9-weeks grade' : `${termAt(c)} grade`;
     return `<li data-id="${c.id}" class="${c.id === currentId ? 'active' : ''}"><span class="nm">${esc(c.name)}</span><span class="pill ${tone(p)}" title="${tip}">${p == null ? '—' : p.toFixed(2)}</span></li>`;
   }).join('') : '<li class="empty">No classes yet</li>');
 }
@@ -1114,7 +1155,7 @@ function renderScale() {
 function skywardLine(c) {
   const parts = [];
   if (Array.isArray(c.termGrades) && c.termGrades.length) {
-    parts.push('Skyward: ' + c.termGrades.map(t => t.label === c.term ? `<b>${esc(t.label)} ${esc(t.grade)}</b>` : `${esc(t.label)} ${esc(t.grade)}`).join(' · '));
+    parts.push('Skyward: ' + c.termGrades.map(t => t.label === (classView === 'sem' ? c.term : termAt(c)) ? `<b>${esc(t.label)} ${esc(t.grade)}</b>` : `${esc(t.label)} ${esc(t.grade)}`).join(' · '));
   } else if (c.skywardGrade) parts.push(`Skyward shows ${esc(c.skywardGrade)}${c.term ? ` (${esc(c.term)})` : ''}`);
   if (c.missing) parts.push(`<button type="button" class="linkbtn bad" data-act="gotoMissing" title="Show ${c.missing === 1 ? 'it' : 'them'}">${c.missing} missing assignment${c.missing === 1 ? '' : 's'}</button>`);
   if (c.period) parts.push(esc(c.period));
@@ -1142,7 +1183,7 @@ function setPath(p) {
   $('.pageswitch a[aria-current=page]').setAttribute('href', p);
 }
 function enterDemo() {
-  demo = true; manual = false;
+  demo = true; manual = false; viewAt = null;
   setPath('/sample');
   clearTimeout(autoTimer); autoTimer = null;   // no automatic pulls while looking at the sample
   state = sampleState(); currentId = GPA_ID; whatIf = false;
@@ -1150,7 +1191,7 @@ function enterDemo() {
 }
 function exitDemo() {
   if (!demo) return;
-  demo = false;
+  demo = false; viewAt = null;
   setPath('/dashboard');
   state = load(); currentId = state.classes.length ? GPA_ID : null; whatIf = false;
   renderAll(); window.scrollTo(0, 0);
@@ -1213,6 +1254,8 @@ function renderMain() {
     </div>`;
     return;
   }
+  // src: the 9 weeks on screen. That's the class itself, or an earlier one's grades.
+  const at = termAt(c), past = at !== c.term, src = past ? termData(c, at) || { mode: 'points', categories: [], assignments: [] } : c;
   const cats = usesCats(c);
   const catOpts = sel => c.categories.map(k => `<option value="${k.id}" ${k.id === sel ? 'selected' : ''}>${esc(k.name)}</option>`).join('');
   const catName = id => esc([...c.categories, ...Object.values(c.termAssign || {}).flatMap(t => t.categories || [])].find(k => k.id === id)?.name || '—');
@@ -1283,7 +1326,7 @@ function renderMain() {
   let assignBody;
   if (classView === 'sem') {
     // Semester view: every 9 weeks of the semester.
-    const sm = semOf(c);
+    const sm = semAt(c);
     assignBody = sm.parts.filter(([, n]) => n !== 'Exam').map(([l, n]) => {
       const td = termData(c, l), name = n === 'Period 1' ? '1st 9 weeks' : '2nd 9 weeks';
       const posted = (c.termGrades || []).some(t => t.label === l && num(t.grade) != null);
@@ -1291,9 +1334,9 @@ function renderMain() {
         : `<p class="small muted" style="margin:4px 6px 0">${posted ? 'Pull again to see these.' : 'No grades yet.'}</p>`;
       return `<div class="termgroup"><div class="termhead"><h3>${name}</h3><span class="muted small">${l}${l === c.term ? ' · now' : ''}</span><span class="catgrade pct" data-termpct="${l}"></span></div>${body}</div>`;
     }).join('');
-  } else assignBody = bodyFor(c, true);
+  } else assignBody = past && !termData(c, at) ? '<p class="small muted" style="margin:4px 6px 0">Pull again to see these.</p>' : bodyFor(src, !past);
 
-  const catRows = c.categories.map(k => `<tr data-cid="${k.id}">
+  const catRows = src.categories.map(k => `<tr data-cid="${k.id}">
       <td><span class="ro">${esc(k.name)}</span></td>
       <td class="num"><span class="ro">${esc(k.weight ?? '—')}</span></td>
       <td class="num pct" data-catpct="${k.id}"></td>
@@ -1322,7 +1365,7 @@ function renderMain() {
       .filter(([, k]) => c.skyInfo[k]).map(([l, k]) => `<dt>${l}</dt><dd>${esc(c.skyInfo[k])}</dd>`).join('')}</dl>
   </section>` : ''}`;
   const tab = CLASS_TABS.some(x => x[0] === classTab) ? classTab : 'grades';
-  const semView = classView === 'sem', sem = semOf(c);
+  const semView = classView === 'sem', sem = semAt(c);
   const semPane = `
   <section class="card semcard">
     <h3>${sem.name}</h3>
@@ -1355,16 +1398,17 @@ function renderMain() {
   </nav>
 
   <section class="card summary" id="classSummary" ${tab === 'teacher' ? 'hidden' : ''}>
-    <div class="big"><div class="lbl">${semView ? sem.name : 'Current grade'}</div><div class="num" id="sumActual"></div>${skywardLine(c)}</div>
+    <div class="big"><div class="lbl">${semView ? sem.name : past ? at + ' grade' : 'Current grade'}</div><div class="num" id="sumActual"></div>${skywardLine(c)}</div>
     <div class="big wi" id="wiBox"><div class="lbl">What-if ${semView ? 'semester' : 'grade'}</div><div class="num" id="sumWi"></div></div>
     <div class="controls">
       <div class="ctabs vseg" role="tablist" aria-label="Grade view">${[['9w', '9 weeks'], ['sem', 'Semester']].map(([k, l]) => `<button role="tab" data-cview="${k}" aria-selected="${classView === k}" class="${classView === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      ${viewPicker(c)}
       <button id="wiToggle" data-act="wiToggle" class="wibtn" role="switch" aria-checked="${whatIf}" title="${whatIf ? 'Turning what-if off clears your what-if scores and pretend assignments' : 'Try different scores without changing your real grade'}"><span class="sw" aria-hidden="true"></span>What-if</button>
     </div>
   </section>
 
   <div class="cpane" data-pane="grades" ${tab === 'grades' ? '' : 'hidden'}>
-  ${semView ? semPane : `${c.mode === 'weighted' ? `
+  ${semView ? semPane : `${past && !termData(c, at) ? '' : src.mode === 'weighted' ? `
   <section class="card">
     <h3>Categories</h3>
     <table>
@@ -1375,7 +1419,7 @@ function renderMain() {
     <div class="warnline" id="weightWarn"></div>
   </section>` : `
   <section class="card"><h3>Categories</h3><p class="small muted" style="margin:0">None. Every assignment counts by its points.</p></section>`}
-<details class="card" id="needBox" ${needOpen ? 'open' : ''}>
+${past ? '' : `<details class="card" id="needBox" ${needOpen ? 'open' : ''}>
     <summary>What do I need?</summary>
     <div class="grid2">
       <label>Target grade %<input id="needTarget" inputmode="decimal" value="${esc(sortedScale()[0]?.min ?? 90)}"></label>
@@ -1384,7 +1428,7 @@ function renderMain() {
       <button data-act="need">Calculate</button>
     </div>
     <div class="result" id="needOut"></div>
-  </details>`}
+  </details>`}`}
   </div>
 
   <div class="cpane" data-pane="assignments" ${tab === 'assignments' ? '' : 'hidden'}>
@@ -1426,6 +1470,7 @@ function renderTeacherActions(c) {
 // Grades pulled before missing ones were marked: a score of 0 is the likely one.
 function gotoMissing(c, aid = null) {
   if (!c) return;
+  if (viewAt) { viewAt = null; renderSidebar(); renderMain(); }   // missing ones are in the current 9 weeks
   switchClassTab('assignments');
   let miss = aid ? c.assignments.filter(a => a.id === aid) : c.assignments.filter(a => a.missing && !a.hypo);
   if (!miss.length) miss = c.assignments.filter(a => !a.hypo && a.score === 0);
@@ -1577,7 +1622,7 @@ function refreshNumbers() {
   else refresh9w(c);
 }
 function refreshSem(c) {
-  const sem = semOf(c), A = semCalc(c, sem, realTerm), P = semCalc(c, sem, wiTerm);
+  const sem = semAt(c), A = semCalc(c, sem, realTerm), P = semCalc(c, sem, wiTerm);
   const soFar = p => A.complete || p == null ? '' : '<span class="small muted" style="font-size:14px;font-weight:500;margin-left:8px" title="Average of the parts with grades so far">so far</span>';
   $('#sumActual').innerHTML = gradeHTML(A.pct) + soFar(A.pct);
   const hasWi = hasSemWi(c) || c.assignments.some(a => a.hypo || a.wi != null);
@@ -1614,7 +1659,7 @@ function examTargetCalc(c) {
   const o = $('#examTargetOut'), inp = $('#examTarget'); if (!o || !inp) return;
   const t = num(inp.value);
   if (t == null) { o.textContent = ''; return; }
-  const x = examNeed(c, semOf(c), t);
+  const x = examNeed(c, semAt(c), t);
   o.innerHTML = x == null ? '' : x <= 0 ? '<span class="good">locked</span>' : x > 100 ? `<span class="muted">needs ${x.toFixed(1)}</span>` : `needs <b>${x.toFixed(1)}</b>`;
 }
 // Percent on each assignment row and each category's grade, for one 9 weeks.
@@ -1637,10 +1682,11 @@ function paintAssign(src) {
   });
 }
 function refresh9w(c) {
-  const A = calc(c, false), P = calc(c, true);
-  const sk = A.pct == null ? skyNum(c) : null;
+  const at = termAt(c), past = at !== c.term, src = past ? termData(c, at) || { mode: 'points', categories: [], assignments: [] } : c;
+  const A = calc(src, false), P = calc(src, true);
+  const sk = A.pct == null ? (past ? realTerm(c, at) : skyNum(c)) : null;
   $('#sumActual').innerHTML = sk != null ? gradeHTML(sk) + '<span class="small muted" style="font-size:14px;font-weight:500;margin-left:8px">from Skyward</span>' : gradeHTML(A.pct);
-  const hasWi = c.assignments.some(a => a.hypo || a.wi != null);
+  const hasWi = src.assignments.some(a => a.hypo || a.wi != null);
   $('#wiBox').style.display = (whatIf || hasWi) ? '' : 'none';
   let diff = '';
   if (A.pct != null && P.pct != null && Math.abs(P.pct - A.pct) >= 0.005) {
@@ -1648,14 +1694,14 @@ function refresh9w(c) {
     diff = `<span class="diff ${d > 0 ? 'good' : 'bad'}">${d > 0 ? '+' : ''}${d.toFixed(2)}</span>`;
   }
   $('#sumWi').innerHTML = gradeHTML(P.pct) + diff;
-  paintAssign(c);
+  paintAssign(src);
   const ww = $('#weightWarn');
   if (ww) {
-    const sum = c.categories.reduce((s, k) => s + (num(k.weight) || 0), 0);
-    const uncat = c.assignments.filter(a => !a.hypo && !c.categories.some(k => k.id === a.cat)).length;
+    const sum = src.categories.reduce((s, k) => s + (num(k.weight) || 0), 0);
+    const uncat = src.assignments.filter(a => !a.hypo && !src.categories.some(k => k.id === a.cat)).length;
     const msgs = [];
-    if (c.categories.length && Math.abs(sum - 100) > 0.01) msgs.push(`Weights add up to ${+sum.toFixed(2)}%, not 100%. Grades are scaled to the categories that have scores.`);
-    if (c.categories.length && uncat) msgs.push(`${uncat} assignment${uncat > 1 ? 's have' : ' has'} no category and won't count.`);
+    if (src.categories.length && Math.abs(sum - 100) > 0.01) msgs.push(`Weights add up to ${+sum.toFixed(2)}%, not 100%. Grades are scaled to the categories that have scores.`);
+    if (src.categories.length && uncat) msgs.push(`${uncat} assignment${uncat > 1 ? 's have' : ' has'} no category and won't count.`);
     ww.textContent = msgs.join(' ');
   }
 }
@@ -1821,6 +1867,7 @@ main.addEventListener('change', e => {
     save(); refreshGPA(); return;
   }
   const t = e.target, c = cur(); if (!c) return;
+  if (t.id === 'viewAt') { viewAt = t.value || null; renderSidebar(); renderMain(); $('#viewAt')?.focus({ preventScroll: true }); return; }
   if (t.dataset.af === 'cat') {
     const tr = t.closest('tr[data-aid]');
     const a = c.assignments.find(x => x.id === tr.dataset.aid);
@@ -2086,9 +2133,8 @@ function applySkyward() {
       if (!fresh.skyTeacher && old.skyTeacher) fresh.skyTeacher = old.skyTeacher;
       if (!fresh.skyInfo && old.skyInfo) fresh.skyInfo = old.skyInfo;
       // Earlier 9 weeks this pull didn't read: keep the ones from before.
-      if (old.termAssign) for (const [l, t] of Object.entries(old.termAssign)) {
-        if (l !== fresh.term && !(fresh.termAssign && fresh.termAssign[l])) (fresh.termAssign = fresh.termAssign || {})[l] = t;
-      }
+      const kept = { ...pastTerms(old, fresh.term), ...(fresh.termAssign || {}) };
+      if (Object.keys(kept).length) fresh.termAssign = kept;
       state.classes[i] = fresh;
     } else state.classes.push(fresh);
   });
@@ -2460,7 +2506,13 @@ function parseSkywardAssignments(html) {
 }
 
 async function finishDirect(j, login, quick) {
-  const classes = [], cells = [], sections = [];
+  const classes = [], cells = [], sections = [], notes = [];
+  // Last semester's assignments are already settled, so they're read once and then only if that grade changes.
+  const mine = !demo && j.user?.id && j.user.id === state.userId;
+  const saved = (name, l, grade) => {
+    const t = mine && state.classes.find(k => classKey(k) === classKey({ name }))?.termAssign?.[l];
+    return !!t && t.grade === grade;
+  };
   for (const html of j.grids || []) {
     const g = parseSkywardGrid(html);
     if (!g) continue;
@@ -2476,20 +2528,22 @@ async function finishDirect(j, login, quick) {
       classes.push(c);
       if (r.section) sections.push({ key: c.id, ...r.section });
       if (label && r.grades[label].postdata) cells.push({ key: c.id, postdata: r.grades[label].postdata });
-      // The semester's other 9 weeks (e.g. the 1st when it's the 2nd now), so the Semester view can list them.
-      const sm = !quick && SEMS.find(s => s.parts.some(([l]) => l === label));
-      if (sm) for (const [l, n] of sm.parts) {
-        if (l !== label && n !== 'Exam' && r.grades[l] && r.grades[l].postdata) cells.push({ key: c.id + '|' + l, postdata: r.grades[l].postdata });
+      // The year's earlier 9 weeks, so the Semester view and the picker can list them.
+      if (!quick && NWS.includes(label)) for (const l of NWS.slice(0, NWS.indexOf(label))) {
+        const g = r.grades[l], lastSem = !inSem(semOf(c), l);
+        if (g && g.postdata && !(lastSem && saved(r.name, l, g.text))) cells.push({ key: c.id + '|' + l, postdata: g.postdata });
       }
     }
   }
   if (!classes.length) return { ok: false, error: "Signed in, but couldn't read the grades table.", steps: j.steps, mode: 'direct' };
+  // Current grades first, so they still come through if Skyward stops answering partway.
+  cells.sort((a, b) => String(a.key).includes('|') - String(b.key).includes('|'));
   // A class with an earlier 9 weeks grade this semester, but no link in Skyward's table to open it.
   if (!quick && classes.some(c => (c.termGrades || []).length > 1) && !cells.some(x => String(x.key).includes('|'))) {
     const sm = SEMS.find(s => s.parts.some(([l]) => classes.some(c => c.term === l)));
     if (sm && sm.parts[0][0] !== classes[0].term) notes.push("Skyward's grades table had no link to the earlier 9 weeks's assignments.");
   }
-  const notes = [], errs = new Set(), unread = [];
+  const errs = new Set(), unread = [];
   let read = 0, detailsHtml = null;
   if (!quick && cells.length < classes.length) {
     // Classes with no grade this term (Advisory and the like) have nothing to open, so they're not mentioned.
@@ -2502,7 +2556,7 @@ async function finishDirect(j, login, quick) {
     // limit) is asked for again in the next call, until every class is read or nothing new comes back.
     let todo = cells.slice(), tries = 0;
     const failed = {};
-    while (todo.length && tries < 8) {
+    while (todo.length && tries < 14) {
       tries++;
       const batch = todo.slice(0, 6);
       let d;
@@ -2525,7 +2579,7 @@ async function finishDirect(j, login, quick) {
           const a = parseSkywardAssignments(det.html || '');
           if (a.assignments.length) {
             a.categories.forEach(k => { if (/major/i.test(k.name)) k.weight = 60; else if (/daily|minor/i.test(k.name)) k.weight = 40; });
-            (c.termAssign = c.termAssign || {})[other] = { categories: a.categories, assignments: a.assignments };
+            (c.termAssign = c.termAssign || {})[other] = { categories: a.categories, assignments: a.assignments, grade: c.termGrades.find(t => t.label === other)?.grade };
           }
           continue;
         }
@@ -2759,6 +2813,12 @@ function applyQuick(data) {
   for (const nc of data.classes) {
     if (isHiddenClass(nc)) continue;
     const oc = state.classes.find(c => key(srcName(c)) === key(nc.name));
+    if (oc && nc.term !== oc.term && NWS.includes(nc.term)) {
+      // A new 9 weeks: its assignments come with the next full pull; the last one's are kept.
+      const was = (oc.termAssign || {})[nc.term];
+      oc.termAssign = pastTerms(oc, nc.term);
+      oc.assignments = was ? was.assignments : []; if (was) oc.categories = was.categories;
+    }
     if (oc) Object.assign(oc, nc.skyTeacher ? { skyTeacher: nc.skyTeacher } : {}, { skyName: nc.name, termGrades: nc.termGrades, skywardGrade: nc.skywardGrade, term: nc.term, missing: nc.missing, period: nc.period || oc.period });
     else { const fresh = normalize({ classes: [JSON.parse(JSON.stringify(nc))] }).classes[0]; fresh.skyName = nc.name; state.classes.push(fresh); }
   }
