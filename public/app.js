@@ -9,9 +9,10 @@
   const paint = () => {
     const t = root.getAttribute('data-theme'), isDark = t ? t === 'dark' : dark.matches;
     if (meta) meta.content = isDark ? '#000000' : '#f5f5f7';
-    // Android takes the bottom bar's color from the manifest, which can't hold a dark one, so there
-    // are two. They're the same except for the colors: change both. The id keeps them one app.
-    const url = isDark ? '/manifest-dark.webmanifest' : '/manifest.webmanifest';
+    // Android takes the bottom bar's color from the manifest, which holds only one, so there are two:
+    // dark (the default) and light. They're the same except for the colors: change both. The id keeps
+    // them one app. Neither is in offline-files.js, so an install never uses an outdated color.
+    const url = isDark ? '/manifest.webmanifest' : '/manifest-light.webmanifest';
     if (manifest && manifest.getAttribute('href') !== url) manifest.setAttribute('href', url);
   };
   paint();
