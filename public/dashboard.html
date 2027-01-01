@@ -145,6 +145,10 @@ col.c-pct{width:80px}col.c-acts{width:44px}
 .tag{white-space:nowrap}
 .catgroup+.catgroup{margin-top:18px}
 #settingsView[hidden],#main[hidden]{display:none!important}
+.pwbox{position:relative}
+.pwbox input{width:100%;padding-right:48px}
+.pwbox button{position:absolute;right:2px;top:0;bottom:0;margin:auto;width:42px;height:38px;padding:0;display:grid;place-items:center;color:var(--muted)}
+.pwbox button[aria-pressed=false] .slash{display:none}
 #setCopyRow[hidden],#setCopyEvery[hidden]{display:none}
 .setcheck{display:flex;gap:10px;align-items:flex-start;font-size:14px}
 .settheme{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;margin-bottom:14px}
@@ -2165,7 +2169,13 @@ const saveLogin = o => { try { localStorage.setItem(LOGIN_KEY, JSON.stringify(o)
 // Pre-fill district settings from the Worker (set as secrets in Cloudflare, not in the public code).
 const loadDefaults = () => fetch('/api/defaults').then(r => (r.ok ? r.json() : {})).then(d => {
   const s = loadLogin(); let changed = false;
-  for (const k of ['classlinkUrl', 'launchUrl', 'tenantCode', 'userDomain']) if (d && d[k] && !s[k]) { s[k] = d[k]; changed = true; }
+  for (const k of ['classlinkUrl', 'launchUrl', 'tenantCode', 'userDomain']) {
+    if (!d || !d[k]) continue;
+    if (!s[k]) { s[k] = d[k]; changed = true; }
+    // The sign-in box may already be open: fill what's still blank there too.
+    const box = document.querySelector(`#signin input[name=${k}]`);
+    if (box && !box.value.trim() && box !== document.activeElement) box.value = d[k];
+  }
   if (changed) saveLogin(s);
 }).catch(() => {});
 // Signed in: grades were pulled with a login that's still saved here. A login alone doesn't count.
@@ -2228,9 +2238,10 @@ function openSignIn(opts = {}) {
   ov.id = 'signin'; ov.className = 'overlay';
   ov.innerHTML = `<form class="card signin" autocomplete="on">
     <h3>Sign in with ClassLink</h3>
-
+    <p class="small muted">Plano ISD</p>
     <label>Username<input name="username" autocomplete="username" required placeholder="Username or school email" value="${esc(saved.username || '')}"></label>
-    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <label for="signinPw">Password</label>
+    <div class="pwbox"><input id="signinPw" name="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required><button type="button" class="ghost" id="showPw" aria-label="Show password" aria-pressed="false" title="Show password"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>
     <details><summary class="small">More options</summary>
       <label>Skyward link in ClassLink<input name="launchUrl" inputmode="url" placeholder="https://idp.classlink.com/sso/select/..." value="${esc(saved.launchUrl || '')}"></label>
       <label>ClassLink code (if needed)<input name="tenantCode" placeholder="e.g. yourdistrict" value="${esc(saved.tenantCode || '')}"></label>
@@ -2243,9 +2254,16 @@ function openSignIn(opts = {}) {
     <div class="row"><button class="primary" type="submit">Pull grades</button><button type="button" class="ghost" id="cancelSignin">Cancel</button></div>
   </form>`;
   document.body.appendChild(ov);
+  if (serverMode) loadDefaults();   // fills any district box that's still blank
   const form = ov.querySelector('form');
   (saved.username ? form.password : form.username).focus();
   $('#cancelSignin').onclick = () => ov.remove();
+  $('#showPw').onclick = e => {
+    const b = e.currentTarget, show = form.password.type === 'password';
+    form.password.type = show ? 'text' : 'password';
+    b.setAttribute('aria-pressed', show); b.title = show ? 'Hide password' : 'Show password';
+    form.password.focus();
+  };
   ov.addEventListener('keydown', e => { if (e.key === 'Escape') ov.remove(); });
   form.onsubmit = e => {
     e.preventDefault();
