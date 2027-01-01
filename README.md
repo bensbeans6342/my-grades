@@ -45,14 +45,12 @@ the renamed class instead of adding a second copy.
 
 ## Using it
 
-The site's address (`/`) is a **home page** with **Sign in with ClassLink** and **type in grades
-by hand**, then a demo that ends with **Look at a sample student** (a made-up student that's never
-saved). On a phone it offers **Install App** and **Open in Browser** instead; the installed app
-opens to just the sign-in screen.
-If grades are already saved in the browser, it shows **Open your dashboard** instead.
-The grades themselves are on the **dashboard** at `/dashboard`; opening it with nothing
-saved goes back to the home page. **Sign out** (top right) forgets the login and returns to
-the home page; ticking **Delete my data from this device** also erases the grades from that browser. The privacy policy and terms are
+The site's address (`/`) is a **home page** about the app, ending with **Look at a sample
+student** (a made-up student that's never saved). On a phone it offers **Install App** and **Open
+in Browser**. You sign in at **`/login`**, which also has **type in grades by hand**. The grades are
+on the **dashboard** at `/dashboard`; opening it with nothing saved goes to `/login`, and so does the
+installed app. **Sign out** (top right) forgets the login and returns to
+the sign-in page; ticking **Delete my data from this device** also erases the grades from that browser. The privacy policy and terms are
 at `/privacy` and `/terms`. The site sets no cookies; everything is in the browser's local storage.
 
 

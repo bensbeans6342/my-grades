@@ -401,7 +401,7 @@ const dlg = $('#pick');
 function accountNote() {
   if (canSync()) return 'Saved to your account';
   if (userId) return 'Saved on this device';
-  return 'Saved on this device. <a href="/dashboard?start=signin">Sign in</a> to save it to your account.';
+  return 'Saved on this device. <a href="/login">Sign in</a> to save it to your account.';
 }
 function openPicker(step) {
   const s = school(), multi = step === 'lunch' || lunchGroups(s).length > 0;

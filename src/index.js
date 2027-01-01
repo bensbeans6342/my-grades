@@ -70,8 +70,8 @@ export default {
     }
     if (url.pathname === '/api/version') return json({ version: await siteVersion(env, url) });
     if (url.pathname === '/api/defaults') return json(districtDefaults(env));
-    // The sample student: the dashboard page, which checks its own address.
-    if (/^\/sample\/?$/.test(url.pathname)) return env.ASSETS.fetch(new Request(new URL('/dashboard', url), request));
+    // Sign-in and the sample student: the dashboard page, which checks its own address.
+    if (/^\/(sample|login)\/?$/.test(url.pathname)) return env.ASSETS.fetch(new Request(new URL('/dashboard', url), request));
     return env.ASSETS.fetch(request);
   },
 };

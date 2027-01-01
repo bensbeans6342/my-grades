@@ -301,7 +301,7 @@ body.incog #profileBtn::after{content:'';position:absolute;right:-1px;top:-1px;w
 .tour-card p{margin:0 0 12px;font-size:14px;line-height:1.5;color:var(--ink)}
 .tour-card .tour-foot{display:flex;align-items:center;gap:8px}
 .tour-card .tour-count{font-size:12px;color:var(--muted);margin-right:auto}
-/* Home screen (shown when nobody is signed in on this device) */
+/* Sign-in page (/login) */
 body.home>header,body.home>.layout,body.home>.sync{display:none!important}
 #home{min-height:100vh;display:flex;flex-direction:column}
 #home[hidden]{display:none}
@@ -314,39 +314,22 @@ header h1 i svg,.hnav .brand i svg{width:100%;height:100%;display:block}
 header h1 i,.hnav .brand i{width:26px;height:26px;border-radius:7px;background:linear-gradient(180deg,#2b8cff,var(--accent));color:#fff;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;letter-spacing:-.02em;box-shadow:inset 0 .5px 0 rgba(255,255,255,.3)}
 .hnav a,.hfoot a,.legal a{color:var(--muted);text-decoration:none;font-size:13px}
 .hnav a:hover,.hfoot a:hover,.legal a:hover{color:var(--ink);text-decoration:underline}
-.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;padding-top:64px;padding-bottom:56px}
-.hero .headline{font-size:56px;line-height:1.05;letter-spacing:-.035em;margin:0 0 18px;font-weight:700}
-.hero .lede{font-size:21px;line-height:1.38;letter-spacing:-.01em;color:var(--muted);max-width:540px;margin:0}
-.cta{display:flex;gap:12px;flex-wrap:wrap;margin:30px 0 10px}
-.cta button{padding:12px 22px;font-size:17px;border-radius:980px}
-.cta button:not(.primary){background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-.cta button:not(.primary):hover:not(:disabled){background:var(--chip)}
-.cta-alt{font-size:14px;color:var(--muted)}
-.cta-alt button,.cta-alt button:hover:not(:disabled){padding:0;border:0;background:none;color:var(--accent);font-size:14px;text-decoration:underline;font-weight:400}
-#homeMsg{min-height:22px;font-size:14px;margin-top:10px}
-#homeMsg.err{color:var(--bad)}
-.mock{position:relative;background:var(--card);border-radius:18px;padding:40px 16px 16px;box-shadow:0 0 0 .5px var(--sep),0 24px 60px rgba(0,0,0,.12)}
-/* window controls, so the sample reads as an app window */
-.mock::before{content:"";position:absolute;top:15px;left:16px;width:12px;height:12px;border-radius:50%;background:#ff5f57;box-shadow:20px 0 #febc2e,40px 0 #28c840}
-.mock .mhead{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600;margin:0 10px 8px}
-.mock .mtag{font-size:11px;font-weight:600;color:var(--wi);background:var(--wi-bg);border-radius:999px;padding:1px 8px;text-transform:none;letter-spacing:0}
-.mock .mrow{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px}
-.mock .mrow.act{background:var(--chip)}
-.mock .mrow span:first-child{flex:1}
-.mock .mval{font-variant-numeric:tabular-nums;font-weight:600;font-size:13px;padding:2px 9px;border-radius:999px;background:var(--fill)}
-.mock .mgpa{display:flex;gap:28px;border-top:1px solid var(--line);margin-top:10px;padding:14px 10px 2px}
-.mock .mgpa div{font-size:12px;color:var(--muted)}
-.mock .mgpa b{display:block;font-family:ui-rounded,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-size:28px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.privacybox{display:flex;gap:16px;align-items:flex-start;background:var(--card);border-radius:18px;padding:20px 22px;margin:8px 0 40px;box-shadow:var(--shadow)}
-.privacybox svg{flex:none;width:42px;height:42px;padding:8px;border-radius:11px;color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}
-.privacybox h3{margin:0 0 4px;font-size:16px}
-.privacybox p{margin:0;color:var(--muted);font-size:14.5px}
-.privacybox a{color:var(--accent)}
-.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:48px}
-.feature{background:var(--card);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
-.feature .ic{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;margin-bottom:14px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
-.feature h3{font-size:17px;margin:0 0 4px}
-.feature p{margin:0;font-size:14px;color:var(--muted)}
+.loginwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px;width:100%}
+.loginbox{width:100%;max-width:400px}
+.loginhead{text-align:center;margin-bottom:22px}
+.loginhead svg{width:64px;height:64px;display:block;margin:0 auto 16px}
+.loginhead h1{font-size:30px;line-height:1.1;letter-spacing:-.035em;font-weight:700;margin:0 0 4px}
+.loginhead p{margin:0;color:var(--muted)}
+.loginbox .signin{max-width:none;padding:22px;margin:0}
+.loginbox .signin input:not([type=checkbox]){font-size:16px;padding:10px 12px}
+.loginbox .signin .pwbox{margin-bottom:12px}
+.loginbox .signin .pwbox input{padding-right:48px}
+.loginbox .signin button[type=submit],#homeSignIn{width:100%;padding:12px;font-size:16px;border-radius:12px}
+.loginalt{text-align:center;font-size:14px;color:var(--muted);margin:16px 0 0}
+.loginalt button,.loginalt button:hover:not(:disabled),.loginalt a{padding:0;border:0;background:none;color:var(--accent);font-size:14px;text-decoration:none;font-weight:500}
+.loginalt[hidden]{display:none}
+#homeMsg{font-size:14px;text-align:center}
+#homeMsg:not(:empty){margin-top:14px}
 .hfoot{margin-top:auto;border-top:1px solid var(--line);padding-top:18px;padding-bottom:22px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
 .hfoot .sp{margin-right:auto}
 .legal{margin:16px 0 0;display:flex;gap:10px}
@@ -356,7 +339,6 @@ aside details{margin-top:4px}
 .sync.demo{background:var(--wi-bg);color:var(--ink)}
 body.demo #dataBox{display:none}
 @media (max-width:350px){header h1 i{display:none}}
-@media (max-width:820px){.hero{grid-template-columns:1fr;gap:32px;padding-top:28px}.hero .headline{font-size:40px}}
 @media (max-width:640px){
   .hwrap{padding:0 16px}
   .hnav a.hide-sm{display:none}
@@ -465,7 +447,7 @@ details[open]>summary::before{transform:rotate(45deg)}
 }
 @media (prefers-contrast:more){
   :root{--line:#8e8e93;--sep:#8e8e93;--muted:#48484a}
-  .card,.feature,.privacybox{box-shadow:0 0 0 1px var(--line)}
+  .card{box-shadow:0 0 0 1px var(--line)}
   button:not(.primary):not(.ghost):not(.wibtn){box-shadow:inset 0 0 0 1px var(--line)}
 }
 @media (prefers-contrast:more) and (prefers-color-scheme:dark){:root:not([data-theme=light]){--muted:#c7c7cc}}
@@ -477,45 +459,22 @@ details[open]>summary::before{transform:rotate(45deg)}
 <div id="home" hidden>
   <nav class="hwrap hnav">
     <a class="brand" href="/" style="color:inherit;text-decoration:none"><i aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M26.9 51.7 41.2 66 73.1 34M57.1 34h16v16" fill="none" stroke="currentColor" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>My Grades</a>
-    <a href="/privacy">Privacy</a>
-    <a href="/terms">Terms</a>
-    <a class="hide-sm" href="https://github.com/bensbeans6342/my-grades/" target="_blank" rel="noopener">Source code</a>
+    <a href="/schedule">Bell schedule</a>
   </nav>
-  <section class="hwrap hero">
-    <div>
-      <h1 class="headline">Your Skyward grades, made easier to read.</h1>
-      <p class="lede">Pull your grades from Skyward, see every class at a glance, try what-if scores, find out what you need on the next test, and work out your ranking and cumulative GPA.</p>
-      <div class="cta">
-        <button class="primary" id="homeSignIn">Sign in with ClassLink</button>
+  <main class="loginwrap">
+    <div class="loginbox">
+      <div class="loginhead">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22.5" fill="#1a7bf0"/><path d="M26.9 51.7 41.2 66 73.1 34M57.1 34h16v16" fill="none" stroke="#fff" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h1>Sign in</h1>
+        <p>Plano ISD ClassLink</p>
       </div>
-      <div class="cta-alt">Or <button id="homeManual">type in grades by hand</button>.</div>
+      <div id="loginForm"></div>
+      <button class="primary" id="homeSignIn" hidden>Get started</button>
       <div id="homeMsg" role="status"></div>
+      <p class="loginalt" id="loginSaved" hidden><a href="/dashboard">Back to your saved grades</a></p>
+      <p class="loginalt">Or <button id="homeManual" type="button">type in grades by hand</button></p>
     </div>
-    <div class="mock" aria-hidden="true">
-      <div class="mhead"><span>Classes</span><span class="mtag">sample</span></div>
-      <div class="mrow act"><span>AP Human Geography</span><span class="mval good">90.30</span></div>
-      <div class="mrow"><span>English II Honors</span><span class="mval warn">78.40</span></div>
-      <div class="mrow"><span>Algebra II</span><span class="mval ok">81.79</span></div>
-      <div class="mrow"><span>Chemistry</span><span class="mval good">91.90</span></div>
-      <div class="mrow"><span>Spanish II</span><span class="mval good">95.37</span></div>
-      <div class="mgpa"><div>Ranking GPA<b>3.73</b></div><div>Unweighted Cumulative GPA<b>3.44</b></div></div>
-    </div>
-  </section>
-  <section class="hwrap">
-    <div class="privacybox">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-      <div>
-        <h3>Your data stays on this device</h3>
-        <p>Your grades are stored only in this browser's local storage, with no copy on our server. The only things saved there are the GPA level you pick for each class and when your grades were last requested and pulled, under a scrambled code made from your username. Your ClassLink password is passed through only to sign in for the pull you start, then dropped; it's never saved on the server. <a href="/privacy">Read the privacy policy</a>.</p>
-      </div>
-    </div>
-    <div class="features">
-      <div class="feature" style="--c:var(--accent)"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h.01M7 12h.01M7 15h.01M10.5 9H17M10.5 12H17M10.5 15H17"/></svg></span><h3>Every class at a glance</h3><p>Each class's grade, its assignments, and Skyward's grade for every grading period.</p></div>
-      <div class="feature" style="--c:var(--wi)"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><h3>What-if scores</h3><p>Change a score or add a pretend assignment and watch your grade move. Your real grade doesn't change.</p></div>
-      <div class="feature" style="--c:var(--warn)"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg></span><h3>What do I need?</h3><p>Pick a target grade and see the score you need on the next assignment to get there.</p></div>
-      <div class="feature" style="--c:var(--good)"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg></span><h3>GPA calculator</h3><p>Your ranking GPA (weighted, core classes) and weighted and unweighted cumulative GPA (all classes), by the district's rules.</p></div>
-    </div>
-  </section>
+  </main>
   <footer class="hwrap hfoot">
     <span class="sp">Not affiliated with Skyward, ClassLink or any school district. Skyward is the official record of your grades.</span>
     <a href="/privacy">Privacy policy</a>
@@ -1235,13 +1194,25 @@ function skywardLine(c) {
 }
 
 // ---------- home screen & sample student ----------
-// The home screen shows when nobody is signed in on this device: no classes saved and not looking at the sample.
-const isHome = () => !demo && !manual && !state.classes.length;
+// The sign-in page is this page at /login. It also shows when there's nothing on this device to show.
+let loginPage = false;
+const isHome = () => loginPage || (!demo && !manual && !state.classes.length);
+// Leaving the sign-in page for the dashboard. The form goes too, and the typed password with it.
+function leaveLogin() {
+  if (loginPage) { loginPage = false; setPath('/dashboard'); }
+  document.title = baseTitle;
+  $('#loginForm').innerHTML = '';
+}
 function updateChrome() {
   const home = isHome();
   document.body.classList.toggle('home', home);
   document.body.classList.toggle('demo', demo);
   $('#home').hidden = !home;
+  if (home && !$('#loginForm').firstChild) {
+    if (serverMode) signInForm($('#loginForm'));
+    $('#homeSignIn').hidden = serverMode;
+    $('#loginSaved').hidden = !state.classes.length;
+  }
   $('#demoBanner').hidden = !demo;
   $('#signOutBtn').hidden = $('#signOutSep').hidden = home || demo || !state.classes.length;
   if (!home) maybeTour();
@@ -2280,12 +2251,14 @@ const loadDefaults = () => fetch('/api/defaults').then(r => (r.ok ? r.json() : {
     if (!d || !d[k]) continue;
     if (!s[k]) { s[k] = d[k]; changed = true; }
     // The sign-in box may already be open: fill what's still blank there too.
-    const box = document.querySelector(`#signin input[name=${k}]`);
+    const box = document.querySelector(`.signin input[name=${k}]`);
     if (box && !box.value.trim() && box !== document.activeElement) box.value = d[k];
   }
   if (changed) saveLogin(s);
 }).catch(() => {});
 // Signed in: grades were pulled with a login that's still saved here. A login alone doesn't count.
+// The same while looking at the sample: is there a saved login and saved grades behind it?
+const signedInSaved = () => { const s = loadJ(KEY, {}); return !!loadLogin().password && !!s.lastPulled && (s.classes || []).length > 0; };
 const signedIn = () => !demo && !!loadLogin().password && !!state.lastPulled && state.classes.length > 0;
 let lastFailure = null, lastNotes = null;
 
@@ -2359,14 +2332,19 @@ function showServerStatus() {
   };
 }
 
+// Capture sign-in asks for the login in a box over the page; everything else uses /login.
 function openSignIn(opts = {}) {
-  const saved = loadLogin();
   $('#signin')?.remove();
   const ov = document.createElement('div');
   ov.id = 'signin'; ov.className = 'overlay';
-  ov.innerHTML = `<form class="card signin" autocomplete="on">
-    <h3>Sign in with ClassLink</h3>
-    <p class="small muted">Plano ISD</p>
+  document.body.appendChild(ov);
+  signInForm(ov, opts);
+  ov.addEventListener('keydown', e => { if (e.key === 'Escape') ov.remove(); });
+}
+function signInForm(host, opts = {}) {
+  const saved = loadLogin(), page = host.id === 'loginForm';
+  host.innerHTML = `<form class="card signin" autocomplete="on">
+    ${page ? '' : '<h3>Sign in with ClassLink</h3>\n    <p class="small muted">Plano ISD</p>'}
     <label>Username<input name="username" autocomplete="username" required placeholder="Username or school email" value="${esc(saved.username || '')}"></label>
     <label for="signinPw">Password</label>
     <div class="pwbox"><input id="signinPw" name="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required><button type="button" class="ghost" id="showPw" aria-label="Show password" aria-pressed="false" title="Show password"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>
@@ -2379,22 +2357,24 @@ function openSignIn(opts = {}) {
     </details>
     <label class="check"><input type="checkbox" name="remember" ${saved.password || !saved.noRemember ? 'checked' : ''}> Remember my login on this device</label>
     <p class="small muted">Kept only in this browser, unencrypted. Never stored on the server.</p>
-    <div class="row"><button class="primary" type="submit">Pull grades</button><button type="button" class="ghost" id="cancelSignin">Cancel</button></div>
+    ${page ? '<button class="primary" type="submit" id="loginBtn">Sign in</button>'
+      : '<div class="row"><button class="primary" type="submit">Pull grades</button><button type="button" class="ghost" id="cancelSignin">Cancel</button></div>'}
   </form>`;
-  document.body.appendChild(ov);
   if (serverMode) loadDefaults();   // fills any district box that's still blank
-  const form = ov.querySelector('form');
-  (saved.username ? form.password : form.username).focus();
-  $('#cancelSignin').onclick = () => ov.remove();
+  const form = host.querySelector('form');
+  // On a phone, focusing would cover the page with the keyboard before it's been seen.
+  if (!page || !matchMedia('(pointer:coarse)').matches) (saved.username ? form.password : form.username).focus();
+  if (!page) $('#cancelSignin').onclick = () => host.remove();
+  else updateCooldown();
   $('#showPw').onclick = e => {
     const b = e.currentTarget, show = form.password.type === 'password';
     form.password.type = show ? 'text' : 'password';
     b.setAttribute('aria-pressed', show); b.title = show ? 'Hide password' : 'Show password';
     form.password.focus();
   };
-  ov.addEventListener('keydown', e => { if (e.key === 'Escape') ov.remove(); });
   form.onsubmit = e => {
     e.preventDefault();
+    if (pulling) return;
     const f = form.elements;
     const cl = saved.classlinkUrl;
     const login = { classlinkUrl: cl, gradesUrl: f.gradesUrl.value.trim(), term: f.term.value.trim(),
@@ -2404,7 +2384,7 @@ function openSignIn(opts = {}) {
     if (f.remember.checked) login.remember = true;
     saveLogin({ classlinkUrl: login.classlinkUrl, gradesUrl: login.gradesUrl, term: login.term,
                      launchUrl: login.launchUrl, tenantCode: login.tenantCode, userDomain: login.userDomain, ...(login.remember ? { username: login.username } : { noRemember: true }) });
-    ov.remove();
+    if (!page) host.remove();
     if (opts.capture) doCapture(login); else doPull(login);
   };
 }
@@ -2415,10 +2395,10 @@ function keepLogin(login) {
 }
 function pullNow() {
   if (cooldownLeft() > 0) {   // the header button is counting down; say so where the click came from too
-    updateCooldown(); homeNote(`In Cooldown... (${Math.ceil(cooldownLeft() / 1000)}s left)`); return;
+    updateCooldown(); return;
   }
   const s = loadLogin();
-  if (signedIn() && s.launchUrl && s.username) doPull(s); else openSignIn();
+  if (signedIn() && s.launchUrl && s.username) doPull(s); else location.href = '/login';
 }
 
 // ---------- talking to the Worker ----------
@@ -2794,8 +2774,8 @@ function setBusy(on, text) {
   const btn = $('#pullBtn');
   btn.disabled = on; btn.classList.remove('cooling');
   if (on) btn.textContent = text || 'Pulling...'; else btn.innerHTML = 'Pull<span class="wide"> from Skyward</span>';
-  const hb = $('#homeSignIn');
-  if (hb) { hb.disabled = on; hb.textContent = on ? 'Signing in...' : (serverMode ? 'Sign in with ClassLink' : 'Get started'); }
+  const lb = $('#loginBtn');
+  if (lb) { lb.disabled = on; lb.classList.remove('cooling'); lb.textContent = on ? 'Signing in...' : 'Sign in'; }
   if (!on) updateCooldown();
 }
 // ---------- pull cooldown: 3 minutes per account after each pull that worked ----------
@@ -2807,7 +2787,7 @@ function updateCooldown() {
   clearTimeout(cdTimer); cdTimer = null;
   if (pulling) return;
   const left = Math.min(cooldownLeft(), PULL_COOLDOWN);
-  const btns = [['#pullBtn', 'Pull<span class="wide"> from Skyward</span>'], ['#setPull', 'Pull from Skyward']];
+  const btns = [['#pullBtn', 'Pull<span class="wide"> from Skyward</span>'], ['#setPull', 'Pull from Skyward'], ['#loginBtn', 'Sign in']];
   for (const [sel, label] of btns) {
     const b = $(sel); if (!b) continue;
     if (left > 0) {
@@ -2839,12 +2819,13 @@ async function doPull(login) {
   homeNote('Signing in to Skyward. This takes a few seconds.');
   const j = await callPull(login, false);
   if (j.cooldown) {   // pulled less than 3 minutes ago (maybe on another device): the button counts down
-    msg.textContent = ''; homeNote(`In Cooldown... (${Math.ceil(cooldownLeft() / 1000)}s left)`);
+    msg.textContent = ''; homeNote('Grades were pulled less than 3 minutes ago.');
     setBusy(false); showServerStatus(); return;
   }
   if (!j.ok) { moreOpen = false; homeNote('', j); } else homeNote('');
   if (j.ok) {
     keepLogin(login);
+    leaveLogin();
     sky = j.data; lastFailure = null; lastNotes = { notes: j.notes, detailsHtml: j.detailsHtml }; applySkyward();
     if ((j.notes || []).length) $('#skyHelp').open = true;
     msg.textContent = `Updated ${sky.classes.length} class${sky.classes.length === 1 ? '' : 'es'}.`;
@@ -3076,11 +3057,10 @@ if (serverMode) {
 
 // ---------- home screen buttons, sample banner, sign out ----------
 setBusy(false);
-$('#homeSignIn').onclick = () => { if (serverMode) { if (!signedIn()) pullNow(); } else { manual = true; renderAll(); $('#firstClass')?.focus(); } };
-$('#homeManual').onclick = () => { manual = true; renderAll(); $('#firstClass')?.focus(); };
+$('#homeSignIn').onclick = $('#homeManual').onclick = () => { leaveLogin(); setPath('/dashboard'); manual = true; renderAll(); $('#firstClass')?.focus(); };
 $('#demoExit').onclick = () => { exitDemo(); if (isHome()) location.href = '/'; };
 $('#demoSignIn').textContent = serverMode ? 'Sign in with your account' : 'Use my own grades';
-$('#demoSignIn').onclick = () => { exitDemo(); if (serverMode) { if (!signedIn()) pullNow(); } else { manual = true; renderAll(); } };
+$('#demoSignIn').onclick = () => { if (serverMode) { location.href = signedInSaved() ? '/dashboard' : '/login'; return; } exitDemo(); manual = true; renderAll(); };
 // Signing out always forgets the login. The grades stay unless "Delete my data from this device" is ticked.
 function askSignOut() {
   const d = $('#signOutDlg');
@@ -3096,7 +3076,7 @@ function signOut(erase) {
   [LOGIN_KEY, AUTO_KEY, CAPOK_KEY, ...(erase ? [KEY, USE_KEY, BELL_KEY] : [])].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
   state = load(); currentId = null; whatIf = false; manual = false; lastFailure = null; lastNotes = null;
   $('#pullMsg').textContent = ''; homeNote('');
-  location.href = '/';
+  location.href = serverMode ? '/login' : '/';
 }
 
 // ---------- incognito mode ----------
@@ -3349,18 +3329,23 @@ function maybeTour() {
   } catch (e) {}
 }
 
-// Started from the home page (/): /sample, or ?start=signin or manual (?start=sample still works). Opening /dashboard with
-// nothing saved on this device goes back to the home page.
-const startParam = /^\/sample\/?$/.test(location.pathname) ? 'sample' : new URLSearchParams(location.search).get('start');
+// This page is /dashboard, /login (sign-in) and /sample (sample student). ?start=manual types grades in by
+// hand; ?start=signin is the sign-in page's old address. With nothing saved here, /dashboard goes to /login.
+const startParam = /^\/sample\/?$/.test(location.pathname) ? 'sample' : /^\/login\/?$/.test(location.pathname) ? 'login'
+  : new URLSearchParams(location.search).get('start');
+if (startParam === 'signin') { location.replace('/login'); return; }
 if (startParam) history.replaceState(null, '', location.pathname + location.hash);
-if (!['signin', 'sample', 'manual'].includes(startParam) && !state.classes.length && !(sky && Array.isArray(sky.classes) && sky.classes.length)) {
-  location.replace('/');
+if (!['login', 'sample', 'manual'].includes(startParam) && !state.classes.length && !(sky && Array.isArray(sky.classes) && sky.classes.length)) {
+  location.replace(serverMode ? '/login' : '/');
   return;
+}
+if (startParam === 'login') {
+  if (signedIn()) setPath('/dashboard');   // already signed in
+  else { loginPage = true; document.title = 'Sign in · My Grades'; }
 }
 renderAll();
 if (startParam === 'sample') enterDemo();
 else if (startParam === 'manual') $('#homeManual').click();
-else if (startParam === 'signin') $('#homeSignIn').click();
 if (sky && Array.isArray(sky.classes) && sky.classes.length && !state.classes.length && sky.pulledAt !== state.lastPulled) applySkyward();
 else showSync();
 })();

@@ -10,7 +10,7 @@ importScripts('/offline-files.js');
 const FILES = self.OFFLINE_FILES;
 // Renaming CACHE throws away everyone's saved copy, even for people who turned automatic updates off.
 const CACHE = 'mygrades-offline-3', SETTINGS = 'mygrades-settings';
-const ALIAS = { '/sample': '/dashboard' };   // the sample student is the dashboard page at another address
+const ALIAS = { '/sample': '/dashboard', '/login': '/dashboard' };   // the sample student and sign-in are the dashboard page at other addresses
 const SLOW_MS = 4000, CHECK_MS = 10 * 60 * 1000;
 
 const readJ = async (cache, key) => { try { return await (await (await caches.open(cache)).match(key)).json(); } catch (e) { return null; } };
