@@ -289,9 +289,11 @@ footer.wrap{padding-top:18px;padding-bottom:24px}
   document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });
   app.forEach(b => {
     b.onclick = async () => {
-      if (installed) {   // Android hands a new-tab link inside the app's scope to the app
+      if (installed) {
+        // Chrome (158 and later) hands a link to the installed app, but keeps links from the same site in the
+        // browser. noreferrer hides which site it came from. If it opens a tab anyway, /open says what to do.
         const a = document.createElement('a');
-        a.href = '/login'; a.target = '_blank'; a.rel = 'noopener'; a.click();
+        a.href = '/open'; a.target = '_blank'; a.rel = 'noreferrer'; a.click();
         return;
       }
       if (busy) return;

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem('mygrades.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<title>Open the app · My Grades</title>
+<script>
+// Inside the app this is only a stop on the way in.
+if (matchMedia('(display-mode:standalone)').matches || navigator.standalone) location.replace('/login');
+</script>
+<link rel="stylesheet" href="/legal.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="My Grades">
+<meta name="theme-color" content="#f5f5f7">
+<script src="/app.js"></script>
+<style>
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.pick label{font-size:13px;color:var(--muted);letter-spacing:-.01em}
+.pick select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;color:var(--ink);background:var(--fill);border:0;border-radius:11px;padding:11px 12px}
+.guide{background:var(--card);border-radius:18px;padding:22px;box-shadow:var(--shadow),0 0 0 .5px var(--sep)}
+.guide h2{margin:0 0 6px;font-size:22px}
+.guide ol{list-style:none;margin:16px 0 0;padding:0;counter-reset:n}
+.guide li{counter-increment:n;display:flex;gap:12px;margin:0;padding:10px 0;border-top:1px solid var(--line)}
+.guide li::before{content:counter(n);flex:none;width:26px;height:26px;border-radius:50%;background:var(--chip);color:var(--accent);font-size:14px;font-weight:600;display:grid;place-items:center}
+.note{color:var(--muted);font-size:14px;letter-spacing:-.01em;margin:12px 0 0}
+.badge{display:inline-block;font-size:12px;font-weight:600;letter-spacing:0;border-radius:99px;padding:2px 10px;background:var(--fill);color:var(--muted);white-space:nowrap}
+.badge.yes{color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}
+.badge.no{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.go{display:block;width:100%;margin-top:16px;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:600;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.go[hidden]{display:none}
+.webalt{display:block;text-align:center;margin:18px 0 0;color:var(--muted);text-decoration:none;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:15px;letter-spacing:-.01em}
+th,td{text-align:left;padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}td:last-child{text-align:right}
+td button{font:inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:is(button,select):focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+</style>
+</head>
+<body>
+<nav><a class="brand" href="/"><i aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M26.9 51.7 41.2 66 73.1 34M57.1 34h16v16" fill="none" stroke="currentColor" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>My Grades</a><a href="/schedule">Bell schedule</a><a href="/login">Open</a></nav>
+<main>
+<h1>Open the app</h1>
+<p class="meta">Your browser opened this page instead of the app.</p>
+<section class="guide">
+  <ol style="margin:0">
+    <li style="border:0"><span>Open <b>My Grades</b> from your Home screen or app list.</span></li>
+    <li><span>Or in Chrome, open the <b>⋮</b> menu and tap <b>Open My Grades</b>.</span></li>
+  </ol>
+  <p class="note">Updating Chrome can fix this.</p>
+</section>
+<a class="webalt" href="/login">Continue on web</a>
+</main>
+<footer><a href="/">Home</a><a href="/install">Install</a></footer>
+</body>
+</html>
