@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <script>
-// This page is for the website. The installed app goes straight to your grades, or to sign-in.
-if (matchMedia('(display-mode:standalone)').matches || navigator.standalone) location.replace('/dashboard');
+// This page is for the website. The installed app goes to sign-in, which opens your grades if you're signed in.
+if (matchMedia('(display-mode:standalone)').matches || navigator.standalone) location.replace('/login');
 document.documentElement.classList.add('js');
 </script>
 <script>try{var t=localStorage.getItem('mygrades.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
@@ -50,8 +50,14 @@ nav a.navcta{color:var(--accent);font-weight:500}
 .btn.primary:hover{filter:brightness(1.08)}
 .btn{white-space:nowrap}
 button.btn{font-family:inherit;letter-spacing:inherit;border:0;cursor:pointer}
-.btn[hidden],.openweb[hidden]{display:none}
-.openweb{color:var(--muted);text-decoration:none;font-size:16px;padding:10px 18px}
+.btn[hidden]{display:none}
+/* Phones show two: the best way in is .primary and comes first, the other is plain text below it */
+.two{flex-direction:column;align-items:center}
+.two .btn{order:1}
+.two .btn.primary{order:0}
+.two .btn:not(.primary){box-shadow:none;background:none;color:var(--muted);padding:8px 18px;font-size:16px}
+.sample{margin:22px 0 0;font-size:16px}
+.sample a{text-decoration:none}
 .cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:28px 0 0}
 .welcome{font-size:15px;color:var(--good);font-weight:600;margin:0 0 10px}
 .good{color:var(--good)}.warn{color:var(--warn)}.ok{color:var(--ok)}.wi{color:var(--wi)}
@@ -183,7 +189,7 @@ footer.wrap{padding-top:18px;padding-bottom:24px}
   <a class="hide-xs" href="/privacy">Privacy</a>
   <a class="hide-xs" href="/terms">Terms</a>
   <a class="hide-sm" href="https://github.com/bensbeans6342/my-grades/" target="_blank" rel="noopener">Source code</a>
-  <a class="navcta" href="/login" id="navDash">Sign in</a>
+  <a class="navcta" href="/install">Install</a>
 </nav>
 
 <main>
@@ -195,10 +201,9 @@ footer.wrap{padding-top:18px;padding-bottom:24px}
         <h1>See where you stand.</h1>
         <p class="lede">Your Skyward grades, made easier to read.</p>
         <div class="cta">
-          <a class="btn primary" id="ctaMain" href="/login">Sign in</a>
-          <button class="btn primary install" type="button" hidden>Install App</button>
-        <a class="openweb" id="openWeb" href="/login" hidden>Open in Browser</a>
-      </div>
+          <a class="btn primary web" href="/login">Open</a>
+          <button class="btn install" type="button" hidden>Install App</button>
+        </div>
       </div>
       <div class="cap"><h2>Every class. One look.</h2><p>Grades and missing work, side by side.</p></div>
       <div class="cap"><h2>What if you turned it in?</h2><p>Try any score. Your real grade won’t change.</p></div>
@@ -232,10 +237,10 @@ footer.wrap{padding-top:18px;padding-bottom:24px}
     <svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="ig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b8cff"/><stop offset="1" stop-color="#0071e3"/></linearGradient></defs><rect width="100" height="100" rx="22.5" fill="url(#ig)"/><path d="M26.9 51.7 41.2 66 73.1 34" fill="none" stroke="#fff" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round" id="tick" pathLength="1" stroke-dasharray="1 1.2"/><path d="M57.1 34h16v16" fill="none" stroke="#fff" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round" id="tip"/></svg>
     <h2>Take a look.</h2>
     <div class="cta">
-      <a class="btn primary ctaMain2" href="/login">Sign in</a>
-      <button class="btn primary install" type="button" hidden>Install App</button>
-      <a class="btn" href="/sample">Look at a sample student</a>
+      <a class="btn primary web" href="/login">Open</a>
+      <button class="btn install" type="button" hidden>Install App</button>
     </div>
+    <p class="sample"><a href="/sample">Look at a sample student</a></p>
   </section>
 </main>
 
@@ -243,36 +248,28 @@ footer.wrap{padding-top:18px;padding-bottom:24px}
   <span class="sp">Not affiliated with Skyward, ClassLink or any school district. Skyward is the official record of your grades.</span>
   <a href="/dashboard">Dashboard</a>
   <a href="/schedule">Bell schedule</a>
+  <a href="/install">Install</a>
   <a href="/privacy">Privacy policy</a>
   <a href="/terms">Terms of service</a>
 </footer>
 
 <script>
-// If grades are already saved in this browser, point straight to the dashboard.
 (() => {
-  let has = false;
-  try { const s = JSON.parse(localStorage.getItem('mygrades.v1')); has = !!(s && Array.isArray(s.classes) && s.classes.length); } catch (e) {}
-  if (!has) return;
-  document.getElementById('welcome').hidden = false;
-  const main = document.getElementById('ctaMain');
-  for (const a of [main, document.querySelector('.ctaMain2')]) { a.textContent = 'Open your dashboard'; a.href = '/dashboard'; }
-  const nav = document.getElementById('navDash');
-  nav.textContent = 'Dashboard'; nav.href = '/dashboard';
-  document.getElementById('openWeb').href = '/dashboard';
+  try { const s = JSON.parse(localStorage.getItem('mygrades.v1')); if (s && Array.isArray(s.classes) && s.classes.length) document.getElementById('welcome').hidden = false; } catch (e) {}
 })();
-// On a phone the main button is the best way in from this browser: Open App if it's installed, Install App
-// if one tap can install it (only some browsers, such as Chrome on Android), otherwise Open in Browser.
+// Computers get one button, Open. Phones get two, with the best one for this browser first: the app if it's
+// installed or one tap can install it (only some browsers, such as Chrome on Android), otherwise the web.
+// Install App without the one-tap prompt goes to the steps at /install.
 (() => {
   if (!matchMedia('(pointer:coarse)').matches) return;
-  const $ = id => document.getElementById(id), web = [$('ctaMain'), document.querySelector('.ctaMain2')];
-  const app = document.querySelectorAll('.install'), rows = document.querySelectorAll('.cta');
-  for (const a of web) if (a.getAttribute('href') === '/login') a.textContent = 'Open in Browser';
+  const web = document.querySelectorAll('.btn.web'), app = document.querySelectorAll('.install'), rows = document.querySelectorAll('.cta');
   let ask = null, installed = false, busy = false;
+  rows.forEach(r => r.classList.add('two'));
+  web.forEach(a => { a.textContent = 'Continue on web'; });
   const show = () => {
-    const on = installed || busy || !!ask;
-    app.forEach(b => { b.hidden = !on; b.textContent = installed ? 'Open App' : busy ? 'Installing…' : 'Install App'; });
-    web.forEach(a => { a.hidden = on; });
-    $('openWeb').hidden = !on;
+    const first = installed || busy || !!ask;
+    app.forEach(b => { b.hidden = false; b.classList.toggle('primary', first); b.textContent = installed ? 'Open App' : busy ? 'Installing…' : 'Install App'; });
+    web.forEach(a => a.classList.toggle('primary', !first));
     rows.forEach(r => { r.style.visibility = ''; });
   };
   // Browsers that can install say so a moment after loading: wait for that, so the buttons don't swap under a tap.
@@ -294,10 +291,11 @@ footer.wrap{padding-top:18px;padding-bottom:24px}
     b.onclick = async () => {
       if (installed) {   // Android hands a new-tab link inside the app's scope to the app
         const a = document.createElement('a');
-        a.href = '/dashboard'; a.target = '_blank'; a.rel = 'noopener'; a.click();
+        a.href = '/login'; a.target = '_blank'; a.rel = 'noopener'; a.click();
         return;
       }
-      if (!ask) return;
+      if (busy) return;
+      if (!ask) { location.href = '/install'; return; }
       const e = ask; ask = null;   // each prompt works once
       busy = true; e.prompt();
       busy = (await e.userChoice).outcome === 'accepted';

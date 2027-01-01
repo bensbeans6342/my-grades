@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem('mygrades.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<title>Install · My Grades</title>
+<link rel="stylesheet" href="/legal.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="My Grades">
+<meta name="theme-color" content="#f5f5f7">
+<script src="/app.js"></script>
+<style>
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.pick label{font-size:13px;color:var(--muted);letter-spacing:-.01em}
+.pick select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;color:var(--ink);background:var(--fill);border:0;border-radius:11px;padding:11px 12px}
+.guide{background:var(--card);border-radius:18px;padding:22px;box-shadow:var(--shadow),0 0 0 .5px var(--sep)}
+.guide h2{margin:0 0 6px;font-size:22px}
+.guide ol{list-style:none;margin:16px 0 0;padding:0;counter-reset:n}
+.guide li{counter-increment:n;display:flex;gap:12px;margin:0;padding:10px 0;border-top:1px solid var(--line)}
+.guide li::before{content:counter(n);flex:none;width:26px;height:26px;border-radius:50%;background:var(--chip);color:var(--accent);font-size:14px;font-weight:600;display:grid;place-items:center}
+.note{color:var(--muted);font-size:14px;letter-spacing:-.01em;margin:12px 0 0}
+.badge{display:inline-block;font-size:12px;font-weight:600;letter-spacing:0;border-radius:99px;padding:2px 10px;background:var(--fill);color:var(--muted);white-space:nowrap}
+.badge.yes{color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}
+.badge.no{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.go{display:block;width:100%;margin-top:16px;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:600;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.go[hidden]{display:none}
+.webalt{display:block;text-align:center;margin:18px 0 0;color:var(--muted);text-decoration:none;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:15px;letter-spacing:-.01em}
+th,td{text-align:left;padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}td:last-child{text-align:right}
+td button{font:inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:is(button,select):focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+</style>
+</head>
+<body>
+<nav><a class="brand" href="/"><i aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M26.9 51.7 41.2 66 73.1 34M57.1 34h16v16" fill="none" stroke="currentColor" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>My Grades</a><a href="/schedule">Bell schedule</a><a href="/login">Open</a></nav>
+<main>
+<h1>Install</h1>
+<p class="meta">Add My Grades to your device as an app.</p>
+
+<div class="pick">
+  <label>Device<select id="os"></select></label>
+  <label>Browser<select id="br"></select></label>
+</div>
+<section class="guide" aria-live="polite">
+  <h2 id="gTitle"></h2>
+  <span class="badge" id="gBadge"></span>
+  <button class="go" id="gInstall" type="button" hidden>Install App</button>
+  <ol id="gSteps"></ol>
+  <p class="note" id="gNote"></p>
+</section>
+<a class="webalt" href="/login">Continue on web</a>
+
+<h2>Compatibility</h2>
+<table><tbody id="all"></tbody></table>
+<p class="note">Browser menus change. If a step doesn't match, update the browser or look for the closest wording.</p>
+</main>
+<footer><a href="/">Home</a><a href="/schedule">Bell schedule</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a></footer>
+<script>
+// How to install on each device and browser. s: the steps (none = can't install there), n: a note,
+// t: the browser can show its own Install button ("one tap").
+const IOS_NOTE = "The app keeps its own data, so you'll sign in again inside it.";
+const iosShare = where => ({ s: [where, 'Tap <b>Add to Home Screen</b>. Scroll down if you don\'t see it.', 'Tap <b>Add</b>.'], n: 'Needs iOS 16.4 or later. ' + IOS_NOTE });
+const chromium = { t: 1, s: ['Open the <b>⋮</b> menu, at the top right.', 'Choose <b>Cast, save, and share</b>, then <b>Install page as app</b>.', 'Click <b>Install</b>.'], n: 'There may also be an install icon in the address bar.' };
+const edge = { t: 1, s: ['Open the <b>⋯</b> menu, at the top right.', 'Choose <b>More tools</b>, then <b>Apps</b>, then <b>Install this site as an app</b>.', 'Click <b>Install</b>.'], n: 'In some versions, Apps is right in the main menu.' };
+const G = {
+  ios: ['iPhone, iPad', {
+    safari: ['Safari', { s: ['Tap <b>Share</b> (a square with an arrow). If you don\'t see it, open the menu by the address bar first.', 'Tap <b>Add to Home Screen</b>. Scroll down if you don\'t see it.', 'Keep <b>Open as Web App</b> on if it\'s shown, then tap <b>Add</b>.'], n: IOS_NOTE }],
+    chrome: ['Chrome', iosShare('Tap <b>Share</b>, at the right of the address bar.')],
+    edge: ['Edge', iosShare('Open the menu and tap <b>Share</b>.')],
+    firefox: ['Firefox', iosShare('Open the menu and tap <b>Share</b>.')],
+    inapp: ['Inside another app', { s: null, n: 'Browsers inside apps like Instagram or Snapchat can\'t install it. Open <b>grades.bensbeans.app</b> in Safari instead.' }],
+  }],
+  android: ['Android', {
+    chrome: ['Chrome', { t: 1, s: ['Open the <b>⋮</b> menu, at the top right.', 'Tap <b>Add to Home screen</b> or <b>Install and create shortcut</b>.', 'Tap <b>Install</b>.'] }],
+    samsung: ['Samsung Internet', { t: 1, s: ['Open the <b>☰</b> menu, at the bottom right.', 'Tap <b>Add page to</b>, then <b>Home screen</b>.', 'Confirm.'], n: 'There may also be an install icon in the address bar.' }],
+    edge: ['Edge', { t: 1, s: ['Open the menu.', 'Tap <b>Add to phone</b> or <b>Install app</b>.', 'Confirm.'] }],
+    firefox: ['Firefox', { s: ['Open the <b>⋮</b> menu.', 'Tap <b>Install</b> or <b>Add to Home screen</b>.', 'Confirm.'] }],
+    other: ['Brave, Opera and others', { t: 1, s: ['Open the browser\'s menu.', 'Look for <b>Install app</b> or <b>Add to Home screen</b>.', 'Confirm.'], n: 'If it isn\'t there, use Chrome.' }],
+    inapp: ['Inside another app', { s: null, n: 'Browsers inside apps like Instagram or Snapchat can\'t install it. Open <b>grades.bensbeans.app</b> in Chrome instead.' }],
+  }],
+  windows: ['Windows', {
+    chrome: ['Chrome', chromium], edge: ['Edge', edge],
+    firefox: ['Firefox', { s: ['Click the <b>Add tab to taskbar</b> icon in the address bar.', 'Confirm to pin it to your taskbar.'], n: 'Needs Firefox 143 or later, or 150 from the Microsoft Store.' }],
+  }],
+  mac: ['Mac', {
+    safari: ['Safari', { s: ['In the menu bar, choose <b>File</b>, then <b>Add to Dock</b>.', 'Click <b>Add</b>.'], n: 'Needs macOS Sonoma 14 or later.' }],
+    chrome: ['Chrome', chromium], edge: ['Edge', edge],
+    firefox: ['Firefox', { s: null, n: 'Firefox can\'t install web apps on a Mac. Use Safari, Chrome or Edge, or continue on web.' }],
+  }],
+  chromeos: ['Chromebook', { chrome: ['Chrome', chromium] }],
+  linux: ['Linux', {
+    chrome: ['Chrome', chromium], edge: ['Edge', edge],
+    firefox: ['Firefox', { s: null, n: 'Firefox doesn\'t install web apps on Linux by default. Use Chrome or Edge, or continue on web.' }],
+  }],
+};
+const $ = id => document.getElementById(id);
+// What this is being read on.
+const here = (() => {
+  const u = navigator.userAgent, touch = navigator.maxTouchPoints > 1;
+  const os = /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && touch) ? 'ios' : /Android/.test(u) ? 'android' : /CrOS/.test(u) ? 'chromeos'
+    : /Windows/.test(u) ? 'windows' : /Macintosh/.test(u) ? 'mac' : 'linux';
+  const inapp = /FBAN|FBAV|Instagram|Snapchat|Line\/|TikTok|musical_ly|BytedanceWebview|Discord|; wv\)/.test(u);
+  let br = (os === 'ios' || os === 'android') && inapp ? 'inapp' : /Edg(e|A|iOS)?\//.test(u) ? 'edge' : /Firefox|FxiOS/.test(u) ? 'firefox'
+    : /SamsungBrowser/.test(u) ? 'samsung' : os === 'android' && (/OPR|Opera|DuckDuckGo|Vivaldi/.test(u) || navigator.brave) ? 'other' : /Chrome|CriOS/.test(u) ? 'chrome' : 'safari';
+  if (!G[os][1][br]) br = Object.keys(G[os][1])[0];
+  return { os, br };
+})();
+let ask = null;
+const badge = g => !g.s ? ['Not supported', 'no'] : g.t ? ['One click or a few steps', 'yes'] : ['A few steps', 'yes'];
+function paint() {
+  const os = $('os').value, [osName, list] = G[os], [name, g] = list[$('br').value], [b, c] = badge(g), mine = os === here.os && $('br').value === here.br;
+  $('gTitle').textContent = `${osName} · ${name}`;
+  $('gBadge').textContent = b; $('gBadge').className = 'badge ' + c;
+  $('gSteps').innerHTML = (g.s || []).map(x => `<li><span>${x}</span></li>`).join('');
+  $('gNote').innerHTML = g.n || ''; $('gNote').hidden = !g.n;
+  $('gInstall').hidden = !(mine && ask);
+}
+function pick(os, br) {
+  $('os').value = os;
+  $('br').innerHTML = Object.entries(G[os][1]).map(([k, [n]]) => `<option value="${k}">${n}</option>`).join('');
+  $('br').value = br && G[os][1][br] ? br : Object.keys(G[os][1])[0];
+  paint();
+}
+$('os').innerHTML = Object.entries(G).map(([k, [n]]) => `<option value="${k}">${n}</option>`).join('');
+$('os').onchange = e => pick(e.target.value, $('br').value);
+$('br').onchange = paint;
+$('all').innerHTML = Object.entries(G).map(([os, [n, list]]) => Object.entries(list).map(([br, [name, g]], i) => {
+  const [b, c] = badge(g);
+  return `<tr>${i ? '<td></td>' : `<th scope="row">${n}</th>`}<td><button type="button" data-os="${os}" data-br="${br}">${name}</button></td><td><span class="badge ${c}">${g.s ? 'Works' : 'No'}</span></td></tr>`;
+}).join('')).join('');
+$('all').onclick = e => { const b = e.target.closest('button'); if (b) { pick(b.dataset.os, b.dataset.br); document.querySelector('.pick').scrollIntoView({ block: 'center' }); } };
+pick(here.os, here.br);
+
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; paint(); });
+$('gInstall').onclick = () => { const e = ask; ask = null; if (e) e.prompt(); paint(); };
+const done = () => { ask = null; paint(); document.querySelector('.meta').textContent = 'Installed. Open it from your ' + (matchMedia('(pointer:coarse)').matches ? 'Home screen.' : 'apps.'); };
+addEventListener('appinstalled', done);
+if (matchMedia('(display-mode:standalone)').matches || navigator.standalone) document.querySelector('.meta').textContent = "You're using the app now.";
+</script>
+</body>
+</html>

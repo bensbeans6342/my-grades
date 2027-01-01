@@ -3339,6 +3339,13 @@ if (!['login', 'sample', 'manual'].includes(startParam) && !state.classes.length
   location.replace(serverMode ? '/login' : '/');
   return;
 }
+// Opening the installed app goes to sign-in, unless a sign-in is saved. Only the first page after opening:
+// from there you can still go back to grades saved here while signed out.
+if (serverMode && (matchMedia('(display-mode:standalone)').matches || navigator.standalone)) {
+  let opened = true;
+  try { opened = !!sessionStorage.getItem('mygrades.opened'); sessionStorage.setItem('mygrades.opened', '1'); } catch (e) {}
+  if (!opened && !startParam && !signedIn()) { location.replace('/login'); return; }
+}
 if (startParam === 'login') {
   if (signedIn()) setPath('/dashboard');   // already signed in
   else { loginPage = true; document.title = 'Sign in · My Grades'; }

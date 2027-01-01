@@ -46,8 +46,9 @@ the renamed class instead of adding a second copy.
 ## Using it
 
 The site's address (`/`) is a **home page** about the app, ending with **Look at a sample
-student** (a made-up student that's never saved). On a phone it offers **Install App** where
-one tap can install it (**Open App** once it's installed), and otherwise **Open in Browser**. You sign in at **`/login`**, which also has **type in grades by hand**. The grades are
+student** (a made-up student that's never saved). Computers get one
+button, **Open**. Phones get **Install App** (or **Open App**) and **Continue on web**, with the best
+one for that browser first. **`/install`** has the steps for each device and browser. You sign in at **`/login`**, which also has **type in grades by hand**. The grades are
 on the **dashboard** at `/dashboard`; opening it with nothing saved goes to `/login`, and so does the
 installed app. **Sign out** (top right) forgets the login and returns to
 the sign-in page; ticking **Delete my data from this device** also erases the grades from that browser. The privacy policy and terms are
