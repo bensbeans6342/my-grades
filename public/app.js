@@ -23,4 +23,47 @@
       if (reg?.active) await reg.showNotification(title, o); else new Notification(title, o);
     } catch (e) {}
   };
+
+  // The saved copy of the site (see sw.js). type: 'status', 'update', or 'pref' with { mode, hours }.
+  // Resolves to { ok, changed, pref, info, stale }, or null where saved copies aren't supported.
+  window.siteCopy = async (type, pref) => {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    if (!reg?.active) return null;
+    return new Promise(done => {
+      const ch = new MessageChannel();
+      ch.port1.onmessage = e => done(e.data);
+      setTimeout(done, 30000, null);
+      reg.active.postMessage({ type, pref }, [ch.port2]);
+    });
+  };
+
+  // Says when the site has changed since the saved copy was made.
+  let bar = null, hushed = false;
+  function offer(ready) {   // ready: the new copy is saved, and this page only needs to reload
+    if (hushed && !ready) return;
+    bar?.remove();
+    bar = document.createElement('div');
+    bar.id = 'siteUpdate'; bar.setAttribute('role', 'status');
+    bar.style.cssText = 'position:fixed;z-index:60;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:6px;max-width:calc(100vw - 24px);padding:8px 8px 8px 16px;border-radius:14px;background:var(--card);color:var(--ink);font-size:14px;white-space:nowrap;box-shadow:0 0 0 .5px rgba(0,0,0,.15),0 8px 30px rgba(0,0,0,.25)';
+    const text = document.createElement('span'); text.textContent = 'Site update available';
+    const btn = (label, css, fn) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+      b.style.cssText = 'font:inherit;border:0;border-radius:9px;padding:7px 12px;cursor:pointer;' + css; b.onclick = fn; return b;
+    };
+    const go = btn(ready ? 'Reload' : 'Update', 'background:var(--accent);color:#fff;font-weight:600;margin-left:8px', async () => {
+      if (ready) { location.reload(); return; }
+      go.disabled = true; go.textContent = 'Updating…';
+      const r = await siteCopy('update');
+      if (r?.ok) location.reload();
+      else { go.disabled = false; go.textContent = 'Try again'; }
+    });
+    bar.append(text, go, btn('Later', 'background:none;color:var(--muted)', () => { hushed = true; bar.remove(); }));
+    document.body.append(bar);
+  }
+  const look = async () => { if (!document.hidden && (await siteCopy('status'))?.stale) offer(false); };
+  navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.type === 'updated') offer(true); });
+  navigator.serviceWorker?.startMessages?.();
+  addEventListener('load', look);
+  document.addEventListener('visibilitychange', look);
+  setInterval(look, 30 * 60 * 1000);
 })();

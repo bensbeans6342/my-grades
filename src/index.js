@@ -1,5 +1,6 @@
 import { launch } from '@cloudflare/playwright';
 import { pullGrades } from './pull.js';
+import '../public/offline-files.js';   // sets self.OFFLINE_FILES
 import { signInAndOpenGrades, fetchDetails, fetchClassInfo } from './direct.js';
 
 // Serves your grade page (from /public) and does one thing on request:
@@ -67,12 +68,26 @@ export default {
       try { body = await request.json(); } catch { return json({ ok: false, error: 'Bad request.' }, 400); }
       return json(await doClassInfo(body));
     }
+    if (url.pathname === '/api/version') return json({ version: await siteVersion(env, url) });
     if (url.pathname === '/api/defaults') return json(districtDefaults(env));
     // The sample student: the dashboard page, which checks its own address.
     if (/^\/sample\/?$/.test(url.pathname)) return env.ASSETS.fetch(new Request(new URL('/dashboard', url), request));
     return env.ASSETS.fetch(request);
   },
 };
+
+// Changes whenever any of the pages or files saved for offline use does, so a browser can tell that
+// its saved copy is out of date. Each deploy starts fresh, so it's worked out once and kept.
+let versionCache = null;
+async function siteVersion(env, url) {
+  if (versionCache) return versionCache;
+  const tags = await Promise.all(self.OFFLINE_FILES.map(async f => {
+    const r = await env.ASSETS.fetch(new Request(new URL(f, url)));
+    if (!r.ok) throw new Error('Missing file: ' + f);
+    return f + ' ' + await sha256Hex(await r.text());
+  }));
+  return (versionCache = (await sha256Hex(tags.join('\n'))).slice(0, 16));
+}
 
 // Your district's sign-in settings, kept as Worker secrets in the Cloudflare dashboard (not in this
 // public code): CLASSLINK_URL, SKYWARD_LINK, CLASSLINK_CODE, USERNAME_DOMAIN. All optional.

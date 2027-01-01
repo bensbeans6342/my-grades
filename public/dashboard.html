@@ -145,6 +145,7 @@ col.c-pct{width:80px}col.c-acts{width:44px}
 .tag{white-space:nowrap}
 .catgroup+.catgroup{margin-top:18px}
 #settingsView[hidden],#main[hidden]{display:none!important}
+#setCopyRow[hidden],#setCopyEvery[hidden]{display:none}
 .setcheck{display:flex;gap:10px;align-items:flex-start;font-size:14px}
 .settheme{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;margin-bottom:14px}
 .setcheck input{margin-top:3px}
@@ -533,6 +534,8 @@ details[open]>summary::before{transform:rotate(45deg)}
       <h3>Display</h3>
       <label class="settheme"><span><b>Appearance</b><br><span class="small muted">Automatic matches your device.</span></span><select id="setTheme" aria-label="Appearance"><option value="">Automatic</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
       <label class="check setcheck"><input type="checkbox" id="setIncog"> <span><b>Incognito mode</b><br><span class="small muted">Blur every grade. Point at one to see it.</span></span></label>
+      <label class="settheme" style="margin:14px 0 0" title="The site is saved on this device so it opens fast and offline. Your grades aren't part of it."><span><b>Saved copy</b><br><span class="small muted" id="setCopyNote"></span></span><select id="setCopy" aria-label="Saved copy"><option value="hours">Update automatically</option><option value="manual">Update only when I ask</option><option value="none">Don't save</option></select></label>
+      <div class="row" id="setCopyRow" style="margin-top:8px"><label class="small muted row" id="setCopyEvery">Every <input id="setCopyHours" type="number" inputmode="numeric" min="1" max="720" step="1" style="width:76px" aria-label="Hours between updates"> hours</label><button id="setCopyNow">Update now</button></div>
       <div class="row" style="margin-top:12px"><button id="setTour">Show the tutorial again</button></div>
     </section>
 
@@ -1510,6 +1513,7 @@ function renderSettings() {
   $('#setGradeNote').textContent = st.rules ? `Using the GPA rules for the ${RULES[st.rules].name}.` : '';
   $('#setIncog').checked = incogOn();
   $('#setTheme').value = document.documentElement.getAttribute('data-theme') || '';
+  siteCopy('status').then(paintCopy);
   renderClassSettings();
   $('#setAccountCard').hidden = demo;
   renderScale();
@@ -1520,6 +1524,30 @@ $('#settingsView').addEventListener('change', e => {
   if (t.id === 'setGradeSel') { if (t.value) state.studentOv = { gradeLevel: +t.value }; else delete state.studentOv; save(); saveGradeLevel(); renderSidebar(); renderSettings(); }
   else if (t.id === 'setIncog') setIncog(t.checked);
   else if (t.id === 'setTheme') setTheme(t.value);
+  else if (t.id === 'setCopy' || t.id === 'setCopyHours') {
+    const hours = Math.min(720, Math.max(1, Math.round(+$('#setCopyHours').value) || 24));
+    siteCopy('pref', { mode: $('#setCopy').value, hours }).then(paintCopy);
+  }
+});
+// The saved copy of the site: how often it updates, and when it was made (see sw.js).
+function paintCopy(r) {
+  const mode = r?.pref.mode || 'hours', at = r?.info?.savedAt;
+  $('#setCopy').disabled = !r;
+  $('#setCopy').value = mode;
+  $('#setCopyHours').value = r?.pref.hours || 24;
+  $('#setCopyRow').hidden = !r || mode === 'none';
+  $('#setCopyEvery').hidden = mode !== 'hours';
+  $('#setCopyNote').textContent = !r ? 'Not available in this browser.' : mode === 'none' ? "Won't open offline." : !at ? 'Not saved yet.'
+    : `Saved ${new Date(at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}${r.stale ? ' · Update available' : ''}`;
+}
+$('#setCopyNow').addEventListener('click', async e => {
+  const b = e.currentTarget;
+  b.disabled = true; b.textContent = 'Updating…';
+  const r = await siteCopy('update');
+  b.disabled = false; b.textContent = 'Update now';
+  if (r?.changed) { location.reload(); return; }
+  if (r) paintCopy(r);
+  if (!r?.ok) $('#setCopyNote').textContent = "Couldn't update. Check your connection.";
 });
 // Light / dark: Automatic follows the device. Saved on this device and used on every page of the site.
 const THEME_KEY = 'mygrades.theme';

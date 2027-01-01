@@ -77,8 +77,15 @@ a browser tab, because your login isn't stored on Cloudflare. They pause before 
 10 minutes a day of browser time runs out, and stop after 3 failed checks in a row.
 
 **Install it as an app**: on Android, open the site in Chrome and choose ⋮ → **Add to Home screen**;
-on iPhone, open it in Safari and choose Share → **Add to Home Screen**. Pages open offline from a
-saved copy (`public/sw.js`); online, the newest version is used.
+on iPhone, open it in Safari and choose Share → **Add to Home Screen**. Pages open from
+a copy saved on the device (`public/sw.js`), which **Settings → Saved copy** controls:
+
+- **Update automatically** (default): once the copy is older than the hours you set (24 to start), it updates as the page opens.
+- **Update only when I ask**: it changes only when you tap Update.
+- **Don't save**: always loads from the network, and doesn't open offline.
+
+With a saved copy, the page says **Site update available** when a newer version has been deployed
+(`/api/version` changes whenever a file in `public/offline-files.js` does).
 
 **Limits per account** (kept in D1 under the hashed user code, so they hold across devices):
 automatic checks, including the one on page reload, wait 15 minutes after the account's last request,
