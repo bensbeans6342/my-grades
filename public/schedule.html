@@ -81,6 +81,7 @@ th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:6px
 td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle;font-variant-numeric:tabular-nums}
 tr:last-child td{border-bottom:0}
 td:first-child{font-weight:600}
+.pill.by{display:none}
 tr.done td:not(:last-child){color:var(--muted)}
 tr.now td{background:var(--fill)}
 tr.now td:first-child{border-radius:9px 0 0 9px}
@@ -139,10 +140,12 @@ th.num,td.num{text-align:right}
   .titlerow .ghost{margin-left:-9px}
   .nowcard{gap:18px}.big .num{font-size:28px}.big .num.clock{font-size:42px}
   th,td{padding-left:6px;padding-right:6px}
-  /* Length is left out on phones; the column stays so the others line up. */
-  col.c3{width:0!important}th:nth-child(3),td:nth-child(3){padding:0;font-size:0}
-  col.c1{width:40%!important}col.c2{width:38%!important}col.c4{width:22%!important}
-  td:nth-child(2){white-space:normal}
+  /* Phones: the block on the left and its time on the right. Length is left out, and Now or Next sits by the name. */
+  col.c3,col.c4,th:nth-child(n+3),td:nth-child(n+3){display:none}
+  table{table-layout:auto}col.c1{width:auto!important}col.c2{width:1%!important}
+  th:nth-child(2),td:nth-child(2){text-align:right;white-space:nowrap}
+  tr.now td:nth-child(2){border-radius:0 9px 9px 0}
+  td .pill.by:not(.done){display:inline-block}   /* finished blocks are already gray */
 }
 @media (max-width:420px){.nowcard{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-name:fade!important}button:active:not(:disabled),a.btn:active{transform:none}}
@@ -244,7 +247,8 @@ let pref = loadJ(BELL_KEY, {}) || {};          // { school, lunch, athletics }
 const school = () => (data && data.schools.find(s => s.id === pref.school)) || null;
 const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 const fmt = min => { let h = Math.floor(min / 60) % 24; const m = min % 60, ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${pad(m)} ${ap}`; };
-const range = b => `${fmt(b.s / 60)} – ${fmt(b.e / 60)}`;
+// "9:05 – 9:53 AM", with both AM and PM only when it crosses noon.
+const range = b => { const s = fmt(b.s / 60), e = fmt(b.e / 60); return `${s.slice(-2) === e.slice(-2) ? s.slice(0, -3) : s} – ${e}`; };
 const lunchGroups = s => { for (const b of (s ? s.blocks : [])) if (b.lunches) return Object.entries(b.lunches); return []; };
 const hasAthletics = s => !!s && s.blocks.some(b => /athletics/.test(b.period));
 // "4-Class B" / "4-Lunch A" (Plano West's labels) read as "Period 4" / "A Lunch".
@@ -365,7 +369,7 @@ function renderTable(rows) {
   const label = { done: 'Done', now: 'Now', next: 'Next' };
   body.innerHTML = `<table><colgroup><col class="c1" style="width:34%"><col class="c2" style="width:36%"><col class="c3" style="width:14%"><col class="c4" style="width:16%"></colgroup>
     <thead><tr><th>Block</th><th>Time</th><th class="num">Length</th><th class="num">Status</th></tr></thead><tbody>
-    ${rows.map(([b, st]) => `<tr class="${st}"><td>${esc(b.name)}</td><td>${range(b)}</td><td class="num">${len(b)}</td><td class="num">${st ? `<span class="pill ${st}">${label[st]}</span>` : ''}</td></tr>`).join('')}
+    ${rows.map(([b, st]) => `<tr class="${st}"><td>${esc(b.name)}${st ? ` <span class="pill by ${st}">${label[st]}</span>` : ''}</td><td>${range(b)}</td><td class="num">${len(b)}</td><td class="num">${st ? `<span class="pill ${st}">${label[st]}</span>` : ''}</td></tr>`).join('')}
     </tbody></table>`;
 }
 function startClock() {
