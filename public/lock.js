@@ -16,7 +16,7 @@ window.appLock = (() => {
   // ---------- the front page ----------
   const HINT = matchMedia('(pointer:coarse)').matches ? 'Swipe up' : 'Click';
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let box = null, veil = null, clock = null;
+  let box = null, veil = null;
 
   // The check mark draws itself and wipes away left to right, like the logo at the bottom of the home page:
   // it shows from `from` to `to` along its line, and the arrow tip comes and goes last.
@@ -55,18 +55,11 @@ window.appLock = (() => {
     if (!document.body) { document.addEventListener('DOMContentLoaded', () => html.classList.contains('locked') && draw(), { once: true }); return; }
     box = document.createElement('div');
     box.id = 'lock'; box.tabIndex = 0; box.setAttribute('role', 'button'); box.setAttribute('aria-label', 'Open My Grades');
-    box.innerHTML = `<div class="ltime"><b></b><span></span></div>
-      <div class="lmark"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22.5" fill="#1a7bf0"/><g fill="none" stroke="#fff" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round"><path class="ltick" d="M26.9 51.7 41.2 66 73.1 34" pathLength="1"/><path class="ltip" d="M57.1 34h16v16"/></g></svg>My Grades</div>
+    box.innerHTML = `<div class="lmark"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22.5" fill="#1a7bf0"/><g fill="none" stroke="#fff" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round"><path class="ltick" d="M26.9 51.7 41.2 66 73.1 34" pathLength="1"/><path class="ltip" d="M57.1 34h16v16"/></g></svg>My Grades</div>
       <div class="lhint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg><span>${HINT} to open</span></div>`;
     veil = document.createElement('div');
     veil.id = 'lockveil'; veil.setAttribute('aria-hidden', 'true'); blur(veil, BLUR);
     document.body.append(veil, box);
-    const tick = () => {
-      const d = new Date();
-      box.querySelector('b').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, '');
-      box.querySelector('.ltime span').textContent = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
-    };
-    tick(); clock = setInterval(tick, 5000);
     drag();
     blank(); intro();
   }
@@ -122,14 +115,14 @@ window.appLock = (() => {
     const a = mark.from, left = 1 - a, wait = calm || a > .02 ? 0 : 260, full = BLUR - 14 * a;
     if (!calm) run(wait ? 380 : 200 * left, k => { if (box) return; mark.from = a + left * smooth(k); paint(el); });   // box: it's been covered again since
     setTimeout(() => run(calm ? 150 : 420, k => blur(behind, full * (1 - smooth(k))), () => behind.remove()), wait);
-    box = veil = null; clearInterval(clock);
+    box = veil = null;
     el.style.pointerEvents = 'none';
     const from = getComputedStyle(el).transform;
     const slide = el.animate(calm ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: from === 'none' ? 'translateY(0)' : from }, { transform: 'translateY(-105%)' }],
       { duration: calm ? 150 : 420, delay: wait, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' });
     slide.onfinish = slide.oncancel = () => el.remove();
   }
-  function uncover() { html.classList.remove('locked'); clearInterval(clock); blank(); box?.remove(); veil?.remove(); box = veil = null; }
+  function uncover() { html.classList.remove('locked'); blank(); box?.remove(); veil?.remove(); box = veil = null; }
   function cover() { html.classList.add('locked'); draw(); }
   const check = () => { if (!applies() || fresh()) uncover(); else { ss('mygrades.unlocked', null); cover(); } };
 

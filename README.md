@@ -92,9 +92,9 @@ With a saved copy, the page says **Site update available** when a newer version 
 
 **Limits per account** (kept in D1 under the hashed user code, so they hold across devices):
 automatic checks, including the one on page reload, wait 15 minutes after the account's last request,
-and every pull has a 3-minute cooldown after the last one that worked (a failed sign-in doesn't
+and every pull has a 1-minute cooldown after the last one that worked (a failed sign-in doesn't
 start it). During the cooldown the Pull button is gray, fills with blue as time runs out and
-shows **In Cooldown... (Ns left)**. A check that finds new grades fetches the assignments with
+shows **In Cooldown... (Ns left)**; the one in Settings is only grayed out. A check that finds new grades fetches the assignments with
 the same sign-in, so it counts as one pull.
 
 **GPA calculator** (top of the class list): two GPAs, by semester and overall, using the

@@ -49,7 +49,7 @@
   <li>The <b>school</b> and <b>lunch</b> (for example, B lunch) you pick on the bell schedule page, so it opens to your schedule on other devices.</li>
   <li>Whether you've <b>seen the tutorial</b>, so it doesn't start by itself again on another device.</li>
   <li>When your grades were <b>last requested</b>, from any device, whether or not the pull worked. Automatic checks, including the one when you reload the dashboard, wait until 15 minutes after it instead of signing in again.</li>
-  <li>When your grades were <b>last pulled</b> successfully, from any device. Pulls have a 3-minute cooldown after each one that worked; a sign-in that failed (for example, a mistyped password) doesn't start it.</li>
+  <li>When your grades were <b>last pulled</b> successfully, from any device. Pulls have a 1-minute cooldown after each one that worked; a sign-in that failed (for example, a mistyped password) doesn't start it.</li>
   <li>A <b>user code</b>: a one-way, keyed hash (HMAC-SHA-256) of your ClassLink username. It's made on the server each time you pull, and the username itself is never saved. The code can't be turned back into your username.</li>
 </ul>
 <p>Nothing else is in the database: no username, no password, no grades, no assignments, no teacher details and no names you give classes. It's saved only when you pull or pick a school or lunch while signed in, and only if <b>Save my class levels, grade level, school and lunch to my account</b> is on (it is unless you turn it off); the sample student and grades typed in by hand aren't saved. If you change a class's level or Core setting, the new choice is sent to the server. If you set it back to the default (or set the grade level back to Skyward's), it's deleted.</p>

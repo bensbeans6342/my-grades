@@ -26,7 +26,7 @@ export default {
       }
       // Each account's last grades update request. Automatic ones (a page reload, a timed check)
       // are skipped if any device asked for that account in the last 15 minutes.
-      // A 3-minute cooldown per account after each pull that worked.
+      // A 1-minute cooldown per account after each pull that worked.
       const gate = await checkLastRequest(env, input);
       if (gate.response) return json(gate.response);
       const result = await doPull(env, input);
@@ -208,10 +208,10 @@ async function doSchedule(env, request, body) {
 // Two times per account, under the same user code: its last grades update request (last_request,
 // worked or not) and its last pull that worked (last_pull). Without signing in:
 //  - an automatic request (auto: true) within 15 minutes of the last request gets { skipped }
-//  - any request within 3 minutes of the last pull that worked gets { cooldown, cooldownUntil }
+//  - any request within a minute of the last pull that worked gets { cooldown, cooldownUntil }
 // A sign-in that failed (say, a mistyped password) doesn't start the cooldown. Accounts that turned
 // off saving (noSync) aren't looked up or recorded. If the database fails, the pull goes ahead.
-const AUTO_GAP_MS = 15 * 60 * 1000, PULL_COOLDOWN_MS = 3 * 60 * 1000;
+const AUTO_GAP_MS = 15 * 60 * 1000, PULL_COOLDOWN_MS = 60 * 1000;
 async function checkLastRequest(env, input) {
   if (!env.DB || !input || input.noSync === true) return {};
   try {
@@ -227,7 +227,7 @@ async function checkLastRequest(env, input) {
     if (now - lastPull < PULL_COOLDOWN_MS) {
       const until = lastPull + PULL_COOLDOWN_MS;
       return { response: { ok: false, cooldown: true, lastPull, cooldownUntil: until,
-        error: `In cooldown. Grades were pulled less than 3 minutes ago; try again in ${Math.ceil((until - now) / 1000)}s.` } };
+        error: `In cooldown. Grades were pulled less than a minute ago; try again in ${Math.ceil((until - now) / 1000)}s.` } };
     }
     await env.DB.prepare(`INSERT INTO user_settings (user_hash, last_request, updated_at) VALUES (?, ?, ?)
       ON CONFLICT (user_hash) DO UPDATE SET last_request = excluded.last_request, updated_at = excluded.updated_at`).bind(id, now, now).run();
@@ -235,7 +235,7 @@ async function checkLastRequest(env, input) {
   } catch (_) { /* the pull still goes ahead */ }
   return {};
 }
-// A pull that worked: its time starts the account's 3-minute cooldown.
+// A pull that worked: its time starts the account's 1-minute cooldown.
 async function markPulled(env, id) {
   const now = Date.now();
   try {
