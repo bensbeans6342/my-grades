@@ -310,12 +310,15 @@ html.locked{overflow:hidden}
   background:radial-gradient(120% 70% at 15% 0,#1d5fd0 0,transparent 60%),radial-gradient(110% 60% at 100% 45%,#6a35b8 0,transparent 62%),radial-gradient(120% 60% at 20% 105%,#0c7f78 0,transparent 60%),#0b1230;box-shadow:0 30px 60px rgba(0,0,0,.45)}
 #lock.settle{transition:transform .45s var(--ease)}
 #lock>*{opacity:calc(1 - var(--p,0))}
+#lock>.lmark{opacity:calc((1 - var(--p,0))*2.5)}
+#lockveil{position:fixed;inset:0;z-index:99;pointer-events:none}
 .ltime{text-align:center;font-variant-numeric:tabular-nums}
 .ltime b{display:block;font-size:clamp(76px,24vw,112px);line-height:1;font-weight:700;letter-spacing:-.045em}
 .ltime span{display:block;margin-top:8px;font-size:18px;font-weight:500;opacity:.85}
-.lmark{margin:auto 0;display:flex;align-items:center;gap:12px;font-size:20px;font-weight:600;letter-spacing:-.02em}
-.lmark svg{width:44px;height:44px}
-.lhint{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:15px;font-weight:500}
+.lmark{position:absolute;left:0;right:0;top:calc(50% - 44px);display:flex;flex-direction:column;align-items:center;gap:14px;font-size:22px;font-weight:600;letter-spacing:-.02em}   /* the check mark itself sits at the center */
+.lmark svg{width:88px;height:88px}
+@media (max-height:600px){#lock{padding-top:24px}.ltime b{font-size:56px}.ltime span{margin-top:2px;font-size:15px}.lmark{position:static;margin:auto 0;gap:8px;font-size:17px}.lmark svg{width:56px;height:56px}}
+.lhint{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:15px;font-weight:500}
 .lhint svg{width:28px;height:28px;animation:liftup 1.9s var(--ease) infinite}
 @keyframes liftup{0%{transform:translateY(8px);opacity:0}40%{opacity:1}100%{transform:translateY(-8px);opacity:0}}
 #lock.nudge{animation:nudge .6s var(--ease)}

@@ -19,6 +19,17 @@
   dark.addEventListener?.('change', paint);
   new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
+  // The installed app stays upright. The manifests say so too, but a phone can take days to notice a changed manifest.
+  // iPhones ignore both, so there a cover asks you to turn the phone back (navigator.standalone is only on Apple's).
+  if (matchMedia('(display-mode:standalone)').matches) { try { screen.orientation?.lock?.('portrait')?.catch(() => {}); } catch (e) {} }
+  if (navigator.standalone && Math.min(screen.width, screen.height) < 600) {
+    const css = document.createElement('style');
+    css.textContent = `#upright{display:none}@media (orientation:landscape){html{overflow:hidden}body>:not(#upright),body>:not(#upright) *{visibility:hidden!important}#upright#upright{visibility:visible!important;position:fixed;inset:0;z-index:200;display:grid;place-content:center;background:#0b1230;color:#fff;font-size:20px;font-weight:600;letter-spacing:-.02em}}`;
+    const add = () => { const d = document.createElement('div'); d.id = 'upright'; d.textContent = 'Turn your phone upright'; document.body.append(d); };
+    document.head.append(css);
+    if (document.body) add(); else document.addEventListener('DOMContentLoaded', add, { once: true });
+  }
+
   // When the app was last on screen, for the front page (lock.js).
   const seen = () => { try { sessionStorage.setItem('mygrades.seen', Date.now()); } catch (e) {} };
   document.addEventListener('visibilitychange', () => { if (document.hidden) seen(); });
