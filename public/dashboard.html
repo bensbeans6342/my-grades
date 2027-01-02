@@ -143,7 +143,7 @@ col.c-cat{width:170px}
 table.atable{table-layout:fixed}
 col.c-pct{width:80px}col.c-acts{width:44px}
 .tag{white-space:nowrap}
-.slim,#pullMsgM,.mback{display:none}
+.slim,#pullMsgM,.mback,.ctabs.semtabs,.ctabs.goaltabs{display:none}
 .mback,.mback:hover:not(:disabled){align-items:center;gap:8px;justify-self:start;background:none;color:var(--accent);padding:12px 16px 4px;font-weight:600}
 .mback::before{content:"";width:9px;height:9px;border:solid currentColor;border-width:2px 0 0 2px;transform:rotate(-45deg)}
 .titlerow textarea.title{flex:1;min-width:0;min-height:0;font-family:inherit;font-size:28px;font-weight:700;line-height:1.25;letter-spacing:-.025em;background:transparent;border-color:transparent;padding:2px 8px;margin-left:-8px;resize:none;overflow:hidden;field-sizing:content}
@@ -408,16 +408,44 @@ body.demo #dataBox{display:none}
   .gpabar .ringkey{grid-column:1/-1}
   .gpabar .goalin{flex-direction:column;gap:3px}
   .gpabar .goalin input{width:72px}
-  .stack thead{display:none}
-  .stack,.stack tbody{display:block}
-  .stack tr{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:6px 8px;padding:12px 0;border-bottom:1px solid var(--line)}
-  .stack tr:last-child{border-bottom:0;padding-bottom:2px}
-  .stack td,.stack td.pct{display:block;width:auto;padding:0;border:0;text-align:left;font-size:15px}
-  .stack td:first-child{grid-column:1/-1;font-weight:600}
-  .stack td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:500;color:var(--muted);line-height:1.5}
-  .gpatable.stack td input{width:100%;text-align:left;background:var(--fill)}
+  .gpabar .lbl{min-height:0}
+  .gpabar.gpatop :is(.skyline,.gof,.ringkey){display:none}
+  /* GPA calculator: a line per class. Tapping one opens its grades and points. One semester at a time. */
+  .gpatop+#studentBox{padding:10px 14px}
+  #studentBox .rules{flex-basis:100%}
+  #studentBox .row:not(:has(details[open])) select{display:none}
+  #studentBox select{width:100%}
+  .ctabs.semtabs{display:flex;width:100%;margin-bottom:10px}
+  .semtabs button{flex:1}
+  .semcard:not(.on){display:none}
+  .semcard .semhead{display:none}
+  .gpatable thead{display:none}
+  .gpatable,.gpatable tbody{display:block}
+  .gpatable tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;gap:0 8px;border-bottom:1px solid var(--line)}
+  .gpatable tr:last-child{border-bottom:0}
+  .gpatable td,.gpatable td.pct{display:none;width:auto;padding:0;border:0;text-align:left;font-size:15px}
+  .gpatable td:first-child{display:block;grid-column:1/5;padding:13px 0;cursor:pointer;line-height:1.3}
+  .gpatable td[data-gsem]{display:flex;align-items:center;justify-content:flex-end;gap:12px;grid-column:5/7;grid-row:1;cursor:pointer;align-self:stretch}
+  .gpatable td[data-gsem]::after{content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);opacity:.6;transition:transform .2s var(--ease)}
+  .gpatable tr.open td[data-gsem]::after{transform:translateY(2px) rotate(225deg)}
+  .gpatable tr:not(.open) .tag{display:none}
+  .gpatable tr.open td:not(:first-child):not([data-gsem]){display:block;grid-column:span 2}
+  .gpatable tr.open td:is([data-gpts],[data-gcum]):not(:first-child):not([data-gsem]){grid-column:span 3;padding:10px 0 14px;font-size:14px}
+  .gpatable td:not([data-gsem])[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:500;color:var(--muted);line-height:1.5}
+  .gpatable td:is([data-gpts],[data-gcum])::before{display:inline!important;font-size:13px!important;margin-right:6px}
+  .gpatable td input{width:100%;text-align:left;background:var(--fill)}
+  /* Goals: one goal at a time, a line per class: now, then the grade to get */
+  .ctabs.goaltabs{display:flex;width:100%;margin:0 0 6px}
+  .goaltabs button{flex:1;padding:6px 4px}
+  .goaltable,.goaltable tbody{display:block}
+  .goaltable thead,.goaltable .rest,.goaltable td.g:not(.on){display:none}
+  .goaltable tr{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .goaltable tbody tr:last-child{border-bottom:0}
+  .goaltable td,.goaltable td.pct{display:block;width:auto;padding:0;border:0;font-size:15px;line-height:1.3}
+  .goaltable td:first-child{flex:1;min-width:0}
+  .goaltable td.now{color:var(--muted);font-weight:400}
+  .goaltable td.g.on{width:52px;text-align:right}
   .gpadlg select{width:132px}
-  #studentBox .rules{flex-basis:100%}#studentBox select{width:100%}
 }
 /* ---------- Phones: the class list and a class are separate screens ---------- */
 @media (max-width:820px){
@@ -1035,18 +1063,29 @@ function drawRing(sel, got, max, scale = 5) {
     : `Earned ${g.toFixed(2)} of ${scale.toFixed(2)} (green) · ${(m - g).toFixed(2)} more possible (red) · ${(scale - m).toFixed(2)} not possible with these classes (gray)`;
 }
 
+// On phones the GPA page shows one semester, with a line per class that opens on a tap.
+const narrow = matchMedia('(max-width:640px)');
+let gpaSem = null, gpaOpen = null, goalTab = 'rank';
+function toggleGpaRow(tr) {
+  gpaOpen = gpaOpen === tr.dataset.gcid ? null : tr.dataset.gcid;
+  document.querySelectorAll('.gpatable tr[data-gcid]').forEach(x => {
+    const on = x.dataset.gcid === gpaOpen;
+    x.classList.toggle('open', on); x.cells[0].setAttribute('aria-expanded', on);
+  });
+}
 function renderGPA() {
   const m = $('#main');
   const classes = state.classes;
   const dlgOpen = !!$('#gpaDlg')?.open;
   const guessedTag = c => courseInfo(srcName(c)) ? '' : ' <span class="tag" title="Not found in the Plano ISD course guide, so its level and core status are guessed from the name. Check them in Settings.">guessed</span>';
+  if (gpaSem == null) gpaSem = Math.max(0, planSem());
   const semTable = (sem, si) => `
-  <section class="card">
+  <section class="card semcard ${si === gpaSem ? 'on' : ''}" data-si="${si}">
     <div class="semhead"><h3>${sem.name}</h3><button data-act="gpaSettings" title="Change GPA levels and core classes">⚙ Settings</button></div>
-    <table class="gpatable stack">
+    <table class="gpatable">
       <thead><tr><th>Class</th>${sem.parts.map(([l, n]) => `<th class="num">${n}<br><span class="muted">${l}</span></th>`).join('')}<th class="num">Semester</th><th class="num" title="Weighted points, core classes only">Ranking pts</th><th class="num" title="Weighted points (from each class's level column), every class that counts">Cumulative pts</th></tr></thead>
-      <tbody>${classes.map(c => `<tr data-gcid="${c.id}">
-        <td>${esc(c.name)}${guessedTag(c)}</td>
+      <tbody>${classes.map(c => `<tr data-gcid="${c.id}" class="${c.id === gpaOpen ? 'open' : ''}">
+        <td ${narrow.matches ? `role="button" tabindex="0" aria-expanded="${c.id === gpaOpen}"` : ''}>${esc(c.name)}${guessedTag(c)}</td>
         ${sem.parts.map(([l]) => {
           const ov = c.gpa && c.gpa.ov && c.gpa.ov[l] !== undefined;
           const d = defaultTerm(c, l);
@@ -1058,15 +1097,17 @@ function renderGPA() {
   </section>`;
   m.innerHTML = `
   <div class="titlerow"><input class="title" value="GPA calculator" readonly tabindex="-1" aria-label="GPA calculator"><button class="ghost" data-act="gpaReset" id="gpaReset">Reset<span class="wide"> to Skyward grades</span></button></div>
-  <section class="card summary gpabar">
-    <div class="big gpabox"><div class="lbl" title="Weighted, core classes only">Ranking GPA</div><div class="gring" id="gpaRankRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaRank"></div><div class="gof">out of 5.00</div></div></div><div class="gpamax" id="gpaRankMax"></div><div class="skyline" id="gpaRankSems"></div></div>
-    <div class="big gpabox"><div class="lbl" title="Unweighted, all classes">Unweighted Cumulative GPA</div><div class="gring" id="gpaCumRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaCum"></div><div class="gof">out of 4.00</div></div></div><div class="gpamax" id="gpaCumMax"></div><div class="skyline" id="gpaCumSems"></div></div>
-    <div class="big gpabox"><div class="lbl" title="Weighted, all classes. Not an official district GPA.">Weighted Cumulative GPA</div><div class="gring" id="gpaWcumRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaWcum"></div><div class="gof">out of 5.00</div></div></div><div class="gpamax" id="gpaWcumMax"></div><div class="skyline" id="gpaWcumSems"></div></div>
+  <section class="card summary gpabar gpatop">
+    <div class="big gpabox"><div class="lbl" title="Weighted, core classes only">Ranking<span class="wide">&nbsp;GPA</span></div><div class="gring" id="gpaRankRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaRank"></div><div class="gof">out of 5.00</div></div></div><div class="gpamax" id="gpaRankMax"></div><div class="skyline" id="gpaRankSems"></div></div>
+    <div class="big gpabox"><div class="lbl" title="Unweighted, all classes">Unweighted<span class="wide">&nbsp;Cumulative GPA</span></div><div class="gring" id="gpaCumRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaCum"></div><div class="gof">out of 4.00</div></div></div><div class="gpamax" id="gpaCumMax"></div><div class="skyline" id="gpaCumSems"></div></div>
+    <div class="big gpabox"><div class="lbl" title="Weighted, all classes. Not an official district GPA.">Weighted<span class="wide">&nbsp;Cumulative GPA</span></div><div class="gring" id="gpaWcumRing"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><div class="gcenter"><div class="num" id="gpaWcum"></div><div class="gof">out of 5.00</div></div></div><div class="gpamax" id="gpaWcumMax"></div><div class="skyline" id="gpaWcumSems"></div></div>
     <p class="ringkey small muted"><span class="k got"></span>Earned <span class="k miss"></span>Possible <span class="k none"></span>Not possible</p>
   </section>
   <section class="card" id="studentBox"></section>
 
+  <div class="ctabs vseg semtabs" role="group" aria-label="Semester">${SEMS.map((x, i) => `<button type="button" data-gpasem="${i}" class="${i === gpaSem ? 'on' : ''}" aria-pressed="${i === gpaSem}">${x.name}</button>`).join('')}</div>
   ${SEMS.map(semTable).join('')}
+  <button class="ghost slim" data-act="gpaSettings">GPA settings</button>
   <dialog id="gpaDlg" class="card gpadlg" aria-labelledby="gpaDlgTitle">
     <div class="semhead"><h3 id="gpaDlgTitle">GPA settings</h3><button data-act="gpaSettingsClose">Done</button></div>
     <table>
@@ -1106,8 +1147,8 @@ function refreshGPA() {
   const semLine = r => SEMS.map((sem, i) => `${sem.name}: ${fmtGpa(r.sems[i])}`).join(' · ');
   $('#gpaRank').textContent = fmtGpa(sum.rank.overall);
   $('#gpaCum').textContent = fmtGpa(sum.cum.overall);
-  const maxLine = (r, mx) => mx.overall == null ? '' : `Max possible: <b>${fmtGpa(mx.overall)}</b>`
-    + (r.overall != null ? ` <span class="muted">(−${(mx.overall - r.overall).toFixed(2)})</span>` : '');
+  const maxLine = (r, mx) => mx.overall == null ? '' : `Max<span class="wide"> possible:</span> <b>${fmtGpa(mx.overall)}</b>`
+    + (r.overall != null ? ` <span class="muted wide">(−${(mx.overall - r.overall).toFixed(2)})</span>` : '');
   drawRing('#gpaRankRing', sum.rank.overall, sum.rankMax.overall);
   drawRing('#gpaCumRing', sum.cum.overall, sum.cumMax.overall, 4);
   drawRing('#gpaWcumRing', sum.wcum.overall, sum.wcumMax.overall);
@@ -2089,15 +2130,16 @@ function goalPlan(kind, target) {
   const best = (fixed + adj.reduce((s, a) => s + gpaPoints(a.max, a.pl), 0)) / n;
   return { now, reached: gpa() >= target - 1e-9, best, adj };
 }
-function goalCell(p, c, l) {
+function goalCell(p, c, k) {
+  const g = `g ${k === goalTab ? 'on' : ''}" data-g="${k}`;   // phones show one goal's column at a time
   const a = p && p.adj.find(x => x.c === c);
-  if (!a) return `<td class="num muted" data-l="${l}" title="Doesn't count toward this GPA">—</td>`;
+  if (!a) return `<td class="num muted ${g}" title="Doesn't count toward this GPA">—</td>`;
   const floor = [...CUTOFFS].reverse().find(x => x <= a.t);
-  if (floor == null) return `<td class="num muted" data-l="${l}">—</td>`;
+  if (floor == null) return `<td class="num muted ${g}">—</td>`;
   const rest = Math.ceil((floor - 0.5 - a.op.known) / a.op.open);
   const up = a.t > a.base;
   const tip = `${up ? 'Higher than now' : 'Stay at or above this'}. ${rest > 0 ? `Needs a ${rest}+ average on ${a.op.names.join(' & ')}.` : 'Any score on the rest gets there.'}`;
-  return `<td class="num pct goalcell" data-l="${l}" title="${esc(tip)}"><span class="${up ? 'up' : 'keep'}">${floor}+</span>`
+  return `<td class="num pct goalcell ${g}" title="${esc(tip)}"><span class="${up ? 'up' : 'keep'}">${floor}+</span>`
     + `<span class="rest">${rest > 0 ? `${rest}+ avg` : 'any score'}</span></td>`;
 }
 function renderGoals() {
@@ -2106,7 +2148,7 @@ function renderGoals() {
   <div class="titlerow"><input class="title" value="Goals" readonly tabindex="-1" aria-label="Goals"></div>
   <section class="card summary goalsum gpabar">
     ${GOAL_KINDS.map(K => `<div class="big goalbox">
-      <div class="lbl" title="${K.hint}">${K.name}</div>
+      <div class="lbl" title="${K.hint}">${K.short.replace(' cum.', '')}<span class="wide">&nbsp;${K.k === 'rank' ? 'GPA' : 'Cumulative GPA'}</span></div>
       <div class="num">${fmtGpa(sum[K.k].overall)}</div>
       <label class="goalin">Goal<input data-goal="${K.k}" inputmode="decimal" placeholder="—" value="${g[K.k] != null ? g[K.k].toFixed(2) : ''}" aria-label="${K.name} goal"></label>
       <div class="gpamax" id="goalStat-${K.k}"></div>
@@ -2124,18 +2166,20 @@ function renderGoalPlan() {
     const p = plans[K.k] = goalPlan(K.k, t);
     el.innerHTML = !p ? '<span class="muted">No grades yet</span>'
       : p.now >= t - 1e-9 ? '<span class="good">On track</span>'
-      : p.reached ? `<span class="muted">${(t - p.now).toFixed(2)} to go · reachable</span>`
-      : `<span class="warn">Not reachable this semester · best ${fmtGpa(p.best)}</span>`;
+      : p.reached ? `<span class="muted">${(t - p.now).toFixed(2)} to go<span class="wide"> · reachable</span></span>`
+      : `<span class="warn"><span class="wide">Not reachable this semester · best</span><span class="slim">Best</span> ${fmtGpa(p.best)}</span>`;
   });
   const set = GOAL_KINDS.filter(K => plans[K.k]);
   const ps = planSem(), sem = SEMS[ps];
   const rows = !sem ? [] : state.classes.filter(c => levelOf(c) && semGrade(c, sem) && openParts(c, sem).open > 0);
   if (!set.length) { box.innerHTML = '<h3>Grades you need</h3><p class="small muted">Set a goal to see the semester grade each class needs.</p>'; return; }
   if (!rows.length) { box.innerHTML = '<h3>Grades you need</h3><p class="small muted">Every semester grade so far is final. Check back when the next semester starts.</p>'; return; }
+  if (!set.some(K => K.k === goalTab)) goalTab = set[0].k;
   box.innerHTML = `<h3>Grades you need · ${sem.name}</h3>
-    <table class="goaltable stack" style="--cols:${set.length + 1}"><thead><tr><th>Class</th><th class="num">Now</th>${set.map(K => `<th class="num" title="${K.name} goal ${g[K.k].toFixed(2)}">${K.short}</th>`).join('')}</tr></thead>
-    <tbody>${rows.map(c => { const now = semGrade(c, sem).avg; return `<tr><td>${esc(c.name)}</td><td class="num pct ${tone(now)}" data-l="Now">${now.toFixed(2)}</td>${set.map(K => goalCell(plans[K.k], c, K.short.replace(' cum.', ''))).join('')}</tr>`; }).join('')}</tbody></table>
-    <p class="small muted" style="margin:10px 0 0">Semester grade to get, with the average you'd need on the rest of the semester. <b>Bold</b> means higher than now.</p>`;
+    ${set.length > 1 ? `<div class="ctabs vseg goaltabs" role="group" aria-label="Goal">${set.map(K => `<button type="button" data-goaltab="${K.k}" class="${K.k === goalTab ? 'on' : ''}" aria-pressed="${K.k === goalTab}">${K.short.replace(' cum.', '')}</button>`).join('')}</div>` : ''}
+    <table class="goaltable"><thead><tr><th>Class</th><th class="num">Now</th>${set.map(K => `<th class="num" title="${K.name} goal ${g[K.k].toFixed(2)}">${K.short}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(c => { const now = semGrade(c, sem).avg; return `<tr><td>${esc(c.name)}</td><td class="num pct now ${tone(now)}">${now.toFixed(2)}</td>${set.map(K => goalCell(plans[K.k], c, K.k)).join('')}</tr>`; }).join('')}</tbody></table>
+    <p class="small muted" style="margin:10px 0 0"><span class="wide">Semester grade to get, with the average you'd need on the rest of the semester. </span><span class="slim">Your grade now, then the one to get. </span><b>Bold</b> means higher than now.</p>`;
 }
 main.addEventListener('input', e => {
   const t = e.target; if (currentId !== GOALS_ID || !t.dataset.goal) return;
@@ -2143,6 +2187,28 @@ main.addEventListener('input', e => {
   state.goals = state.goals || {};
   if (v != null && v > 0 && v <= K.scale) state.goals[K.k] = v; else delete state.goals[K.k];
   save(); renderGoalPlan();
+});
+
+main.addEventListener('click', e => {
+  const t = e.target.closest('[data-gpasem]');
+  if (t) {
+    gpaSem = +t.dataset.gpasem;
+    document.querySelectorAll('[data-gpasem]').forEach(b => { const on = b === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    document.querySelectorAll('.semcard').forEach(x => x.classList.toggle('on', +x.dataset.si === gpaSem));
+    return;
+  }
+  const gt = e.target.closest('[data-goaltab]');
+  if (gt) {
+    goalTab = gt.dataset.goaltab;
+    document.querySelectorAll('[data-goaltab]').forEach(b => { const on = b === gt; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    document.querySelectorAll('.goaltable td.g').forEach(x => x.classList.toggle('on', x.dataset.g === goalTab));
+    return;
+  }
+  const td = narrow.matches && e.target.closest('.gpatable td');
+  if (td && (td === td.parentElement.cells[0] || td.dataset.gsem) && td.parentElement.dataset.gcid) toggleGpaRow(td.parentElement);
+});
+main.addEventListener('keydown', e => {
+  if (['Enter', ' '].includes(e.key) && e.target.matches('.gpatable td[role=button]')) { e.preventDefault(); toggleGpaRow(e.target.parentElement); }
 });
 
 function addAssignment(row) {
