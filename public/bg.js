@@ -3,9 +3,9 @@
 (() => {
   const css = document.createElement('style');
   css.textContent = `
-:root{--g1:#d3e5ff;--g2:#e9defc;--g3:#d6f3ea;--g4:#fdeadf}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--g1:#0e3468;--g2:#341c62;--g3:#083f3a;--g4:#40201f}}
-:root[data-theme=dark]{--g1:#0e3468;--g2:#341c62;--g3:#083f3a;--g4:#40201f}
+:root{--g1:#ffdcdf;--g2:#f8e9d3;--g3:#e6ebdf;--g4:#fbe3d6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--g1:#4a0f20;--g2:#2c2a2e;--g3:#2b2417;--g4:#3f1d15}}
+:root[data-theme=dark]{--g1:#4a0f20;--g2:#2c2a2e;--g3:#2b2417;--g4:#3f1d15}
 html{background:var(--bg)}
 body{background:transparent!important}
 .layout>aside{background:color-mix(in srgb,var(--side) 62%,transparent)}

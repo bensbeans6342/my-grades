@@ -15,7 +15,7 @@ if (matchMedia('(display-mode:standalone)').matches || navigator.standalone) loc
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="My Grades">
-<meta name="theme-color" content="#f5f5f7">
+<meta name="theme-color" content="#f6f4f1">
 <script src="/app.js"></script>
 <style>
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
@@ -25,7 +25,7 @@ if (matchMedia('(display-mode:standalone)').matches || navigator.standalone) loc
 .guide h2{margin:0 0 6px;font-size:22px}
 .guide ol{list-style:none;margin:16px 0 0;padding:0;counter-reset:n}
 .guide li{counter-increment:n;display:flex;gap:12px;margin:0;padding:10px 0;border-top:1px solid var(--line)}
-.guide li::before{content:counter(n);flex:none;width:26px;height:26px;border-radius:50%;background:var(--chip);color:var(--accent);font-size:14px;font-weight:600;display:grid;place-items:center}
+.guide li::before{content:counter(n);flex:none;width:26px;height:26px;border-radius:50%;background:var(--chip);color:var(--link);font-size:14px;font-weight:600;display:grid;place-items:center}
 .note{color:var(--muted);font-size:14px;letter-spacing:-.01em;margin:12px 0 0}
 .badge{display:inline-block;font-size:12px;font-weight:600;letter-spacing:0;border-radius:99px;padding:2px 10px;background:var(--fill);color:var(--muted);white-space:nowrap}
 .badge.yes{color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}
@@ -36,7 +36,7 @@ if (matchMedia('(display-mode:standalone)').matches || navigator.standalone) loc
 table{width:100%;border-collapse:collapse;font-size:15px;letter-spacing:-.01em}
 th,td{text-align:left;padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:600}td:last-child{text-align:right}
-td button{font:inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-align:left}
+td button{font:inherit;color:var(--link);background:none;border:0;padding:0;cursor:pointer;text-align:left}
 :is(button,select):focus-visible{outline:3px solid var(--ring);outline-offset:2px}
 </style>
 </head>

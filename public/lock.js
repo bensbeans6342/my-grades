@@ -55,7 +55,7 @@ window.appLock = (() => {
     if (!document.body) { document.addEventListener('DOMContentLoaded', () => html.classList.contains('locked') && draw(), { once: true }); return; }
     box = document.createElement('div');
     box.id = 'lock'; box.tabIndex = 0; box.setAttribute('role', 'button'); box.setAttribute('aria-label', 'Open My Grades');
-    box.innerHTML = `<div class="lmark"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22.5" fill="#1a7bf0"/><g fill="none" stroke="#fff" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round"><path class="ltick" d="M26.9 51.7 41.2 66 73.1 34" pathLength="1"/><path class="ltip" d="M57.1 34h16v16"/></g></svg>My Grades</div>
+    box.innerHTML = `<div class="lmark"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22.5" fill="#ff0035"/><g fill="none" stroke="#fff" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round"><path class="ltick" d="M26.9 51.7 41.2 66 73.1 34" pathLength="1"/><path class="ltip" d="M57.1 34h16v16"/></g></svg>My Grades</div>
       <div class="lhint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg><span>${HINT} to open</span></div>`;
     veil = document.createElement('div');
     veil.id = 'lockveil'; veil.setAttribute('aria-hidden', 'true'); blur(veil, BLUR);

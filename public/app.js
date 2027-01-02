@@ -8,7 +8,7 @@
   const meta = document.querySelector('meta[name=theme-color]'), manifest = document.querySelector('link[rel=manifest]');
   const paint = () => {
     const t = root.getAttribute('data-theme'), isDark = t ? t === 'dark' : dark.matches;
-    if (meta) meta.content = isDark ? '#000000' : '#f5f5f7';
+    if (meta) meta.content = isDark ? '#0e131f' : '#f6f4f1';
     // Android takes the bottom bar's color from the manifest, which holds only one, so there are two:
     // dark (the default) and light. They're the same except for the colors: change both. The id keeps
     // them one app. Neither is in offline-files.js, so an install never uses an outdated color.
@@ -24,7 +24,7 @@
   if (matchMedia('(display-mode:standalone)').matches) { try { screen.orientation?.lock?.('portrait')?.catch(() => {}); } catch (e) {} }
   if (navigator.standalone && Math.min(screen.width, screen.height) < 600) {
     const css = document.createElement('style');
-    css.textContent = `#upright{display:none}@media (orientation:landscape){html{overflow:hidden}body>:not(#upright),body>:not(#upright) *{visibility:hidden!important}#upright#upright{visibility:visible!important;position:fixed;inset:0;z-index:200;display:grid;place-content:center;background:#0b1230;color:#fff;font-size:20px;font-weight:600;letter-spacing:-.02em}}`;
+    css.textContent = `#upright{display:none}@media (orientation:landscape){html{overflow:hidden}body>:not(#upright),body>:not(#upright) *{visibility:hidden!important}#upright#upright{visibility:visible!important;position:fixed;inset:0;z-index:200;display:grid;place-content:center;background:#0e131f;color:#fff;font-size:20px;font-weight:600;letter-spacing:-.02em}}`;
     const add = () => { const d = document.createElement('div'); d.id = 'upright'; d.textContent = 'Turn your phone upright'; document.body.append(d); };
     document.head.append(css);
     if (document.body) add(); else document.addEventListener('DOMContentLoaded', add, { once: true });
