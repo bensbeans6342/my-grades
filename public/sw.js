@@ -11,7 +11,7 @@ const FILES = self.OFFLINE_FILES;
 // Renaming CACHE throws away everyone's saved copy, even for people who turned automatic updates off.
 const CACHE = 'mygrades-offline-3', SETTINGS = 'mygrades-settings';
 const ALIAS = { '/sample': '/dashboard', '/login': '/dashboard' };   // the sample student and sign-in are the dashboard page at other addresses
-const SLOW_MS = 4000, CHECK_MS = 10 * 60 * 1000;
+const SLOW_MS = 4000, CHECK_MS = 60 * 1000, RETRY_MS = 10 * 1000;
 
 const readJ = async (cache, key) => { try { return await (await (await caches.open(cache)).match(key)).json(); } catch (e) { return null; } };
 const writeJ = async (cache, key, v) => (await caches.open(cache)).put(key, new Response(JSON.stringify(v)));
@@ -47,7 +47,7 @@ const update = () => updating ||= (async () => {
   return !!before && before.version !== version;
 })().finally(() => { updating = null; });
 
-// Has the site changed since the copy was saved? Asks the server at most every 10 minutes.
+// Has the site changed since the copy was saved? Asks the server at most once a minute.
 const check = async () => {
   let info = await getInfo();
   if (!info || (await getPref()).mode === 'none') return false;
@@ -62,6 +62,25 @@ const check = async () => {
   }
   return info.latest !== info.version;
 };
+
+// Someone asked for an update. To keep taps from turning into requests, this asks for the version (one
+// small request, at most once a minute) and downloads the files only if it's different. After a failure
+// it waits 10 seconds before trying again.
+let failedAt = 0;
+const ask = async () => {
+  if (Date.now() - failedAt < RETRY_MS) throw new Error('Just failed');
+  try {
+    const info = await getInfo();
+    if (info && info.latest === info.version) {
+      if (Date.now() - info.checkedAt < CHECK_MS) return false;
+      const latest = await liveVersion();
+      if (latest === info.version) { await putInfo({ ...info, checkedAt: Date.now() }); return false; }
+    }
+    return await update();
+  } catch (err) { failedAt = Date.now(); throw err; }
+};
+// How long until asking again would do anything: 0 when it's allowed, or when an update is known to be waiting.
+const waitLeft = info => (info && info.latest === info.version ? Math.max(0, info.checkedAt + CHECK_MS - Date.now()) : 0);
 
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -119,10 +138,11 @@ self.addEventListener('message', e => {
         if (pref.mode === 'none') await caches.delete(CACHE);
         else if (!(await getInfo())) await update();
       } else if (type === 'update') {
-        changed = await update();
+        changed = await ask();
         if (changed) await tell('updated', e.source?.id);
       }
-      port.postMessage({ ok, changed, pref: await getPref(), info: await getInfo(), stale: await check() });
+      const stale = await check(), info = await getInfo();
+      port.postMessage({ ok, changed, pref: await getPref(), info, stale, wait: waitLeft(info) });
     } catch (err) { port.postMessage({ ok: false, pref: await getPref(), info: await getInfo() }); }
   })());
 });

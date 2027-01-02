@@ -88,7 +88,8 @@ a copy saved on the device (`public/sw.js`), which **Settings → Saved copy** c
 - **Don't save**: always loads from the network, and doesn't open offline.
 
 With a saved copy, the page says **Site update available** when a newer version has been deployed
-(`/api/version` changes whenever a file in `public/offline-files.js` does).
+(`/api/version` changes whenever a file in `public/offline-files.js` does). It looks when the app opens and when
+you tap **Check for updates**, at most once a minute, and downloads only if something changed.
 
 **Limits per account** (kept in D1 under the hashed user code, so they hold across devices):
 automatic checks, including the one on page reload, wait 15 minutes after the account's last request,

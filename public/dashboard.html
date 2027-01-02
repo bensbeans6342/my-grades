@@ -632,7 +632,7 @@ details[open]>summary::before{transform:rotate(45deg)}
       <label class="check setcheck"><input type="checkbox" id="setLock"> <span><b>Front page</b><br><span class="small muted">Covers your grades until you swipe up.</span></span></label>
       <label class="check setcheck"><input type="checkbox" id="setIncog"> <span><b>Incognito mode</b><br><span class="small muted">Blur every grade. Point at one to see it.</span></span></label>
       <label class="settheme" style="margin:14px 0 0" title="The site is saved on this device so it opens fast and offline. Your grades aren't part of it."><span><b>Saved copy</b><br><span class="small muted" id="setCopyNote"></span></span><select id="setCopy" aria-label="Saved copy"><option value="hours">Update automatically</option><option value="manual">Update only when I ask</option><option value="none">Don't save</option></select></label>
-      <div class="row" id="setCopyRow" style="margin-top:8px"><label class="small muted row" id="setCopyEvery">Every <input id="setCopyHours" type="number" inputmode="numeric" min="1" max="720" step="1" style="width:76px" aria-label="Hours between updates"> hours</label><button id="setCopyNow">Update now</button></div>
+      <div class="row" id="setCopyRow" style="margin-top:8px"><label class="small muted row" id="setCopyEvery">Every <input id="setCopyHours" type="number" inputmode="numeric" min="1" max="720" step="1" style="width:76px" aria-label="Hours between updates"> hours</label><button id="setCopyNow">Check for updates</button></div>
       <div class="row" style="margin-top:12px"><button id="setTour">Show the tutorial again</button></div>
     </section>
 
@@ -1706,7 +1706,14 @@ $('#settingsView').addEventListener('change', e => {
   }
 });
 // The saved copy of the site: how often it updates, and when it was made (see sw.js).
+// The button checks at most once a minute. In between it's grayed out, unless there's an update to get.
+let copyTimer = null;
 function paintCopy(r) {
+  const b = $('#setCopyNow'), wait = r?.wait || 0;
+  clearTimeout(copyTimer);
+  b.disabled = wait > 0;
+  b.textContent = r?.stale ? 'Update now' : wait ? 'Up to date' : 'Check for updates';
+  if (wait) copyTimer = setTimeout(() => { b.disabled = false; b.textContent = 'Check for updates'; }, wait);
   const mode = r?.pref.mode || 'hours', at = r?.info?.savedAt;
   $('#setCopy').disabled = !r;
   $('#setCopy').value = mode;
@@ -1718,12 +1725,13 @@ function paintCopy(r) {
 }
 $('#setCopyNow').addEventListener('click', async e => {
   const b = e.currentTarget;
-  b.disabled = true; b.textContent = 'Updating…';
+  const was = b.textContent;
+  b.disabled = true; b.textContent = was === 'Update now' ? 'Updating…' : 'Checking…';
   const r = await siteCopy('update');
-  b.disabled = false; b.textContent = 'Update now';
   if (r?.changed) { location.reload(); return; }
-  if (r) paintCopy(r);
-  if (!r?.ok) $('#setCopyNote').textContent = "Couldn't update. Check your connection.";
+  if (r?.ok) { paintCopy(r); return; }
+  b.textContent = was; setTimeout(() => { b.disabled = false; }, 10000);
+  $('#setCopyNote').textContent = "Couldn't update. Check your connection.";
 });
 // Light / dark: Automatic follows the device. Saved on this device and used on every page of the site.
 const THEME_KEY = 'mygrades.theme';

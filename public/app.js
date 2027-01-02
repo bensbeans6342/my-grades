@@ -46,7 +46,7 @@
   };
 
   // The saved copy of the site (see sw.js). type: 'status', 'update', or 'pref' with { mode, hours }.
-  // Resolves to { ok, changed, pref, info, stale }, or null where saved copies aren't supported.
+  // Resolves to { ok, changed, pref, info, stale, wait }, or null where saved copies aren't supported.
   window.siteCopy = async (type, pref) => {
     const reg = await navigator.serviceWorker?.getRegistration();
     if (!reg?.active) return null;
